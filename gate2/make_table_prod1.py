@@ -39,7 +39,7 @@ row('$\\chi^2$ ($\\chi^2_{\\min}=%.2f$, limit $%.2f$)' % (B[names[0]]['chi2_min'
 row('$\\Delta\\chi^2_{\\rm HS}=\\chi^2_{\\rm HS}-%.2f$, HiggsBounds' % HSREF, lambda n, r: '%+.2f, %s' % (r['collider']['HS_chi2'] - HSREF, 'allowed' if r['collider']['HB_allowed'] else 'excluded'))
 row('$\\sum m_\\nu$ [eV], $\\sin^2\\theta_{23}$', lambda n, r: '%.4f, %.3f' % (r['neutrino']['sum_m'], r['neutrino']['s23sq']))
 row('$h_1^+$: BR($\\mu\\nu$), BR($\\tau\\nu$), BR($tb$)', lambda n, r: '%.3f, %.3f, %.3f' % (r['dy']['BR'][0]['munu'], r['dy']['BR'][0]['taunu'], r['dy']['BR'][0]['tb']))
-row('Drell--Yan screen', lambda n, r: r['dy']['status'])
+row('Drell--Yan screen', lambda n, r: r['dy']['status'].replace('_', r'\_'))
 print('\\midrule')
 rb = lambda r, p: r['robustness'][p]['log10Lambda']
 row('$\\log_{10}(\\Lambda/\\mathrm{GeV})$, default inputs', lambda n, r: '%.2f' % rb(r, 'default'))

@@ -35,10 +35,10 @@ def _ref(vr, obs):
     return dict(ms=min(mn), partial=not (len(vr['matching']) == 7 and all(m['complete'] for m in vr['matching'].values())), obs=obs)
 for n in ('BM1', 'BM2', 'BP1', 'BP3c'):
     REF[n] = _ref(json.load(open(os.path.join(ROOT, 'results', 'corrected', 'validation', 'validate_%s.json' % n))), dict(BC[n]['observables'], h_tau_mu=BC[n]['collider']['BR_h_tau_mu']))
-fig, ax = plt.subplots(1, 3, figsize=(11.5, 4.6))
+fig, ax = plt.subplots(1, 3, figsize=(9.0, 4.3))
 for a, (k, lab, lines) in zip(ax, OBS):
     a.scatter([v['screen13'] for v in V], [max(v['obs'][k], 1e-19) for v in V], s=8, c='0.75', lw=0, label='verified points')
-    for yl, tl in lines: a.axhline(yl, c='0.4', lw=0.6, ls=':'); a.text(16.4, yl, tl, fontsize=8, ha='right', va='bottom', color='0.3')
+    for yl, tl in lines: a.axhline(yl, c='0.4', lw=0.6, ls=':'); a.text(16.4, yl, tl, fontsize=9, ha='right', va='bottom', color='0.3')
     for n, r in fin.items():
         y = max(r['obs'][k], 1e-19); col = '#009E73' if r['clean'] else '#D55E00'
         if r['ms'] is None:                                                                         # no scale: category, not a number
@@ -50,13 +50,13 @@ for a, (k, lab, lines) in zip(ax, OBS):
     for b, r in REF.items():
         y = max(r['obs'][k], 1e-19)
         a.scatter([r['ms']], [y], s=140, facecolors='none' if r['partial'] else '#0072B2', edgecolors='#0072B2', marker='*', lw=0.8, zorder=4); a.annotate(b.replace('BP3c', 'BP3'), (r['ms'], y), fontsize=10, fontweight='bold', xytext=(4, -12), textcoords='offset points', color='#0072B2')
-    a.set_yscale('log'); a.set_xlabel(r'$\log_{10}(\Lambda/\mathrm{GeV})$', fontsize=11); a.set_ylabel(lab, fontsize=11); a.tick_params(labelsize=9); a.set_xlim(0.2, 16.5); a.set_xticks([XU, 4, 8, 12, 16]); a.set_xticklabels(['unb.', '4', '8', '12', '16'])
+    a.set_yscale('log'); a.set_xlabel(r'$\log_{10}(\Lambda/\mathrm{GeV})$', fontsize=12); a.set_ylabel(lab, fontsize=12); a.tick_params(labelsize=10.5); a.set_xlim(0.2, 16.5); a.set_xticks([XU, 4, 8, 12, 16]); a.set_xticklabels(['unb.', '4', '8', '12', '16'])
 ax[0].set_ylim(1e-19, 3e-13); ax[1].set_ylim(1e-10, 5e-8); ax[2].set_ylim(1e-9, 3e-3)
-h = [plt.Line2D([], [], c='0.75', marker='o', ls='', ms=5, label='campaign candidates: re-verified points (screening scale)'),
-     plt.Line2D([], [], c='#009E73', marker='x', ls='', ms=6, label='campaign finalists, tree scale (clean: green)'),
-     plt.Line2D([], [], c='#009E73', marker='o', ls='', ms=5, label='same, matched minimum incl. stress variants'),
-     plt.Line2D([], [], c='#D55E00', marker='x', ls='', ms=6, label='campaign finalists, tree scale (not clean: orange)'),
-     plt.Line2D([], [], c='#D55E00', marker='D', ls='', ms=5, label='same, minimum over the defined variants only'),
-     plt.Line2D([], [], c='#D55E00', marker='v', ls='', ms=5, label='unbounded at the matching scale in all variants (no scale)'),
-     plt.Line2D([], [], c='#0072B2', marker='*', ls='', ms=10, label='validated witnesses BM1, BM2, BP1, BP3 (stars): stress-inclusive minimum over the 7 prescriptions (hollow: undefined variants)')]
-fig.legend(handles=h, loc='lower center', ncol=2, fontsize=9, frameon=False); fig.tight_layout(rect=(0, 0.22, 1, 1)); fig.savefig(sys.argv[1] if len(sys.argv) > 1 else 'fig_prod1_rates.pdf')
+h = [plt.Line2D([], [], c='0.75', marker='o', ls='', ms=5, label='campaign candidates (screening scale)'),
+     plt.Line2D([], [], c='#009E73', marker='x', ls='', ms=6, label='finalists, tree scale (clean)'),
+     plt.Line2D([], [], c='#009E73', marker='o', ls='', ms=5, label='finalists, matched min. incl. stress'),
+     plt.Line2D([], [], c='#D55E00', marker='x', ls='', ms=6, label='finalists, tree scale (not clean)'),
+     plt.Line2D([], [], c='#D55E00', marker='D', ls='', ms=5, label='finalists, min. over defined variants'),
+     plt.Line2D([], [], c='#D55E00', marker='v', ls='', ms=5, label='unbounded at the matching scale (no scale)'),
+     plt.Line2D([], [], c='#0072B2', marker='*', ls='', ms=10, label='witnesses BM1, BM2, BP1, BP3 (hollow: variants undefined)')]
+fig.legend(handles=h, loc='lower center', ncol=2, fontsize=9, frameon=False, columnspacing=1.0, handletextpad=0.3); fig.tight_layout(rect=(0, 0.2, 1, 1)); fig.savefig(sys.argv[1] if len(sys.argv) > 1 else 'fig_prod1_rates.pdf')

@@ -5,7 +5,7 @@ import bench as B
 from bench import R, np as _np
 from scipy.integrate import solve_ivp
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-inp = json.load(open('results/benchmarks_input.json'))
+inp = {k: json.load(open('results/corrected/inputs/%s.json' % k)) for k in ('BM1', 'BM2')}   # V14 vectors
 def flow(x, eta, scale=1.0):
     sc, c = B.coup(x, eta); c = c*scale; r = -sc['tb']
     t0 = np.log(min(sc['m1'], sc['mA'], sc['mH'])); g = np.array([0.36, 0.64, 1.05, 0.88])

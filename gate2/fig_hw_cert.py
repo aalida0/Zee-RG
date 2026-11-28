@@ -1,9 +1,9 @@
-"""Figures from results/benchmarks.json: (a) BR(l_i->l_j gamma) versus the multiplier s of the H+-W-+ gamma amplitude, (b) first-failure scale of the
+"""Figures from results/corrected/benchmarks_corrected.json (V14 records): (a) BR(l_i->l_j gamma) versus the multiplier s of the H+-W-+ gamma amplitude, (b) first-failure scale of the
 one-loop flow for every boundary variant.  Writes fig_hw.pdf and fig_variants.pdf into the draft directory (argv[1])."""
 import json, sys, os, numpy as np
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); out = sys.argv[1] if len(sys.argv) > 1 else '.'
-B = json.load(open(os.path.join(ROOT, 'results', 'benchmarks.json')))
+B = json.load(open(os.path.join(ROOT, 'results', 'corrected', 'benchmarks_corrected.json')))
 def amp(dc, s):
     tot = 0.0
     for ch in ('A_L', 'A_R'):

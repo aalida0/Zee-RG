@@ -34,7 +34,7 @@ def test_validation_records_state_modern2026_and_classification():
 
 def test_table_generator_runs_on_the_records():
     out = subprocess.run([sys.executable, '-W', 'ignore', os.path.join(ROOT, 'gate2', 'make_table_prod1.py')], capture_output=True, text=True, check=True).stdout
-    assert out.startswith('% columns: BM1 BM2 BP1 BP3c') and 'n/a' not in out and 'complete prescriptions' in out and 'NOT_TESTED' in out
+    assert out.startswith('% columns: BM1 BM2 BP1 BP3c') and 'n/a' not in out and 'complete prescriptions' in out and 'NOT\\_TESTED' in out
 
 
 def test_interference_record_reconstructs_the_production_rate():
