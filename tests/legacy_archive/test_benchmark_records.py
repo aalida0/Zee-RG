@@ -1,5 +1,6 @@
+"""First-release records (results/benchmarks*.json, refit_hw.json) reproduced in the archive mode (legacy T, first-release inputs); see tests/legacy_archive/conftest.py.  The V14 records are tested in tests/test_corrected_results.py."""
 import os, sys, json, numpy as np, pytest
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [R, R + '/gate1', R + '/gate2']; os.environ.setdefault('ZEE_INPUTS', 'modern')
 B = json.load(open(R + '/results/benchmarks.json')); INP = json.load(open(R + '/results/benchmarks_input.json'))
 CMIN = json.load(open(R + '/results/refit_hw.json'))['best']['chi2']

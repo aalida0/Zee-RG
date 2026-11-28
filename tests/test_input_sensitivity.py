@@ -1,18 +1,18 @@
-"""Input-sensitivity records (results/input_sensitivity.json, corrected oblique-T statistic, primary = ZEE_INPUTS=modern2026): the primary column must reproduce the production
-statistic evaluated in a clean environment, and the margins must be limit minus chi^2.  The pytest process itself runs in the historical legacy-T mode (conftest.py), so every evaluation here is a subprocess."""
+"""Input-sensitivity records (results/corrected/input_sensitivity.json, corrected oblique-T statistic, primary = ZEE_INPUTS=modern2026): the primary column must reproduce the production
+statistic evaluated in a clean environment, and the margins must be limit minus chi^2.  Every evaluation is a subprocess with a clean environment."""
 import os, sys, json, subprocess
 import numpy as np
 import pytest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 from zee import stu as S
-REC = json.load(open(os.path.join(ROOT, 'results', 'input_sensitivity.json')))
+REC = json.load(open(os.path.join(ROOT, 'results', 'corrected', 'input_sensitivity.json')))
 
 
 def _bm1(env):
     code = ("import sys, json; sys.path[:0] = [%r, %r, %r]\nfrom zee import hgmodel as H\nd = json.load(open(%r))['BM1']\n"
             "e = H.evaluate(list(d['x']), 'NO', eta=d['eta'])\nprint(json.dumps([e['chi2'], e['chi_stu'], list(map(float, e['stu']))]))"
-            % (ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2'), os.path.join(ROOT, 'results', 'benchmarks_input.json')))
+            % (ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2'), os.path.join(ROOT, 'results', 'corrected', 'benchmarks_input_polished.json')))
     e = {k: v for k, v in os.environ.items() if not k.startswith(('ZEE_STU', 'ZEE_Z95', 'ZEE_SUMM', 'ZEE_INPUTS'))}; e.update(env)
     r = subprocess.run([sys.executable, '-W', 'ignore', '-c', code], capture_output=True, text=True, env=e)
     assert r.returncode == 0, r.stderr[-300:]

@@ -3,8 +3,9 @@ benchmark) and the laboratory minimum results/refit_corrected.pkl, applies the s
 computes the complex dipole components, neutrino quantities, collider predictions and the RG/vacuum robustness pieces,
 and writes strict JSON results/benchmarks.json (no NaN). Robustness pieces are cached in results/bench_cache/ under a key
 that hashes (x, eta, piece, physics source files), so a changed kernel never reuses stale pieces.
-Usage: ZEE_INPUTS=modern python gate2/benchmarks.py [BM1 BM2 ...]      (corrected statistic: ZEE_INPUTS=modern2026 BM_CMIN_FILE=results/refit_hw_cT_all.json BM_INPUT=... BM_OUTPUT=...)"""
+Usage: ZEE_INPUTS=modern2026 python gate2/benchmarks.py [BM1 BM2 ...]      (corrected statistic: ZEE_INPUTS=modern2026 BM_CMIN_FILE=results/refit_hw_cT_all.json BM_INPUT=... BM_OUTPUT=...)"""
 import sys, os, json, pickle, hashlib, glob, numpy as np
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')   # release default (V14 freeze): RPP-2026 oblique fit, z=1.95996, DESI-DR2; legacy T is OFF unless ZEE_STU_LEGACY_HG=1
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 import accept as AC, bench

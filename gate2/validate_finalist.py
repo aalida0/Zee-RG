@@ -23,7 +23,7 @@ A partial run (--modes ep, --skip ...) is recorded as partial: all_prescriptions
 import sys, os, json, time, argparse, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 MODES = ('ep', 'full-sym', 'full-min', 'full-max', 'full-hpole-sym', 'full-hpole-min', 'full-hpole-max')
 HPOLE = ('full-hpole-sym', 'full-hpole-min', 'full-hpole-max')
 N_VARIANTS = 13          # len(cert.FULL)

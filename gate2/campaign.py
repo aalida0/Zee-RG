@@ -130,7 +130,7 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     cbr = CB.widths_and_brs(x, eta); br = cbr['BR']
     dyr = DY.decide(cbr['m'], cbr['d'], [b['enu'] for b in br], [b['munu'] for b in br], [b['taunu'] for b in br])
     info['dy'] = dict(status=dyr['status'], S_fb=dyr['S_fb'], m=list(cbr['m']), tb=[b['tb'] for b in br])
-    if dyr['status'] != 'PASS': return False, info, 'dy'
+    if dyr['status'] not in ('PASS', 'NOT_TESTED'): return False, info, 'dy'
     for sgn in (0.0, -1.0):
         DF.HW_SCALE = sgn
         try:

@@ -3,7 +3,7 @@ quartics lambda7, lambda8, lambda10 in [-3, 3] (lambda2 = lambda9 = lh = 0), lam
 random perturbations of them.  Output: results/refit_hw.json (minimum, best point, all local minima).
 Usage: ZEE_INPUTS=modern python3 -W ignore gate2/refit_hw.py NPROC [NPERT=2]      (PSC = perturbation scale, default 0.15; ZEE_STU_LEGACY_HG=1 only for the historical printed-HG statistic)"""
 import sys, os, json, pickle, time, numpy as np
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 from multiprocessing import Pool
@@ -26,7 +26,7 @@ def run(a):
         e = H.evaluate(list(tx(p[:19])), ORD, eta=eta_of(p[19:])); return e['res']
     try:
         r = least_squares(resid, np.concatenate([z0, w0]), bounds=(np.concatenate([LO, [-EB]*3]), np.concatenate([HI, [EB]*3])),
-                          max_nfev=400, x_scale=np.concatenate([XS, [0.5]*3]))
+                          max_nfev=int(os.environ.get('NFEV', 400)), x_scale=np.concatenate([XS, [0.5]*3]))
         x = tx(r.x[:19]); w = r.x[19:]; c = float(H.evaluate(list(x), ORD, eta=eta_of(w))['chi2'])
         return dict(seed=seed, chi2=c, x=x.tolist(), eta=eta_of(w).tolist())
     except Exception as ex:

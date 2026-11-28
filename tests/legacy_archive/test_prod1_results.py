@@ -1,11 +1,10 @@
 import os, sys, json, subprocess
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 P = os.path.join(ROOT, 'results', 'prod1')
 
 
-def test_prod1_table_and_validation_records_are_consistent():
-    out = subprocess.run([sys.executable, os.path.join(ROOT, 'gate2', 'make_table_prod1.py')], capture_output=True, text=True, check=True).stdout
-    assert out.startswith('% columns: BM1 BM2 BP1 BP3') and 'n/a' not in out and 'complete prescriptions' in out and 'including the stress variants' in out
+def test_prod1_archive_validation_records_are_consistent():
+    """first-release archive records only (re-assessed with the current coverage logic); the V14 records and the table generator are tested in tests/test_release_records.py"""
     sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate2'), os.path.join(ROOT, 'gate1')]; os.environ.setdefault('ZEE_INPUTS', 'modern')
     import validate_finalist as VF
     ass = lambda p: VF.assess(json.load(open(p)))                                      # stored records re-assessed with the current exact-coverage logic

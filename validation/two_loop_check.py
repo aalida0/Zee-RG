@@ -14,7 +14,7 @@ Usage: ZEE_INPUTS=modern python3 -W ignore validation/two_loop_check.py RGEs.py 
 import sys, os, json, inspect, importlib.util, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from scipy.integrate import solve_ivp
 import cert as CE, bench, validate_finalist as VF
 

@@ -85,7 +85,7 @@ def run(x, eta=None):
     # Drell-Yan h+ h- vs LHC slepton searches (zee/dy.py): doublet fractions cos^2(phi) for h1+, sin^2(phi) for h2+
     cbr = CB.widths_and_brs(x, e['eta'] if 'eta' in e else eta); br = cbr['BR']   # same widths as above, normalised to the full total width
     dyr = DY.decide(cbr['m'], cbr['d'], [b['enu'] for b in br], [b['munu'] for b in br], [b['taunu'] for b in br])
-    out['DY_status'] = dyr['status']; out['DY_allowed'] = dyr['status'] == 'PASS'; out['DY_S_fb'] = dyr['S_fb']; out['DY_states'] = dyr['states']
+    out['DY_status'] = dyr['status']; out['DY_allowed'] = dyr['status'] in ('PASS', 'NOT_TESTED'); out['DY_S_fb'] = dyr['S_fb']; out['DY_states'] = dyr['states']
     r = _b(p); out['HB_allowed'] = bool(r.allowed); out['HS_chi2'] = float(_s(p)); out['rgg'] = rgg
     try: out['HB_most_sensitive'] = str(r.selectedLimits) [:200]
     except Exception: pass

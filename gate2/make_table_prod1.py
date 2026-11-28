@@ -11,8 +11,7 @@ P1 = os.path.join(ROOT, 'results', 'prod1'); PC = os.path.join(ROOT, 'results', 
 C = json.load(open(os.path.join(PC, 'benchmarks_corrected.json'))); ENV = json.load(open(os.path.join(PC, 'hw_envelope_corrected.json')))
 sel = sys.argv[1:] or ['BM1', 'BM2', 'BP1', 'BP3c']
 B = {k: C[k] for k in sel}
-VALFILE = {'BM1': os.path.join(ROOT, 'results', 'validation', 'validate_BM1.json'), 'BM2': os.path.join(ROOT, 'results', 'validation', 'validate_BM2.json'),
-           'BP1': os.path.join(P1, 'validate_C42.json'), 'BP3c': os.path.join(PC, 'validate_BP3c.json')}
+VALFILE = {k: os.path.join(PC, 'validation', 'validate_%s.json' % k) for k in ('BM1', 'BM2', 'BP1', 'BP3c')}   # V14: all four validated with ZEE_INPUTS=modern2026 (gate2/validate_finalist.py)
 names = list(B)
 def sci(v):
     if v == 0: return '0'

@@ -1,9 +1,10 @@
 """Local chi^2 polish of one stored parameter vector inside a trust box (V13 referee P0: the corrected oblique-T statistic moved the accepted region).
 The box is +-FRAC of the refit scale XS (gate2/refit_hw.py) around the stored vector in the same variables (asinh Yukawas, ln tan(beta), log masses, quartics, eta); it minimises the
 production chi^2 only, so the polished vector is a NEW parameter vector: every gate (accept.py) and the RG/matching validation must be rerun on it.
-Usage: ZEE_INPUTS=modern [same ZEE_* variables as the reference] python3 -W ignore gate2/polish_point.py INPUT.json KEY CMIN OUT.json [FRAC ...]
+Usage: ZEE_INPUTS=modern2026 [same ZEE_* variables as the reference] python3 -W ignore gate2/polish_point.py INPUT.json KEY CMIN OUT.json [FRAC ...]
 (INPUT.json: results/prod1/benchmarks_input_prod1.json or results/benchmarks_input.json; KEY e.g. BP3)"""
 import sys, os, json, numpy as np
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')   # release default (V14 freeze): RPP-2026 oblique fit, z=1.95996, DESI-DR2; legacy T is OFF unless ZEE_STU_LEGACY_HG=1
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 import refit_hw as RF

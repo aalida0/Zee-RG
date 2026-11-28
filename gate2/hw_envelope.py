@@ -4,7 +4,7 @@ The amplitude vector is A + s B (A: everything else, B: the H+-W-+gamma set) and
 Usage: ZEE_INPUTS=modern python3 -W ignore gate2/hw_envelope.py [INPUT.json OUTPUT.json] -> results/hw_envelope.json"""
 import os, sys, json, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, ROOT + '/gate2']
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from zee import hgmodel as H, dipfull as DF
 KEYS = ('mu_e_g', 'tau_mu_g', 'tau_e_g')
 

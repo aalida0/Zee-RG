@@ -17,7 +17,8 @@ Approximations (documented, not a full recast): the limit is a function of the s
 channels neglected); the e-mu-tau interpolation between the published benchmarks is not a measurement; each charged state is
 screened separately; the doublet fraction d enters through sigma = (1-d) sigma_R + d sigma_L.  The exact LO cross section is quadratic and
 convex in the Z coupling, which is linear in d, so the chord overestimates sigma between the end points: the interpolation is an
-upper bound (conservative), not an approximation that can under-exclude.  Masses above 500 GeV (end of the cross-section table) are screened as passing (sigma_L(500) = 0.47 fb).
+upper bound (conservative), not an approximation that can under-exclude.  Masses above 500 GeV (end of the cross-section table) are outside the domain of the recast: their status is NOT_TESTED (accepted by the gate only for negligible leptonic branching ratios, never reported as PASS);
+sigma_outside() gives a conservative estimate of sigma x B^2 there (log-linear extrapolation of the tabulated cross sections) for the comparison made in the paper.
 A pass is a statement about this screen, not an experimental certification."""
 import numpy as np
 
@@ -31,6 +32,12 @@ def _interp(m, s):
     if m <= _M[0]:
         return float(np.exp(ls[0] + (m - _M[0])*(ls[1] - ls[0])/(_M[1] - _M[0])))
     return float(np.exp(np.interp(m, _M, ls)))
+
+
+def sigma_outside(m, d):
+    """Log-linear extrapolation of the tabulated cross sections (fb) above 500 GeV; for the NOT_TESTED states only (estimate, not a calculation)."""
+    d = min(max(float(d), 0.0), 1.0); sl = lambda s: float(np.exp(np.log(s[-1]) + (m - _M[-1])*(np.log(s[-1]) - np.log(s[-3]))/(_M[-1] - _M[-3])))
+    return (1 - d)*sl(_SR) + d*sl(_SL)
 
 
 def sigma_dy(m, d):
@@ -70,7 +77,8 @@ def screen_state(m, d, be, bmu, btau):
     """One charged mass eigenstate. Returns dict(status, w_eff, w_thr, tau, reason)."""
     if m > _M[-1]:                                       # OUTSIDE the recast domain (no excluded cross section is claimed): passes only if the leptonic branching ratios are negligible
         lep = float(be + bmu + btau)
-        return dict(status='PASS' if lep <= OUT_OF_DOMAIN_LEP_BR else 'UNRESOLVED', w_eff=0.0, w_thr=None, tau=False, outside_domain=True, lep_br=lep,
+        return dict(status='NOT_TESTED' if lep <= OUT_OF_DOMAIN_LEP_BR else 'UNRESOLVED', w_eff=0.0, w_thr=None, tau=False, outside_domain=True, lep_br=lep,
+                    S_fb_extrapolated=float(sigma_outside(m, d)*(be**2 + bmu**2)),
                     reason='above 500 GeV: outside the recast domain' + ('' if lep <= OUT_OF_DOMAIN_LEP_BR else '; appreciable leptonic BR, a high-mass pair-production check is required'))
     w = (bmu**2 + KAPPA_E*be**2)*sigma_dy(m, d)/_sig_R(m); thr = w_thr(m)
     tau = (TAU_WINDOW[0] <= m <= TAU_WINDOW[1]) and (btau**2 > TAU_B2)
@@ -80,8 +88,8 @@ def screen_state(m, d, be, bmu, btau):
 
 
 def decide(masses, dfracs, bre, brmu, brtau):
-    """All charged states; FAIL if any state fails; UNRESOLVED if none fails but one is unresolved."""
+    """All charged states; FAIL if any state fails; UNRESOLVED if none fails but one is unresolved; NOT_TESTED if none fails but a state is outside the recast domain; PASS only if every state was tested and passes."""
     st = [screen_state(m, d, a, b, c) for m, d, a, b, c in zip(masses, dfracs, bre, brmu, brtau)]
     s = [x['status'] for x in st]
-    return dict(status='FAIL' if 'FAIL' in s else ('UNRESOLVED' if 'UNRESOLVED' in s else 'PASS'), states=st,
+    return dict(status='FAIL' if 'FAIL' in s else ('UNRESOLVED' if 'UNRESOLVED' in s else ('NOT_TESTED' if 'NOT_TESTED' in s else 'PASS')), states=st,
                 S_fb=float(sum(x.get('S_fb') or 0.0 for x in st)))

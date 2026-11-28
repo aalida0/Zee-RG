@@ -1,5 +1,5 @@
 import os, sys, json, numpy as np
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [ROOT, ROOT + '/gate1', ROOT + '/gate2']; os.environ.setdefault('ZEE_INPUTS', 'modern')
 from zee import hgmodel as H, neutrino as N
 

@@ -1,7 +1,7 @@
 """Speed test for choosing where to run: times the model evaluation, the staged gate and one certification on BM1, single core,
 then N parallel copies (default = all cores) to see the scaling.  Usage: ZEE_INPUTS=modern python3 -W ignore gate2/bench_speed.py [NPAR]"""
 import sys, os, time, json, platform, numpy as np
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 for v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS'): os.environ.setdefault(v, '1')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]

@@ -1,0 +1,18 @@
+{
+ "hbdataset": {
+  "url": "https://gitlab.com/higgsbounds/hbdataset.git",
+  "branch": "master",
+  "commit": "3539f9adf3724f8752701208bf059d1658824cd2",
+  "n_files": 416,
+  "tree_sha256": "28055c85391cb3e1e44299b246c8755a567b8ed11d8e3b719407e26e9adf0bdb"
+ },
+ "hsdataset": {
+  "url": "https://gitlab.com/higgsbounds/hsdataset.git",
+  "tag": "v1.1",
+  "commit": "3c6c2538d9ba0549ea0559cf9b38c18eb80c3af1",
+  "n_files": 36,
+  "tree_sha256": "8c2e79669ac2a7619f20eae7094f58be10d2751bc767920f1f257deb6472a4e4"
+ },
+ "tree_sha256_definition": "sha256 of the sorted list of per-file sha256sums of all files outside .git",
+ "note": "hbdataset develop (d709915, Mar 2026) stores the ATLAS 138/fb h->mu tau and h->e tau limits (2302.05225) a factor 10 below the values of the paper (1.8e-4 / 2.0e-4 vs 0.18% / 0.20%); not used, not patched; to be reported upstream by the authors (not yet filed)."
+}

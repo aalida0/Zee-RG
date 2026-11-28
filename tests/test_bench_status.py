@@ -53,7 +53,7 @@ def test_running_top_yukawa_check():
 
 
 def test_dy_above_500_gev_is_outside_domain():
-    """report v10: above the last tabulated mass the Drell-Yan screen claims no exclusion; states with appreciable leptonic BR are UNRESOLVED (fail closed), negligible ones pass and are flagged"""
+    """report v10: above the last tabulated mass the Drell-Yan screen claims no exclusion; states with appreciable leptonic BR are UNRESOLVED (fail closed), negligible ones are NOT_TESTED (no cross section is assigned above the recast domain; never a PASS)"""
     from zee import dy
-    a = dy.screen_state(700.0, 0.8, 1e-3, 2e-3, 1e-3); assert a['status'] == 'PASS' and a['outside_domain']
+    a = dy.screen_state(700.0, 0.8, 1e-3, 2e-3, 1e-3); assert a['status'] == 'NOT_TESTED' and a['outside_domain']
     b = dy.screen_state(700.0, 0.8, 0.1, 0.2, 0.1); assert b['status'] == 'UNRESOLVED' and b['outside_domain']

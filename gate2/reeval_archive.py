@@ -3,9 +3,10 @@ CORRECTED oblique-T statistic and a stated reference minimum (V13 referee P0).  
 classification of a vector does not depend on the likelihood and is carried over from the campaign record; chi^2, the hard low-energy limits, the DY screen,
 HiggsTools (HB/HS/h->tau mu) and the vacuum search are recomputed.  It is NOT a new campaign and the old PASS label is not reused: output keys 'status_new'/'chi2_new'
 sit next to the archived 'status_old'/'chi2_old'.
-Usage: ZEE_INPUTS=modern ZEE_DATA=<hbdataset/hsdataset dir> [ZEE_STU=rpp2026 ZEE_Z95=1.95996 ZEE_SUMM_LIMIT=0.0642] python3 -W ignore gate2/reeval_archive.py CMIN NPROC OUT.json [--limit N]
+Usage: ZEE_INPUTS=modern2026 ZEE_DATA=<hbdataset/hsdataset dir> [ZEE_STU=rpp2026 ZEE_Z95=1.95996 ZEE_SUMM_LIMIT=0.0642] python3 -W ignore gate2/reeval_archive.py CMIN NPROC OUT.json [--limit N]
 (set the same environment variables as the reference fit that produced CMIN; the environment is stored in the output)"""
 import sys, os, json, time
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')   # release default (V14 freeze): RPP-2026 oblique fit, z=1.95996, DESI-DR2; legacy T is OFF unless ZEE_STU_LEGACY_HG=1
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 from multiprocessing import Pool

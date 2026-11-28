@@ -5,7 +5,7 @@ Usage: ZEE_INPUTS=modern python3 -W ignore gate2/refit_polish.py NPROC [N=16]"""
 import sys, os, json, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from multiprocessing import Pool
 import refit_hw as R
 

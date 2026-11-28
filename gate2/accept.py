@@ -76,7 +76,7 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     dyr = DY.decide(cbr['m'], cbr['d'], [b['enu'] for b in br], [b['munu'] for b in br], [b['taunu'] for b in br])
     rec['DY'] = dict(status=dyr['status'], S_fb=dyr['S_fb'], states=dyr['states'], widths=cbr['width'], BR=br)
     if dyr['status'] == 'UNRESOLVED': unresolved.append('DY screen unresolved')
-    else: cuts['DY'] = dyr['status'] == 'PASS'
+    else: cuts['DY'] = dyr['status'] in ('PASS', 'NOT_TESTED'); rec['DY']['not_tested'] = dyr['status'] == 'NOT_TESTED'     # NOT_TESTED: a state above the recast domain with negligible leptonic BR (no constraint claimed)
     if stop_early and not all(cuts.values()): return fin()
     if collider:
         try:

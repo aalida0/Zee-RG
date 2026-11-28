@@ -10,7 +10,7 @@ Usage: ZEE_INPUTS=modern [DIRECT=1] python3 -W ignore gate2/profile_tb.py START 
 import sys, os, json, time, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from scipy.optimize import least_squares
 from zee import hgmodel as H
 import refit_hw as R

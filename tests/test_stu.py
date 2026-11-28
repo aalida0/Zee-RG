@@ -95,6 +95,6 @@ def test_production_likelihood_uses_general_T_old_and_rpp_inputs():
     assert v_leg[1] - v_def[1] == pytest.approx(0.0633757, abs=2e-6)          # BM1: delta T of the referee table
     assert abs(v_def[1]) < 0.01 and v_leg[1] > 0.06
     c_rpp, v_rpp = _prod_stu({'ZEE_STU': 'rpp2026'})
-    assert v_rpp == pytest.approx(v_def) and c_rpp == pytest.approx(X.chi2_stu(*v_rpp)) and c_rpp == pytest.approx(0.8932, abs=1e-3)
+    assert v_rpp == pytest.approx(v_def) and c_rpp == pytest.approx(X.chi2_stu(*v_rpp)) and c_rpp == pytest.approx(0.8615, abs=1e-3)
     old = np.array(v_def) - np.array([0.05, 0.09, 0.01]); cov = np.array([[1, .90, -.59], [.90, 1, -.83], [-.59, -.83, 1]]) * np.outer([.11, .13, .11], [.11, .13, .11])
-    assert c_def == pytest.approx(float(old @ np.linalg.solve(cov, old)), rel=1e-9) and c_def == pytest.approx(4.5368, abs=1e-3)
+    assert c_def == pytest.approx(float(old @ np.linalg.solve(cov, old)), rel=1e-9) and c_def == pytest.approx(4.4900, abs=1e-3)

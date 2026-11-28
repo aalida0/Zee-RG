@@ -1,5 +1,10 @@
-"""The archived campaign (prod1), its starting points and the benchmark records BM1/BM2/BP1/BP3 were produced with the printed-HG charged-charged term of T (hg_factor=True),
-which the V13 referee report showed to be wrong (general Zee result: -2 w1 w2 F).  Tests that reproduce those archived objects therefore run the whole pytest process in the
-named historical-reproduction mode below.  The corrected default is tested separately in subprocesses (tests/test_stu.py, tests/test_input_sensitivity.py) that unset this variable."""
+"""Release configuration (V14 freeze): the tests run with ZEE_INPUTS=modern2026 and the general charged-charged T term (legacy T OFF); this file sets nothing legacy.
+Tests that reproduce the archived first-release objects (campaign archive prod1, its start points, the first-release benchmark records) need the printed-HG T term and live in
+tests/legacy_archive/, which has its own conftest and is collected only with  ZEE_ARCHIVE_TESTS=1 pytest tests/legacy_archive  (separate process; see scripts/reproduce.sh)."""
 import os
-os.environ.setdefault('ZEE_STU_LEGACY_HG', '1')
+if os.environ.get('ZEE_ARCHIVE_TESTS') != '1':
+    os.environ.setdefault('ZEE_INPUTS', 'modern2026')
+if os.environ.get('ZEE_ARCHIVE_TESTS') != '1':
+    collect_ignore_glob = ['legacy_archive/*']
+else:   # archive mode: only the archive tests
+    collect_ignore_glob = ['test_*.py']

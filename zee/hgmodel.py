@@ -58,6 +58,7 @@ if "lfv" in ING:
     BOUNDS.update(mu_e_g=(1.5e-13, 1.645), tau_3mu=(1.9e-8, 1.645), tau_mu_g=(4.2e-8, 1.645), h_tau_mu=(H_TAU_MU_LIMIT, 1.949), h_tau_e=(0.0020, 1.949))
 if "cosmo" in ING: BOUNDS.update(m_beta=(0.45, 1.949), sum_m=(float(_os.environ.get("ZEE_SUMM_LIMIT", 0.072)), 1.949))  # ZEE_SUMM_LIMIT: sensitivity runs, e.g. 0.0642 (DESI DR2 combination)
 if "univ" in ING: UNIV["tm"] = (1.0011, 0.0014)
+if _os.environ.get("ZEE_NO_CONV") == "1": BOUNDS["Cr_Au"] = (1e9, 1.645)   # diagnostic only (V14): remove the incomplete conversion estimate from statistic and cuts
 if "osc" in ING:
     from zee import nufit as _nf
     _NF = {}
@@ -386,3 +387,10 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     total = chi_osc + sum(chi_b.values()) + chi_u + chi_stu + chi_h + 1e3 * sc["pen"]
     return dict(chi2=total, chi_osc=chi_osc, chi_bounds=chi_b, chi_univ=chi_u, chi_stu=chi_stu, chi_higgs=chi_h,
                 pen=sc["pen"], res=np.array(res, float), obs=ob, sc=sc, osc=osc, stu=stu_v, mus=mus, rgg=rgg)
+
+
+def provenance():
+    """Input set actually in force (stored in every release record; V14 release freeze)."""
+    return dict(zee_inputs=_os.environ.get("ZEE_INPUTS", "hg"), legacy_T=bool(STU_HG_LEGACY), stu_source=_os.environ.get("ZEE_STU", "frozen-2016-fit" if MODERN else "hg"),
+                stu_central=[float(v) for v in STU_C], stu_sigma=[float(v) for v in STU_S], z95=float(BOUNDS["h_tau_mu"][1]), sum_m_limit_eV=float(BOUNDS["sum_m"][0]),
+                env={k: _os.environ[k] for k in ("ZEE_STU", "ZEE_Z95", "ZEE_SUMM_LIMIT", "ZEE_ING", "ZEE_STU_LEGACY_HG") if k in _os.environ})

@@ -6,7 +6,7 @@ Default matching prescription, screening grid of gate2/cert.run.  Usage: ZEE_INP
 import sys, os, json, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 import bench, cert as CE
 NAMES = ['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10', 'lh']
 SHIFTS = (-0.2, -0.1, -0.05, 0.05, 0.1, 0.2)
