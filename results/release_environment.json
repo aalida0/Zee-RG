@@ -10,8 +10,8 @@
   "Higgs": "unknown",
   "matplotlib": "3.11.2"
  },
- "git_commit": "c780cd73113354be410cbb502d647a9833697876",
- "git_dirty": true,
+ "git_commit": "274948df767c97ea4a938422db57a17bb5a3138a",
+ "git_dirty": false,
  "zee_inputs": "modern2026",
  "missing": [],
  "sha256": {
