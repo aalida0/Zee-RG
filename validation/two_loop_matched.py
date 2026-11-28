@@ -20,7 +20,13 @@ if __name__ == '__main__':
             l1 = TL.run(mod, 1, c, np.log(mu0), r, g0); l2 = TL.run(mod, 2, c, np.log(mu0), r, g0)
             res[p] = dict(production=v['log10Lambda'], pyrate_1loop=l1[0], pyrate_2loop=l2[0], fail_1=str(l1[1]), fail_2=str(l2[1]))
         ok = [v for v in res.values() if 'pyrate_2loop' in v]
-        out[mode] = dict(variants=res, min_production=min(v['production'] for v in ok if v['production'] is not None), min_1loop=min(v['pyrate_1loop'] for v in ok), min_2loop=min(v['pyrate_2loop'] for v in ok),
-                         max_abs_1loop_vs_production=max(abs(v['pyrate_1loop'] - v['production']) for v in ok if v['production'] is not None))
-        print(name, mode, 'prod %.2f | pyrate 1-loop %.2f | 2-loop %.2f | max|1loop-prod| %.3f' % (out[mode]['min_production'], out[mode]['min_1loop'], out[mode]['min_2loop'], out[mode]['max_abs_1loop_vs_production']), file=sys.stderr, flush=True)
+        elig = lambda v: CE.eligible(CE.variant_status(str(v['fail_1']))) and CE.eligible(CE.variant_status(str(v['fail_2']))) and v['production'] is not None    # physical stop in BOTH loop orders (no numerical stop, no undefined variant)
+        complete = len(res) == len(rec['meta']['variants']) and len(ok) == len(res) and all(elig(v) for v in ok)
+        mn = lambda f: (min(f(v) for v in ok) if complete else None)     # a displayed minimum is a 13/13 minimum or None
+        out[mode] = dict(complete=complete, n_variants=len(res), n_defined=len(ok), n_ineligible=sum(not elig(v) for v in ok), variants=res, min_production=mn(lambda v: v['production']), min_1loop=mn(lambda v: v['pyrate_1loop']), min_2loop=mn(lambda v: v['pyrate_2loop']),
+                         max_abs_1loop_vs_production=(max(abs(v['pyrate_1loop'] - v['production']) for v in ok) if complete else None))
+        print(name, mode, 'complete' if out[mode]['complete'] else 'INCOMPLETE', 'prod %s | pyrate 1-loop %s | 2-loop %s' % tuple('%.2f' % out[mode][k] if out[mode][k] is not None else 'None' for k in ('min_production', 'min_1loop', 'min_2loop')), file=sys.stderr, flush=True)
+    import hashlib
+    out['__meta__'] = dict(source_record=os.path.relpath(recf, ROOT), source_record_sha256=hashlib.sha256(open(recf, 'rb').read()).hexdigest(), x=rec['meta']['x'], eta=rec['meta']['eta'], record_code_hash=rec['meta'].get('code_hash'),
+                           record_git_commit=rec['meta'].get('git_commit'), record_zee_inputs=rec['meta'].get('zee_inputs'), pyrate_rges_sha256=hashlib.sha256(open(os.path.join(ROOT, 'validation', 'pyrate_RGEs_2loop_full.py'), 'rb').read()).hexdigest())
     print(json.dumps(out, indent=1, default=float))

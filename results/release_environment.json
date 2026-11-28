@@ -1,0 +1,38 @@
+{
+ "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]",
+ "platform": "Linux-6.18.44-fc-v880-x86_64-with-glibc2.39",
+ "packages": {
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "mpmath": "1.4.1",
+  "sympy": "1.12",
+  "pytest": "9.1.1",
+  "Higgs": "unknown",
+  "matplotlib": "3.11.2"
+ },
+ "git_commit": "c780cd73113354be410cbb502d647a9833697876",
+ "git_dirty": true,
+ "zee_inputs": "modern2026",
+ "missing": [],
+ "sha256": {
+  "results/refit_reference_corrected.json": "162fc453b83385e63657c30edbba1e9b5818d18fe919caa564bbcc54e13ec00c",
+  "results/release_pins.json": "efe2e9c5f3b24a4e304e2c8e62e17a42625df3b139e5c6bc3f0b9a680b059aa5",
+  "results/corrected/benchmarks_corrected.json": "39225f23d20d9a850e9aa3fb9200ebd7ecf3312a28b10dcff8c4300f8d52ec88",
+  "results/corrected/benchmarks_input_final.json": "64af06e5cc6dadf1f400d358f8616e44c608284c20045455d053ab95e58bc5b0",
+  "results/corrected/threshold_nbhd.json": "e0672258d8ac1b794b36d29c383070eefce2c0c1872be4c50c171697df0c5774",
+  "results/corrected/dipole_interference.json": "1132fcfa2a92d2a6cfd515bb3ddf65855251857ca629b003fba09e5bc250eebc",
+  "results/corrected/conversion_removal.json": "ae4e2fcd18d1c7a4d5d9a8484ca4d1f2e7408b4eac40cc6baed93d618b6c9472",
+  "results/corrected/stu_vvphi_effect.json": "7ba104d794f954f91c2862698ba0967af878c3b63362d34d63bc4efed21b072b",
+  "results/corrected/two_loop_matched_BM1.json": "59d582a812d35ea6a4033b9af4d69546d556b8bfcdac58f86ca227697fa83d74",
+  "results/corrected/two_loop_matched_BP3c.json": "537a20e75086093b54c9a8235ec7b6a145940d26e1248cf82c2a2b26b5380d64",
+  "results/corrected/input_sensitivity.json": "48696520c34dbb666937bde6b1e4a0e70790c14a98533de177a142b97a16a6a8",
+  "results/corrected/validation/validate_BM1.json": "0ccad9b66ab7d670c06d1af4b494e94b77058cc9672a0c39e599ad567fe38a94",
+  "results/corrected/validation/validate_BP1.json": "55104f58abdfdb53b34a67521183c8e1d045ec30498ff8f4e8fb0fcbca95125e",
+  "results/corrected/validation/validate_BM2.json": "e935cbf30b91a981c650b1d6d15e37d53d9b1758ae41df3c6b4c6e5348adea6c",
+  "results/corrected/validation/validate_BP3c.json": "f090872d1fbd22294e1b4b18d4e1b5c885efcd77c7b644d7341eb83dd63055f8",
+  "results/corrected/inputs/BM1.json": "13dff0cee9eaea1cd1e731689936ef7fef066166846c618dbf8b2d0360060557",
+  "results/corrected/inputs/BP1.json": "44a566a00e027750d1b50b8b3f343e7f63975a7f6645b6c635d89689867ce619",
+  "results/corrected/inputs/BM2.json": "1702effb6fb35bcf3ad61d0607bdfb7dc6a7658c01e50605b8a3908dbe77d7a5",
+  "results/corrected/inputs/BP3c.json": "2b9201ea89918667c9f6ff8b7f52e1826cf834aefb1f45fd92025de9d9704a37"
+ }
+}

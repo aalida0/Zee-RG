@@ -1,695 +1,760 @@
 {
  "full-sym": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 13.377705620673014,
-    "pyrate_1loop": 13.377693333464245,
-    "pyrate_2loop": 13.956794895964249,
+    "production": 13.37779053103271,
+    "pyrate_1loop": 13.37770978507682,
+    "pyrate_2loop": 13.956909003826825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 12.928153705525716,
-    "pyrate_1loop": 12.928128181550262,
-    "pyrate_2loop": 13.606253181550265,
+    "production": 12.928342314165121,
+    "pyrate_1loop": 12.928339945662843,
+    "pyrate_2loop": 13.606464945662843,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 13.392728280729143,
-    "pyrate_1loop": 13.392634739714246,
-    "pyrate_2loop": 13.967830052214246,
+    "production": 13.392799429000346,
+    "pyrate_1loop": 13.392748847576822,
+    "pyrate_2loop": 13.96794416007682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 13.36104413041794,
-    "pyrate_1loop": 13.360949891628227,
-    "pyrate_2loop": 13.950793641628225,
+    "production": 13.361064062457487,
+    "pyrate_1loop": 13.361063999490806,
+    "pyrate_2loop": 13.9509077494908,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 13.215356851619639,
-    "pyrate_1loop": 13.215279905292215,
-    "pyrate_2loop": 13.843111936542217,
+    "production": 13.215486157683204,
+    "pyrate_1loop": 13.215476806208079,
+    "pyrate_2loop": 13.843211181208078,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 13.416810598347265,
-    "pyrate_1loop": 13.416798182206199,
-    "pyrate_2loop": 13.987794275956196,
+    "production": 13.41682767914652,
+    "pyrate_1loop": 13.416799770622061,
+    "pyrate_2loop": 13.987795864372062,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 13.286731055811869,
-    "pyrate_1loop": 13.286675834120178,
-    "pyrate_2loop": 13.89448833412018,
+    "production": 13.28678400617412,
+    "pyrate_1loop": 13.286775078786043,
+    "pyrate_2loop": 13.894587578786041,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.957716921229384,
-    "pyrate_1loop": 11.957673802214247,
-    "pyrate_2loop": 12.522224583464244,
+    "production": 11.95778038630355,
+    "pyrate_1loop": 11.957690253826824,
+    "pyrate_2loop": 12.522241035076823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 15.097755222820197,
-    "pyrate_1loop": 15.097712864714245,
-    "pyrate_2loop": 15.761091770964248,
+    "production": 15.097941640551184,
+    "pyrate_1loop": 15.09792462882682,
+    "pyrate_2loop": 15.761205878826823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 13.492337860173075,
-    "pyrate_1loop": 13.492244114714245,
-    "pyrate_2loop": 14.086970677214245,
+    "production": 13.492442449006244,
+    "pyrate_1loop": 13.492358222576822,
+    "pyrate_2loop": 14.08708478507682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 13.274997818438802,
-    "pyrate_1loop": 13.274958958464246,
-    "pyrate_2loop": 13.849470677214246,
+    "production": 13.275062658703881,
+    "pyrate_1loop": 13.274975410076822,
+    "pyrate_2loop": 13.849584785076823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 13.361905789092642,
-    "pyrate_1loop": 13.361873020964245,
-    "pyrate_2loop": 13.934236302214245,
+    "production": 13.361970620053812,
+    "pyrate_1loop": 13.361889472576822,
+    "pyrate_2loop": 13.93425275382682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 13.419410776567174,
-    "pyrate_1loop": 13.419392552214248,
-    "pyrate_2loop": 14.00230270846425,
+    "production": 13.419494779669671,
+    "pyrate_1loop": 13.419409003826823,
+    "pyrate_2loop": 14.002319160076825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.957716921229384,
-  "min_1loop": 11.957673802214247,
-  "min_2loop": 12.522224583464244,
-  "max_abs_1loop_vs_production": 9.423878971226429e-05
+  "min_production": 11.95778038630355,
+  "min_1loop": 11.957690253826824,
+  "min_2loop": 12.522241035076823,
+  "max_abs_1loop_vs_production": 9.013247672662317e-05
  },
  "ep": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 12.663225422963963,
-    "pyrate_1loop": 12.663142552214246,
-    "pyrate_2loop": 13.392341770964244,
+    "production": 12.663555331305597,
+    "pyrate_1loop": 12.66354962882682,
+    "pyrate_2loop": 13.392651191326822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 12.480991533308796,
-    "pyrate_1loop": 12.480960212800264,
-    "pyrate_2loop": 13.209573494050264,
+    "production": 12.481296098286322,
+    "pyrate_1loop": 12.481269633162842,
+    "pyrate_2loop": 13.209785258162844,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 12.693416240146849,
-    "pyrate_1loop": 12.693415989714246,
-    "pyrate_2loop": 13.424665989714248,
+    "production": 12.693748994936234,
+    "pyrate_1loop": 12.693725410076823,
+    "pyrate_2loop": 13.424975410076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 12.892153889471158,
-    "pyrate_1loop": 12.892102235378225,
-    "pyrate_2loop": 13.623742860378226,
+    "production": 12.89251493799868,
+    "pyrate_1loop": 12.892509311990803,
+    "pyrate_2loop": 13.624052280740804,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 12.590071953357173,
-    "pyrate_1loop": 12.589986936542216,
-    "pyrate_2loop": 13.320358030292219,
+    "production": 12.590380216005743,
+    "pyrate_1loop": 12.59037914995808,
+    "pyrate_2loop": 13.32065258745808,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 12.795699153330112,
-    "pyrate_1loop": 12.7956067759562,
-    "pyrate_2loop": 13.527345057206198,
+    "production": 12.79603651332713,
+    "pyrate_1loop": 12.79599898937206,
+    "pyrate_2loop": 13.527639614372061,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 12.985956187392476,
-    "pyrate_1loop": 12.98589458412018,
-    "pyrate_2loop": 13.717242240370178,
+    "production": 12.986321895088468,
+    "pyrate_1loop": 12.98628679753604,
+    "pyrate_2loop": 13.717536797536042,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.54065660770657,
-    "pyrate_1loop": 11.540583958464246,
-    "pyrate_2loop": 12.236482395964245,
+    "production": 11.540947661810554,
+    "pyrate_1loop": 11.540893378826821,
+    "pyrate_2loop": 12.236694160076825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 14.081972100703505,
-    "pyrate_1loop": 14.081892552214248,
-    "pyrate_2loop": 14.84781052096424,
+    "production": 14.082353211828499,
+    "pyrate_1loop": 14.082299628826823,
+    "pyrate_2loop": 14.84821759757682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 12.661732985271605,
-    "pyrate_1loop": 12.661677708464246,
-    "pyrate_2loop": 13.395369114714244,
+    "production": 12.662067634035827,
+    "pyrate_1loop": 12.661987128826821,
+    "pyrate_2loop": 13.395678535076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 12.723582045488524,
-    "pyrate_1loop": 12.723494114714246,
-    "pyrate_2loop": 13.452009739714246,
+    "production": 12.723913075207726,
+    "pyrate_1loop": 12.723901191326823,
+    "pyrate_2loop": 13.45231916007682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 12.719174016217233,
-    "pyrate_1loop": 12.719099583464248,
-    "pyrate_2loop": 13.451130833464246,
+    "production": 12.719508249080732,
+    "pyrate_1loop": 12.719506660076823,
+    "pyrate_2loop": 13.45144025382682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 12.66656043672608,
-    "pyrate_1loop": 12.666462864714244,
-    "pyrate_2loop": 13.397029270964246,
+    "production": 12.666891705189826,
+    "pyrate_1loop": 12.666869941326821,
+    "pyrate_2loop": 13.397338691326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.54065660770657,
-  "min_1loop": 11.540583958464246,
-  "min_2loop": 12.236482395964245,
-  "max_abs_1loop_vs_production": 9.757201183546726e-05
+  "min_production": 11.540947661810554,
+  "min_1loop": 11.540893378826821,
+  "min_2loop": 12.236694160076825,
+  "max_abs_1loop_vs_production": 8.050520900582114e-05
  },
  "full-min": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 12.775979267066804,
-    "pyrate_1loop": 12.775935520964245,
-    "pyrate_2loop": 13.501814427214244,
+    "production": 12.776350700455714,
+    "pyrate_1loop": 12.776342597576825,
+    "pyrate_2loop": 13.502123847576824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 12.555030850296415,
-    "pyrate_1loop": 12.554983650300265,
-    "pyrate_2loop": 13.282034431550263,
+    "production": 12.55537627187375,
+    "pyrate_1loop": 12.555293070662843,
+    "pyrate_2loop": 13.282441508162844,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 12.806708266480356,
-    "pyrate_1loop": 12.806697239714248,
-    "pyrate_2loop": 13.534431614714245,
+    "production": 12.807082854696542,
+    "pyrate_1loop": 12.807006660076823,
+    "pyrate_2loop": 13.534741035076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 13.104020457509392,
-    "pyrate_1loop": 13.104016297878227,
-    "pyrate_2loop": 13.831164735378227,
+    "production": 13.10442278211373,
+    "pyrate_1loop": 13.104325718240805,
+    "pyrate_2loop": 13.831571811990804,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 12.676531346215837,
-    "pyrate_1loop": 12.676510374042216,
-    "pyrate_2loop": 13.404147092792215,
+    "production": 12.67687930026792,
+    "pyrate_1loop": 12.67680493120808,
+    "pyrate_2loop": 13.404441649958079,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 12.95125200448737,
-    "pyrate_1loop": 12.9511731822062,
-    "pyrate_2loop": 13.678712244706198,
+    "production": 12.951626062049037,
+    "pyrate_1loop": 12.951565395622058,
+    "pyrate_2loop": 13.67910445812206,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 13.271231305231227,
-    "pyrate_1loop": 13.271148490370178,
-    "pyrate_2loop": 13.998003959120176,
+    "production": 13.271630335369544,
+    "pyrate_1loop": 13.271540703786041,
+    "pyrate_2loop": 13.99839617253604,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.637177727200562,
-    "pyrate_1loop": 11.637165989714246,
-    "pyrate_2loop": 12.328767552214247,
+    "production": 11.637503841138443,
+    "pyrate_1loop": 11.637475410076823,
+    "pyrate_2loop": 12.329076972576821,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 14.21603614275017,
-    "pyrate_1loop": 14.215974583464247,
-    "pyrate_2loop": 14.979353489714242,
+    "production": 14.216467486425287,
+    "pyrate_1loop": 14.21638166007682,
+    "pyrate_2loop": 14.979760566326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 12.77310158347385,
-    "pyrate_1loop": 12.773005833464246,
-    "pyrate_2loop": 13.503962864714245,
+    "production": 12.773478433174077,
+    "pyrate_1loop": 12.773412910076821,
+    "pyrate_2loop": 13.504369941326825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 12.838836395131889,
-    "pyrate_1loop": 12.838826145964246,
-    "pyrate_2loop": 13.562849583464246,
+    "production": 12.83920880082156,
+    "pyrate_1loop": 12.839135566326823,
+    "pyrate_2loop": 13.563256660076824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 12.833050050508698,
-    "pyrate_1loop": 12.832966770964246,
-    "pyrate_2loop": 13.561091770964245,
+    "production": 12.833426179532886,
+    "pyrate_1loop": 12.833373847576823,
+    "pyrate_2loop": 13.561401191326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 12.779293739084615,
-    "pyrate_1loop": 12.779255833464244,
-    "pyrate_2loop": 13.506599583464247,
+    "production": 12.779666784639465,
+    "pyrate_1loop": 12.779662910076823,
+    "pyrate_2loop": 13.507006660076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.637177727200562,
-  "min_1loop": 11.637165989714246,
-  "min_2loop": 12.328767552214247,
-  "max_abs_1loop_vs_production": 9.57500096028241e-05
+  "min_production": 11.637503841138443,
+  "min_1loop": 11.637475410076823,
+  "min_2loop": 12.329076972576821,
+  "max_abs_1loop_vs_production": 9.706387292496288e-05
  },
  "full-max": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 12.802839525050016,
-    "pyrate_1loop": 12.802790989714246,
-    "pyrate_2loop": 13.380525364714245,
+    "production": 12.80290289033297,
+    "pyrate_1loop": 12.802807441326825,
+    "pyrate_2loop": 13.380639472576823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 13.130935956531706,
-    "pyrate_1loop": 13.130862556550266,
-    "pyrate_2loop": 13.767874275300265,
+    "production": 13.131104640279,
+    "pyrate_1loop": 13.131074320662844,
+    "pyrate_2loop": 13.767988383162841,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 12.791352273269087,
-    "pyrate_1loop": 12.791267552214245,
-    "pyrate_2loop": 13.371833958464244,
+    "production": 12.791418940779748,
+    "pyrate_1loop": 12.791381660076823,
+    "pyrate_2loop": 13.371948066326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 12.04586113274047,
-    "pyrate_1loop": 12.045813172878226,
-    "pyrate_2loop": 12.663586610378227,
+    "production": 12.045992105709347,
+    "pyrate_1loop": 12.045927280740806,
+    "pyrate_2loop": 12.663700718240804,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 13.182149488729396,
-    "pyrate_1loop": 13.182076780292217,
-    "pyrate_2loop": 13.731197874042218,
+    "production": 13.18222877995811,
+    "pyrate_1loop": 13.18217602495808,
+    "pyrate_2loop": 13.73129711870808,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 12.38486018799425,
-    "pyrate_1loop": 12.3847669322062,
-    "pyrate_2loop": 12.989063807206197,
+    "production": 12.384999174373666,
+    "pyrate_1loop": 12.38496383312206,
+    "pyrate_2loop": 12.98916305187206,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 11.76552612874181,
-    "pyrate_1loop": 11.765484427870181,
-    "pyrate_2loop": 12.39077739662018,
+    "production": 11.76570500645175,
+    "pyrate_1loop": 11.765681328786041,
+    "pyrate_2loop": 12.390974297536042,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.371708912184934,
-    "pyrate_1loop": 11.371638645964246,
-    "pyrate_2loop": 11.961384739714248,
+    "production": 11.371831755257213,
+    "pyrate_1loop": 11.371752753826826,
+    "pyrate_2loop": 11.961498847576824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 14.82151543910288,
-    "pyrate_1loop": 14.82144333346424,
-    "pyrate_2loop": 15.35659958346425,
+    "production": 14.8214567791866,
+    "pyrate_1loop": 14.821362128826822,
+    "pyrate_2loop": 15.356616035076826,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 12.950493031261951,
-    "pyrate_1loop": 12.950447239714245,
-    "pyrate_2loop": 13.508943333464247,
+    "production": 12.950502478797913,
+    "pyrate_1loop": 12.950463691326824,
+    "pyrate_2loop": 13.508959785076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 12.667687552586662,
-    "pyrate_1loop": 12.667634739714245,
-    "pyrate_2loop": 13.266365208464245,
+    "production": 12.667800813541746,
+    "pyrate_1loop": 12.66774884757682,
+    "pyrate_2loop": 13.266576972576821,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 12.73991481409082,
-    "pyrate_1loop": 12.739900364714245,
-    "pyrate_2loop": 13.328669895964246,
+    "production": 12.740005642018277,
+    "pyrate_1loop": 12.739916816326824,
+    "pyrate_2loop": 13.328784003826822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 12.85249903534213,
-    "pyrate_1loop": 12.852498020964244,
-    "pyrate_2loop": 13.424568333464245,
+    "production": 12.852538406151341,
+    "pyrate_1loop": 12.852514472576823,
+    "pyrate_2loop": 13.424584785076823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.371708912184934,
-  "min_1loop": 11.371638645964246,
-  "min_2loop": 11.961384739714248,
-  "max_abs_1loop_vs_production": 9.325578804997292e-05
+  "min_production": 11.371831755257213,
+  "min_1loop": 11.371752753826826,
+  "min_2loop": 11.961498847576824,
+  "max_abs_1loop_vs_production": 9.544900614422147e-05
  },
  "full-hpole-sym": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 12.52988126286911,
-    "pyrate_1loop": 12.529841770964245,
-    "pyrate_2loop": 13.258845677214243,
+    "production": 12.530123076747167,
+    "pyrate_1loop": 12.530053535076823,
+    "pyrate_2loop": 13.259057441326824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 12.315853686606086,
-    "pyrate_1loop": 12.315823494050264,
-    "pyrate_2loop": 13.046585212800265,
+    "production": 12.316075548937581,
+    "pyrate_1loop": 12.316035258162842,
+    "pyrate_2loop": 13.04679697691284,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 12.558436095087323,
-    "pyrate_1loop": 12.558357395964245,
-    "pyrate_2loop": 13.289412083464246,
+    "production": 12.558680258599106,
+    "pyrate_1loop": 12.558666816326824,
+    "pyrate_2loop": 13.289623847576822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 12.846113783791152,
-    "pyrate_1loop": 12.846106141628228,
-    "pyrate_2loop": 13.576574891628226,
+    "production": 12.846380809362932,
+    "pyrate_1loop": 12.846317905740806,
+    "pyrate_2loop": 13.576884311990804,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 12.432809460329796,
-    "pyrate_1loop": 12.432760374042216,
-    "pyrate_2loop": 13.163815061542216,
+    "production": 12.433030553811713,
+    "pyrate_1loop": 12.432957274958081,
+    "pyrate_2loop": 13.16401196245808,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 12.69818824985244,
-    "pyrate_1loop": 12.698145838456197,
-    "pyrate_2loop": 13.428907557206198,
+    "production": 12.698429673780195,
+    "pyrate_1loop": 12.698342739372057,
+    "pyrate_2loop": 13.429104458122062,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 13.008236442594683,
-    "pyrate_1loop": 13.00816020912018,
-    "pyrate_2loop": 13.738433646620178,
+    "production": 13.008498861187537,
+    "pyrate_1loop": 13.008454766286041,
+    "pyrate_2loop": 13.73872820378604,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.423273978155578,
-    "pyrate_1loop": 11.423201145964246,
-    "pyrate_2loop": 12.118513645964246,
+    "production": 11.423488640450874,
+    "pyrate_1loop": 11.423412910076824,
+    "pyrate_2loop": 12.118725410076825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 13.927524394911238,
-    "pyrate_1loop": 13.927498020964249,
-    "pyrate_2loop": 14.69331833346424,
+    "production": 13.927801853791795,
+    "pyrate_1loop": 13.927709785076823,
+    "pyrate_2loop": 14.69362775382682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 12.524428682389203,
-    "pyrate_1loop": 12.524373020964246,
-    "pyrate_2loop": 13.257771458464244,
+    "production": 12.524673442813562,
+    "pyrate_1loop": 12.524584785076822,
+    "pyrate_2loop": 13.257983222576822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 12.591004466150421,
-    "pyrate_1loop": 12.590974583464245,
-    "pyrate_2loop": 13.319001927214243,
+    "production": 12.591248072945511,
+    "pyrate_1loop": 12.591186347576823,
+    "pyrate_2loop": 13.319311347576825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 12.583937435640488,
-    "pyrate_1loop": 12.583845677214242,
-    "pyrate_2loop": 13.315486302214246,
+    "production": 12.584183094241656,
+    "pyrate_1loop": 12.584155097576824,
+    "pyrate_2loop": 13.31569806632682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 12.531875753958241,
-    "pyrate_1loop": 12.531794895964246,
-    "pyrate_2loop": 13.262165989714244,
+    "production": 12.532118413384069,
+    "pyrate_1loop": 12.532104316326823,
+    "pyrate_2loop": 13.262377753826822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.423273978155578,
-  "min_1loop": 11.423201145964246,
-  "min_2loop": 12.118513645964246,
-  "max_abs_1loop_vs_production": 9.175842624564723e-05
+  "min_production": 11.423488640450874,
+  "min_1loop": 11.423412910076824,
+  "min_2loop": 12.118725410076825,
+  "max_abs_1loop_vs_production": 9.206871497191571e-05
  },
  "full-hpole-min": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 12.775979267066804,
-    "pyrate_1loop": 12.775935520964245,
-    "pyrate_2loop": 13.501814427214244,
+    "production": 12.776350700455714,
+    "pyrate_1loop": 12.776342597576825,
+    "pyrate_2loop": 13.502123847576824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 12.555030850296415,
-    "pyrate_1loop": 12.554983650300265,
-    "pyrate_2loop": 13.282034431550263,
+    "production": 12.55537627187375,
+    "pyrate_1loop": 12.555293070662843,
+    "pyrate_2loop": 13.282441508162844,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 12.806708266480356,
-    "pyrate_1loop": 12.806697239714248,
-    "pyrate_2loop": 13.534431614714245,
+    "production": 12.807082854696542,
+    "pyrate_1loop": 12.807006660076823,
+    "pyrate_2loop": 13.534741035076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 13.104020457509392,
-    "pyrate_1loop": 13.104016297878227,
-    "pyrate_2loop": 13.831164735378227,
+    "production": 13.10442278211373,
+    "pyrate_1loop": 13.104325718240805,
+    "pyrate_2loop": 13.831571811990804,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 12.676531346215837,
-    "pyrate_1loop": 12.676510374042216,
-    "pyrate_2loop": 13.404147092792215,
+    "production": 12.67687930026792,
+    "pyrate_1loop": 12.67680493120808,
+    "pyrate_2loop": 13.404441649958079,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 12.95125200448737,
-    "pyrate_1loop": 12.9511731822062,
-    "pyrate_2loop": 13.678712244706198,
+    "production": 12.951626062049037,
+    "pyrate_1loop": 12.951565395622058,
+    "pyrate_2loop": 13.67910445812206,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 13.271231305231227,
-    "pyrate_1loop": 13.271148490370178,
-    "pyrate_2loop": 13.998003959120176,
+    "production": 13.271630335369544,
+    "pyrate_1loop": 13.271540703786041,
+    "pyrate_2loop": 13.99839617253604,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.637177727200562,
-    "pyrate_1loop": 11.637165989714246,
-    "pyrate_2loop": 12.328767552214247,
+    "production": 11.637503841138443,
+    "pyrate_1loop": 11.637475410076823,
+    "pyrate_2loop": 12.329076972576821,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 14.21603614275017,
-    "pyrate_1loop": 14.215974583464247,
-    "pyrate_2loop": 14.979353489714242,
+    "production": 14.216467486425287,
+    "pyrate_1loop": 14.21638166007682,
+    "pyrate_2loop": 14.979760566326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 12.77310158347385,
-    "pyrate_1loop": 12.773005833464246,
-    "pyrate_2loop": 13.503962864714245,
+    "production": 12.773478433174077,
+    "pyrate_1loop": 12.773412910076821,
+    "pyrate_2loop": 13.504369941326825,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 12.838836395131889,
-    "pyrate_1loop": 12.838826145964246,
-    "pyrate_2loop": 13.562849583464246,
+    "production": 12.83920880082156,
+    "pyrate_1loop": 12.839135566326823,
+    "pyrate_2loop": 13.563256660076824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 12.833050050508698,
-    "pyrate_1loop": 12.832966770964246,
-    "pyrate_2loop": 13.561091770964245,
+    "production": 12.833426179532886,
+    "pyrate_1loop": 12.833373847576823,
+    "pyrate_2loop": 13.561401191326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 12.779293739084615,
-    "pyrate_1loop": 12.779255833464244,
-    "pyrate_2loop": 13.506599583464247,
+    "production": 12.779666784639465,
+    "pyrate_1loop": 12.779662910076823,
+    "pyrate_2loop": 13.507006660076822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.637177727200562,
-  "min_1loop": 11.637165989714246,
-  "min_2loop": 12.328767552214247,
-  "max_abs_1loop_vs_production": 9.57500096028241e-05
+  "min_production": 11.637503841138443,
+  "min_1loop": 11.637475410076823,
+  "min_2loop": 12.329076972576821,
+  "max_abs_1loop_vs_production": 9.706387292496288e-05
  },
  "full-hpole-max": {
+  "complete": true,
+  "n_variants": 13,
+  "n_defined": 13,
+  "n_ineligible": 0,
   "variants": {
    "default": {
-    "production": 12.625186391767578,
-    "pyrate_1loop": 12.625154270964245,
-    "pyrate_2loop": 13.353083958464245,
+    "production": 12.625449375045484,
+    "pyrate_1loop": 12.625366035076821,
+    "pyrate_2loop": 13.35339337882682,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x0.5": {
-    "production": 12.426350315151314,
-    "pyrate_1loop": 12.426272712800266,
-    "pyrate_2loop": 13.155569587800265,
+    "production": 12.426606039142277,
+    "pyrate_1loop": 12.42658213316284,
+    "pyrate_2loop": 13.155781351912845,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x1": {
-    "production": 12.654526340166573,
-    "pyrate_1loop": 12.654451145964245,
-    "pyrate_2loop": 13.384431614714243,
+    "production": 12.654791697748932,
+    "pyrate_1loop": 12.65476056632682,
+    "pyrate_2loop": 13.384643378826821,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "match_x2": {
-    "production": 12.925886997105046,
-    "pyrate_1loop": 12.925793641628227,
-    "pyrate_2loop": 13.655481141628226,
+    "production": 12.926163348307789,
+    "pyrate_1loop": 12.926103061990803,
+    "pyrate_2loop": 13.655790561990802,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x0.5": {
-    "production": 12.536352233774,
-    "pyrate_1loop": 12.536275999042218,
-    "pyrate_2loop": 13.266158811542216,
+    "production": 12.536601427055443,
+    "pyrate_1loop": 12.536570556208078,
+    "pyrate_2loop": 13.266355712458079,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x1": {
-    "production": 12.786198710502989,
-    "pyrate_1loop": 12.786134119706201,
-    "pyrate_2loop": 13.516016932206199,
+    "production": 12.786456024218786,
+    "pyrate_1loop": 12.786428676872061,
+    "pyrate_2loop": 13.516213833122059,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "matchH_x2": {
-    "production": 13.079368661469672,
-    "pyrate_1loop": 13.079351615370179,
-    "pyrate_2loop": 13.808843802870179,
+    "production": 13.079635629843391,
+    "pyrate_1loop": 13.079548516286042,
+    "pyrate_2loop": 13.809040703786042,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_1.1": {
-    "production": 11.506222939432137,
-    "pyrate_1loop": 11.506208958464246,
-    "pyrate_2loop": 12.200251927214246,
+    "production": 11.50645565671008,
+    "pyrate_1loop": 11.506420722576824,
+    "pyrate_2loop": 12.200463691326824,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "qscale_0.9": {
-    "production": 14.039071151834438,
-    "pyrate_1loop": 14.039021458464246,
-    "pyrate_2loop": 14.804158177214244,
+    "production": 14.039373967378387,
+    "pyrate_1loop": 14.039330878826824,
+    "pyrate_2loop": 14.804467597576819,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_1.02": {
-    "production": 12.621545550279786,
-    "pyrate_1loop": 12.621540989714248,
-    "pyrate_2loop": 13.354158177214243,
+    "production": 12.621811949993479,
+    "pyrate_1loop": 12.621752753826824,
+    "pyrate_2loop": 13.354369941326823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_yt_0.98": {
-    "production": 12.686093946049452,
-    "pyrate_1loop": 12.686091770964245,
-    "pyrate_2loop": 13.412751927214245,
+    "production": 12.686358319689516,
+    "pyrate_1loop": 12.686303535076824,
+    "pyrate_2loop": 13.413061347576823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_1.03": {
-    "production": 12.680153272903057,
-    "pyrate_1loop": 12.680134739714246,
-    "pyrate_2loop": 13.410505833464246,
+    "production": 12.680420064787377,
+    "pyrate_1loop": 12.680346503826824,
+    "pyrate_2loop": 13.410815253826822,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    },
    "sm_gs_0.97": {
-    "production": 12.627831063723656,
-    "pyrate_1loop": 12.627790989714248,
-    "pyrate_2loop": 13.357185520964244,
+    "production": 12.628094981928351,
+    "pyrate_1loop": 12.628002753826822,
+    "pyrate_2loop": 13.357397285076823,
     "fail_1": "unitarity",
     "fail_2": "unitarity"
    }
   },
-  "min_production": 11.506222939432137,
-  "min_1loop": 11.506208958464246,
-  "min_2loop": 12.200251927214246,
-  "max_abs_1loop_vs_production": 9.335547681921241e-05
+  "min_production": 11.50645565671008,
+  "min_1loop": 11.506420722576824,
+  "min_2loop": 12.200463691326824,
+  "max_abs_1loop_vs_production": 9.222810152920147e-05
+ },
+ "__meta__": {
+  "source_record": "results/corrected/validation/validate_BM1.json",
+  "source_record_sha256": "0ccad9b66ab7d670c06d1af4b494e94b77058cc9672a0c39e599ad567fe38a94",
+  "x": [
+   5.946536462707685e-07,
+   -1.5325930353950034e-06,
+   -3.2687174929231313e-06,
+   0.0015545675625128895,
+   -0.0010713831289996176,
+   0.00038968604199444745,
+   0.0013932073700122425,
+   9.505829541090575e-06,
+   0.00038930667117379885,
+   -0.02602659718471025,
+   1.7288294257067393e-06,
+   -0.8406567678292497,
+   2.8124449856174603,
+   2.924757879681689,
+   0.22937513268726553,
+   0.7278037522826706,
+   0.48129907159474367,
+   -0.0062666436809106,
+   -0.3611432847025539
+  ],
+  "eta": [
+   0.19013247654651103,
+   0.05130299336167784,
+   -0.13895918217884431,
+   0.2527036153605495,
+   0.1132322524527854,
+   0.27405639597256515
+  ],
+  "record_code_hash": "20d508bf8b84a35c",
+  "record_git_commit": "e43f6e549afd0755a4ae42a070b65c952ee2d3c1",
+  "record_zee_inputs": "modern2026",
+  "pyrate_rges_sha256": "af648a51d8049bd03c574395c987bf166585ce724b3bda7104bd63b81fb5cce0"
  }
 }

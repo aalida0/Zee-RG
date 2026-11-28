@@ -1,18 +1,18 @@
-# HANDOFF (V14 state)
+# HANDOFF (V15 state)
 
 Frozen configuration: `ZEE_INPUTS=modern2026`, general charged-charged T term, legacy T OFF (only `tests/legacy_archive` uses it, in its own process).
-Reproduce: `scripts/reproduce.sh quick` (tests + tables/figures from stored records) or `full` (also reference minimum, input variations, archive re-evaluation, four validations, interference study; ~1-2 days on 2 cores).
+Reproduce: `scripts/reproduce.sh quick` (tests + tables/figures from stored records). `scripts/reproduce.sh full` is a PARTIAL rerun from the frozen benchmark vectors (fresh reference minimum, variations, benchmark records, validations, interference, conversion removal, matched two-loop), written to `results/reproduced/`; it does not repeat the campaign/search, never overwrites frozen records, and has NOT been run to completion on an independent machine.
 
-## Done in V14
-- S, T, S+U corrected; independent real-field check (`gate2/stu_xcheck.py`, 1e-8). The c_{beta-alpha}^2 terms of S,T,U are not independently checked.
-- Reference minimum 10.6459 (upper bound; multistart A/B + polishing P, `results/refit_ms_*.json`, `results/refit_reference_corrected.json`). Local minima differ by 0.04-0.1.
-- BM1, BP1 polished (trust box, criterion unchanged). Margins: BM1 0.24, BM2 1.41, BP1 0.76, BP3 0.86.
-- Validations (`results/corrected/validation`): BM1 and BP3c robust over 7 prescriptions (11.37, 11.31); BP1 and BM2 EP-clean only.
-- Interference study (`results/corrected/dipole_interference.json`): mu->e gamma is the residual of a 97-99.8% H/A cancellation; lambda5 shifts of 0.05 change it by 0.24-2.3. BM1 stays above MEG II design only for -0.075 < d(lambda5) < +0.03.
-- Matched two-loop check (BM1, BP3c): +0.56..0.70 dex. DY: NOT_TESTED explicit. Conversion-term removal: no change.
-- HiggsTools pins: `results/release_pins.json`; upstream dataset issue draft: `docs/upstream_hbdataset_issue.md` (not filed).
+## V15 changes
+- Reproducibility: `gate2/aggregate_reference.py` (re-evaluates the best vector of every batch under the active inputs; refuses to overwrite the frozen reference), unique TAG/OUT_DIR per batch in `refit_multistart.py`, isolated and fail-closed `refit_variations.sh`/`input_sensitivity.py`/`conversion_removal.py`, `two_loop_matched.py` records completeness and `__meta__` (source hash, RGE hash, inputs).
+- Final-vector sensitivities: `results/corrected/threshold_nbhd.json` (boundary quartics, final BM1/BM2/BP1/BP3c) and the `spec_*` entries of `results/corrected/benchmarks_corrected.json`; tests check they belong to the final vectors.
+- Matched two-loop (BM1, BP3c): all 7 prescriptions complete; +0.56..0.70 (BM1), +0.57..0.60 (BP3); minima 11.37->11.96, 11.31->11.89.
+- Gauge/Goldstone STU terms: removing them changes chi2 by 2e-5, 8.9e-3, 8.5e-3, 5.8e-3 (`results/corrected/stu_vvphi_effect.json`). They are not independently checked.
+- BP3 dominant HiggsBounds limit: CMS 1911.10267 ggH->mu tau, H+A combined, obs/limit 0.933 (theory-uncertainty caveat in the paper).
+- Manuscript: "robust" = matching-prescription-complete; abstract with tau nominal range and local input dependence; Table 3 split in physical and RG tables; shorter App D/E; conversion terms stated as incomplete, not a constraint; HiggsTools issue draft NOT filed.
 
 ## Open
-- Certified global minimum; rerun of the campaign with the corrected statistic.
-- Boundary-quartic and spectrum shifts (`threshold_nbhd.py`, `spec_*`) for polished BM1/BP1 (the manuscript text says they used the earlier BM1 vector).
-- Matched two-loop for BP1, BM2; PTEP class file and subject-index codes (manuscript falls back to `article`).
+- Certified global minimum; campaign rerun with the corrected statistic.
+- Matched two-loop for BP1, BM2; independent check of c_{beta-alpha}^2 terms of S,T,U and of Barr-Zee dipole terms.
+- PTEP class file `ptephy_v1.cls` and subject-index codes are not available offline (manuscript falls back to `article`); journal fields of three arXiv-only references (Chen:2025yuk, DESI:2024vi, BelleII:2026tmg) are empty.
+- HiggsTools upstream dataset issue not filed.

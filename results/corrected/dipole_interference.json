@@ -553,7 +553,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 13.19167792853519,
-     "tree_scale": 13.047782151783814,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 13.047782151783814,
+      "min_eligible_only": 13.047782151783814,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "ceiling",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.7907736263673883,
      "DY": "NOT_TESTED"
@@ -663,7 +684,28 @@
      ],
      "unresolved": [],
      "chi2": 14.25949667147626,
-     "tree_scale": null,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 0,
+      "complete": false,
+      "min_complete": null,
+      "min_eligible_only": null,
+      "statuses": {
+       "default": "boundary_failure",
+       "match_x0.5": "boundary_failure",
+       "match_x1": "boundary_failure",
+       "match_x2": "boundary_failure",
+       "matchH_x0.5": "boundary_failure",
+       "matchH_x1": "boundary_failure",
+       "matchH_x2": "boundary_failure",
+       "qscale_1.1": "boundary_failure",
+       "qscale_0.9": "boundary_failure",
+       "sm_yt_1.02": "boundary_failure",
+       "sm_yt_0.98": "boundary_failure",
+       "sm_gs_1.03": "boundary_failure",
+       "sm_gs_0.97": "boundary_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.7907773927106285,
      "DY": "NOT_TESTED"
@@ -824,7 +866,33 @@
     "h_tau_mu": 1.2306796978935679e-05
    }
   ],
-  "chi2_limit": 14.485925628405855
+  "chi2_limit": 14.485925628405855,
+  "lambda5_window": {
+   "method": "grid of 201 points in [-0.50, 0.50] + Brent refinement (xtol 1e-6)",
+   "chi2_limit": 14.485925628405855,
+   "chi2_crossings": [
+    0.027976845092533672
+   ],
+   "br_crossings_6e-14": [
+    -0.0756288179806322
+   ],
+   "br_crossings_1.5e-13": [
+    0.15940123271994205
+   ],
+   "window_chi2_and_br": {
+    "6e-14": {
+     "lo": -0.0756288179806322,
+     "hi": 0.027976845092533672,
+     "open_lo": false,
+     "open_hi": false
+    },
+    "1.5e-13": null
+   },
+   "window_chi2_only": {
+    "lo": null,
+    "hi": 0.027976845092533672
+   }
+  }
  },
  "BM2": {
   "name": "BM2",
@@ -1382,7 +1450,28 @@
      ],
      "unresolved": [],
      "chi2": 13.23530332027132,
-     "tree_scale": null,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 0,
+      "complete": false,
+      "min_complete": null,
+      "min_eligible_only": null,
+      "statuses": {
+       "default": "boundary_failure",
+       "match_x0.5": "boundary_failure",
+       "match_x1": "boundary_failure",
+       "match_x2": "boundary_failure",
+       "matchH_x0.5": "boundary_failure",
+       "matchH_x1": "boundary_failure",
+       "matchH_x2": "boundary_failure",
+       "qscale_1.1": "boundary_failure",
+       "qscale_0.9": "boundary_failure",
+       "sm_yt_1.02": "boundary_failure",
+       "sm_yt_0.98": "boundary_failure",
+       "sm_gs_1.03": "boundary_failure",
+       "sm_gs_0.97": "boundary_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.7866336561668693,
      "DY": "NOT_TESTED"
@@ -1476,7 +1565,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 13.086219138177608,
-     "tree_scale": 10.591106590365184,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 10.591106590365184,
+      "min_eligible_only": 10.591106590365184,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "physical_failure",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.7867748101813111,
      "DY": "NOT_TESTED"
@@ -1651,7 +1761,22 @@
     "h_tau_mu": 0.0001278513523883361
    }
   ],
-  "chi2_limit": 14.485925628405855
+  "chi2_limit": 14.485925628405855,
+  "lambda5_window": {
+   "method": "grid of 201 points in [-0.50, 0.50] + Brent refinement (xtol 1e-6)",
+   "chi2_limit": 14.485925628405855,
+   "chi2_crossings": [],
+   "br_crossings_6e-14": [],
+   "br_crossings_1.5e-13": [],
+   "window_chi2_and_br": {
+    "6e-14": null,
+    "1.5e-13": null
+   },
+   "window_chi2_only": {
+    "lo": null,
+    "hi": null
+   }
+  }
  },
  "BP1": {
   "name": "BP1",
@@ -2207,7 +2332,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 14.464359140145307,
-     "tree_scale": 12.273991668955688,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 12.273991668955688,
+      "min_eligible_only": 12.273991668955688,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "physical_failure",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.8327643218802065,
      "DY": "NOT_TESTED"
@@ -2231,7 +2377,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 13.461404768429343,
-     "tree_scale": 12.831283475100328,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 12.831283475100328,
+      "min_eligible_only": 12.831283475100328,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "ceiling",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.7861984752431653,
      "DY": "NOT_TESTED"
@@ -2476,7 +2643,30 @@
     "h_tau_mu": 9.262096048329155e-05
    }
   ],
-  "chi2_limit": 14.485925628405855
+  "chi2_limit": 14.485925628405855,
+  "lambda5_window": {
+   "method": "grid of 201 points in [-0.50, 0.50] + Brent refinement (xtol 1e-6)",
+   "chi2_limit": 14.485925628405855,
+   "chi2_crossings": [
+    -0.4815647718460022,
+    0.08629843555197886
+   ],
+   "br_crossings_6e-14": [
+    -0.43122977448896743,
+    0.03797488662929012
+   ],
+   "br_crossings_1.5e-13": [
+    0.17404704885656255
+   ],
+   "window_chi2_and_br": {
+    "6e-14": null,
+    "1.5e-13": null
+   },
+   "window_chi2_only": {
+    "lo": -0.4815647718460022,
+    "hi": 0.08629843555197886
+   }
+  }
  },
  "BP3c": {
   "name": "BP3c",
@@ -3046,7 +3236,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 13.992894712339796,
-     "tree_scale": 11.12284541351689,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 11.12284541351689,
+      "min_eligible_only": 11.12284541351689,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "physical_failure",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.9354746573116428,
      "DY": "NOT_TESTED"
@@ -3070,7 +3281,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 13.507549709768789,
-     "tree_scale": 11.202193982023427,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 11.202193982023427,
+      "min_eligible_only": 11.202193982023427,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "physical_failure",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.9335701424214553,
      "DY": "NOT_TESTED"
@@ -3108,7 +3340,28 @@
      "failed_cuts": [],
      "unresolved": [],
      "chi2": 14.067149580988769,
-     "tree_scale": 11.12953092268636,
+     "tree_scale": {
+      "n_expected": 13,
+      "n_eligible": 13,
+      "complete": true,
+      "min_complete": 11.12953092268636,
+      "min_eligible_only": 11.12953092268636,
+      "statuses": {
+       "default": "physical_failure",
+       "match_x0.5": "physical_failure",
+       "match_x1": "physical_failure",
+       "match_x2": "physical_failure",
+       "matchH_x0.5": "physical_failure",
+       "matchH_x1": "physical_failure",
+       "matchH_x2": "physical_failure",
+       "qscale_1.1": "physical_failure",
+       "qscale_0.9": "physical_failure",
+       "sm_yt_1.02": "physical_failure",
+       "sm_yt_0.98": "physical_failure",
+       "sm_gs_1.03": "physical_failure",
+       "sm_gs_0.97": "physical_failure"
+      }
+     },
      "HB_allowed": true,
      "HB_obsRatio": 0.9325335591619377,
      "DY": "NOT_TESTED"
@@ -3311,6 +3564,30 @@
     "h_tau_mu": 4.286491403540244e-05
    }
   ],
-  "chi2_limit": 14.485925628405855
+  "chi2_limit": 14.485925628405855,
+  "lambda5_window": {
+   "method": "grid of 201 points in [-0.50, 0.50] + Brent refinement (xtol 1e-6)",
+   "chi2_limit": 14.485925628405855,
+   "chi2_crossings": [
+    -0.26807583473629903,
+    0.07292072829423346
+   ],
+   "br_crossings_6e-14": [
+    -0.2382625541895409,
+    0.04362713038763059
+   ],
+   "br_crossings_1.5e-13": [
+    -0.32007076170107107,
+    0.1254383665248351
+   ],
+   "window_chi2_and_br": {
+    "6e-14": null,
+    "1.5e-13": null
+   },
+   "window_chi2_only": {
+    "lo": -0.26807583473629903,
+    "hi": 0.07292072829423346
+   }
+  }
  }
 }

@@ -45,11 +45,45 @@ def rates(x, eta):
 
 
 def tree_scale(x, eta):
-    out = []
+    """13-variant tree-level reach with COMPLETENESS (V15): `min_complete` is the minimum over the 13 variants only if all 13 are eligible (defined, physical stop), else None;
+    `min_eligible_only` is the minimum over the eligible variants (NOT a 13/13 minimum, shown for information); statuses and counts are recorded."""
+    st = {}; sc = []
     for p in CE.FULL:
-        r = BMK.piece(np.array(x), np.array(eta), p); st = CE.variant_status(None if r.get('fail') is None else str(r['fail']))
-        if CE.eligible(st): out.append(float(r['log10Lambda']))
-    return min(out) if out else None
+        r = BMK.piece(np.array(x), np.array(eta), p); s_ = CE.variant_status(None if r.get('fail') is None else str(r['fail'])); st[p] = s_
+        if CE.eligible(s_): sc.append(float(r['log10Lambda']))
+    return dict(n_expected=len(CE.FULL), n_eligible=len(sc), complete=len(sc) == len(CE.FULL), min_complete=(min(sc) if len(sc) == len(CE.FULL) else None), min_eligible_only=(min(sc) if sc else None), statuses={k: str(v) for k, v in st.items()})
+
+
+def lambda5_window(x, eta, cmin, br_nom, thresholds=(6e-14, 1.5e-13), grid=np.linspace(-0.5, 0.5, 201)):
+    """Window of delta(lambda5) around the benchmark (fixed f, Y2, all other parameters) in which the one-loop Br(mu->e gamma) stays >= each threshold and chi2 <= cmin+3.84; endpoints are the sign changes of
+    (Br - threshold) and (chi2 - limit) on a grid of 201 points, refined by Brent root finding (xtol 1e-6) -- a LOCAL slice and a chi^2 condition, not a globally allowed interval."""
+    from scipy.optimize import brentq
+    idx = 16; lim = cmin + 3.84
+    def ev(d):
+        x2 = np.array(x, float).copy(); x2[idx] += d; e = rates(x2, eta); return float(e['obs']['mu_e_g']), float(e['chi2'])
+    vals = {}
+    def f(d):
+        k = round(float(d), 12)
+        if k not in vals: vals[k] = ev(d)
+        return vals[k]
+    out = dict(method='grid of %d points in [%.2f, %.2f] + Brent refinement (xtol 1e-6)' % (len(grid), grid[0], grid[-1]), chi2_limit=lim)
+    def roots(fun):
+        r = []; g = [fun(d) for d in grid]
+        for i in range(len(grid) - 1):
+            if g[i] == 0: r.append(float(grid[i]))
+            elif g[i] * g[i + 1] < 0: r.append(float(brentq(fun, grid[i], grid[i + 1], xtol=1e-6)))
+        return r
+    out['chi2_crossings'] = roots(lambda d: f(d)[1] - lim)
+    for t in thresholds: out['br_crossings_%g' % t] = roots(lambda d, t=t: f(d)[0] - t)
+    # connected interval containing delta = 0 on which chi2 <= limit and Br >= threshold
+    def interval(t):
+        okf = lambda d: f(d)[1] <= lim and f(d)[0] >= t
+        if not okf(0.0): return None
+        cr = sorted(out['chi2_crossings'] + out['br_crossings_%g' % t]); lo = max([c for c in cr if c < 0], default=None); hi = min([c for c in cr if c > 0], default=None)
+        return dict(lo=lo, hi=hi, open_lo=lo is None, open_hi=hi is None)
+    out['window_chi2_and_br'] = {('%g' % t): interval(t) for t in thresholds}
+    out['window_chi2_only'] = dict(lo=max([c for c in out['chi2_crossings'] if c < 0], default=None), hi=min([c for c in out['chi2_crossings'] if c > 0], default=None))
+    return out
 
 
 def study(name, rec, cmin):
@@ -110,6 +144,7 @@ def study(name, rec, cmin):
                              HB_obsRatio=(max(v['obsRatio'] for v in hb['HB_limits'].values()) if isinstance(hb.get('HB_limits'), dict) and hb['HB_limits'] else None), DY=(a.get('DY') or {}).get('status'))
         except Exception as ex: q['gate'] = dict(error=str(ex))
     res['potential_consistent'] = pv; res['chi2_limit'] = lim
+    res['lambda5_window'] = lambda5_window(x, eta, cmin, BR0)
     return res
 
 
