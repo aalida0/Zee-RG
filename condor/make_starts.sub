@@ -1,0 +1,14 @@
+universe = vanilla
+executable = make_starts_job.sh
+environment = "RUN_ID=v5pilot"
+output = $ENV(HOME)/zee_env/logs/mkstarts.out.$(Cluster)
+error = $ENV(HOME)/zee_env/logs/mkstarts.err.$(Cluster)
+log = $ENV(HOME)/zee_env/logs/mkstarts.log
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = make_starts_job.sh
++queue = "short"
+request_cpus = 1
+request_memory = 3GB
+request_disk = 2GB
+queue

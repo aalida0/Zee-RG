@@ -1,0 +1,94 @@
+universe = vanilla
+executable = starts_job.sh
+arguments = $(seed) 20
+environment = "RUN_ID=v5pilot"
+output = $ENV(HOME)/zee_env/logs/starts.out.$(Cluster).$(Process)
+error = $ENV(HOME)/zee_env/logs/starts.err.$(Cluster).$(Process)
+log = $ENV(HOME)/zee_env/logs/starts.log
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = starts_job.sh
++queue = "short"
+request_cpus = 2
+request_memory = 3GB
+request_disk = 2GB
+seed = 100
+queue
+seed = 101
+queue
+seed = 102
+queue
+seed = 103
+queue
+seed = 104
+queue
+seed = 105
+queue
+seed = 106
+queue
+seed = 107
+queue
+seed = 108
+queue
+seed = 109
+queue
+seed = 110
+queue
+seed = 111
+queue
+seed = 112
+queue
+seed = 113
+queue
+seed = 114
+queue
+seed = 115
+queue
+seed = 116
+queue
+seed = 117
+queue
+seed = 118
+queue
+seed = 119
+queue
+seed = 120
+queue
+seed = 121
+queue
+seed = 122
+queue
+seed = 123
+queue
+seed = 124
+queue
+seed = 125
+queue
+seed = 126
+queue
+seed = 127
+queue
+seed = 128
+queue
+seed = 129
+queue
+seed = 130
+queue
+seed = 131
+queue
+seed = 132
+queue
+seed = 133
+queue
+seed = 134
+queue
+seed = 135
+queue
+seed = 136
+queue
+seed = 137
+queue
+seed = 138
+queue
+seed = 139
+queue

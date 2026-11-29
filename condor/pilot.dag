@@ -1,0 +1,6 @@
+# V5 pilot: starts (40 x 20 = 800 Sobol starts) -> complete gate -> 20 chains
+JOB STARTS starts.sub
+JOB MKSTARTS make_starts.sub
+JOB CHAINS campaign.sub
+PARENT STARTS CHILD MKSTARTS
+PARENT MKSTARTS CHILD CHAINS
