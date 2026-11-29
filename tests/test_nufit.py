@@ -6,6 +6,7 @@ from zee.nufit import NuFit, _CACHE
 pytestmark = pytest.mark.skipif(not os.path.exists(os.path.join(_CACHE, "TByes-NO.npz")), reason="no NuFIT cache")
 
 def best(o):
+    NuFit(o)     # builds the cache from ZEE_NUFIT_DIR if it is missing (clean checkout)
     z = np.load(os.path.join(_CACHE, f"TByes-{o}.npz"))
     g = z["grid3d"]; i = np.unravel_index(g.argmin(), g.shape)
     b = lambda k: z[k][z[k][:, 1].argmin(), 0]
