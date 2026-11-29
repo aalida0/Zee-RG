@@ -112,7 +112,9 @@ def classify(ob):
     """classification flags of a point (not cuts): cosmology and 0nubb"""
     c = {"sum_m_le_%g" % s: bool(ob["sum_m"] <= s) for s in SUMM_CLASSES}
     c["m_ee_le_limit"] = bool(ob["m_ee"] <= BOUNDS["m_ee"][0])
-    if STAT_V2 and "dF2_ratio" in ob: c["dF2_safe"] = bool(ob["dF2_ratio"] <= 1.265 and ob["mHp_min"] >= 500.0)   # estimate calibrated at M_H+ = 500 GeV; below 500 GeV not assessed (False)
+    if STAT_V2 and "dF2_ratio" in ob:
+        c["btaunu_ok"] = bool(0.5 <= ob.get("Btaunu_ratio", 1.0) <= 1.8)   # screening window around the world average (1.09+-0.24)e-4 vs the SM range (V_ub, f_B); not a chi2 term
+        c["dF2_safe"] = bool(ob["dF2_ratio"] <= 1.265 and ob["mHp_min"] >= 500.0)   # estimate calibrated at M_H+ = 500 GeV; below 500 GeV not assessed (False)
     if STAT_V2 and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
     return c
 
@@ -185,6 +187,19 @@ def lepton_couplings(Y, sc):
     return {"h": sba * mv + cba * Dd / np.sqrt(2), "H": cba * mv - sba * Dd / np.sqrt(2), "A": 1j * Dd / np.sqrt(2)}, Dd
 
 
+MB_MESON = 5.2793
+
+
+def btaunu_ratio(Dd, sc, mB=MB_MESON):
+    """Br(B -> tau nu)/SM with the charged scalars of the Zee model.  The quark vertex comes from the doublet component u_k of h_k+ (u = (c, -s), quark
+    coupling ~ tb as in the type-I-like quark sector), the lepton vertex is the column tau of Dd = -sqrt2 tb m/v + Y2^dag/cb.  Amplitude into nu_j:
+    delta_{j tau} + kappa Dd_{j tau} v/(sqrt2 m_tau),  kappa = mB^2 tb sum_k u_k^2/M_k^2  (type-I limit Y2 = 0, one state: (1 - mB^2 tb^2/M^2)^2).
+    The singlet component of h_k+ has no quark coupling, so 2f does not enter at tree level.  Final neutrinos (weak basis) are summed incoherently."""
+    c, s = np.cos(sc["phi"]), np.sin(sc["phi"]); kap = mB**2 * sc["tb"] * (c * c / sc["m1"]**2 + s * s / sc["m2"]**2)
+    col = np.asarray(Dd)[:, 2] * V / (np.sqrt(2) * M_LEP[2]); amp = kap * col; amp = amp + np.array([0, 0, 1.0])
+    return float(np.sum(abs(amp) ** 2))
+
+
 def charged_lepton_widths(f, Dd, sc):
     """Gamma(h_k+ -> l_j nu) summed over neutrinos, k = 1, 2 (rows), j = e, mu, tau (columns).
     -L = nubar U^dag Dd e_R (c h1+ - s h2+) + nu^T C (2f) e_L (s h1+ + c h2+)  (HG 3.26-3.27; hep-ph/0604012):
@@ -200,10 +215,17 @@ def univ_resid(uni):
     return d if UNIV_CORR is None else np.linalg.solve(np.linalg.cholesky(UNIV_CORR), d)
 
 
-def universality(f, sc):
-    """amplitude ratios A(tau->e)/A(mu->e), A(tau->mu)/A(mu->e), A(tau->mu)/A(tau->e) and the G_F shift from h1+, h2+ exchange"""
+def universality(f, sc, Dd=None):
+    """amplitude ratios A(tau->e)/A(mu->e), A(tau->mu)/A(mu->e), A(tau->mu)/A(tau->e) and the G_F shift from h1+, h2+ exchange.
+    f (singlet) part: interference with the SM V-A amplitude, rate factor 1 + eps |f_ab|^2.
+    Dd (doublet) part, if given: the vertex nu_L-bar D l_R produces, after Fierz, the vector operator g^V_RR = D_{a j} D*_{b i} S_D/(4 sqrt2 G_F), S_D = c^2/m1^2 + s^2/m2^2.
+    Neutrinos are left-handed so there is no scalar RR piece and no interference with g^V_LL (no Michel eta term); the rate factor is 1 + sum_ab |g^V_RR|^2
+    = 1 + n_j n_i S_D^2 / (32 G_F^2), n_j = sum_a |Dd_{aj}|^2 (neutrino flavours summed, the PMNS rotation drops out)."""
     eps = np.sqrt(2) / GF * (np.sin(sc["phi"]) ** 2 / sc["m1"] ** 2 + np.cos(sc["phi"]) ** 2 / sc["m2"] ** 2)
-    gme, gte, gtm = (np.sqrt(1 + eps * abs(f[a, b]) ** 2) for a, b in ((0, 1), (0, 2), (1, 2)))
+    nD = np.zeros(3) if Dd is None else np.sum(abs(np.asarray(Dd)) ** 2, axis=0)
+    SD = np.cos(sc["phi"]) ** 2 / sc["m1"] ** 2 + np.sin(sc["phi"]) ** 2 / sc["m2"] ** 2
+    dD = lambda a, b: nD[a] * nD[b] * SD**2 / (32 * GF**2)
+    gme, gte, gtm = (np.sqrt(1 + eps * abs(f[a, b]) ** 2 + dD(a, b)) for a, b in ((0, 1), (0, 2), (1, 2)))
     return {"tm": gte / gme, "te": gtm / gme, "me": gtm / gte}, gme - 1
 
 
@@ -317,7 +339,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     ALs, ARs = DF.sm_reference(sc)
     amom, dmom = DF.diagonal_moments(AL - ALs, AR - ARs)   # new physics only
     for nm, i in (("e", 0), ("mu", 1)):
-        ob["da_" + nm] = abs(amom[i]); ob["das_" + nm] = amom[i]; ob["d_" + nm] = abs(dmom[i])
+        ob["da_" + nm] = abs(amom[i]); ob["das_" + nm] = amom[i]; ob["d_" + nm] = abs(dmom[i]); ob["d_" + nm + "_signed"] = dmom[i]   # EDM limits are on |d|; the signed value (CP-odd) is kept for regression
     # trilepton (3.9)
     cb = 1 / np.sqrt(1 + tb**2)
     g1 = {"h": sc["sba"] - tb * sc["cba"], "H": sc["cba"] + tb * sc["sba"], "A": -1j * tb}
@@ -370,6 +392,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     ob["Cr_Al"] += ob["Cr_Al_S"]
     # interference envelope (dipole x non-dipole): Cr = |A_nd + s A_dip|^2 with a relative sign s = +-1 that is not computed; Cr_Au_lo/hi are the two extremes (A_nd^2 = monopole + scalar-exchange terms, A_dip^2 = 3.9e-3 B(mu->e gamma))
     a_nd = np.sqrt(cr_au_hg + ob["Cr_Au_S"]); a_dp = np.sqrt(3.9e-3 * ob["mu_e_g"])
+    ob["Btaunu_ratio"] = btaunu_ratio(Dd, sc)   # B->tau nu / SM from the doublet charged-scalar exchange, D_tt summed over both states
     ob["dF2_ratio"] = 1 + 0.035 * tb**4 + 0.2 * tb**2; ob["mHp_min"] = sc["m1"]   # Delta m_Bs/SM, type-I charged-Higgs LO fit at M_H+ = 500 GeV (arXiv:1401.6657): 1 + 0.035 cot^4 + 0.2 cot^2
     ob["Cr_Au_lo"] = (a_nd - a_dp) ** 2; ob["Cr_Au_hi"] = (a_nd + a_dp) ** 2
     ob["h_tau_mu"] = O.higgs_lfv_br(1, 2, Y, tb, sc["cba"]); ob["h_tau_e"] = O.higgs_lfv_br(0, 2, Y, tb, sc["cba"])
@@ -392,7 +415,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     chi_b["nat_mu_trilinear"] = max(0.0, (sc["mu"] / muB) ** 2 - 1)
     # tree-level h1+, h2+ exchange in l_I -> l_J nu nu (HG eqs. 3.28-3.33; Crivellin et al. 2012.09845 eq. 2):
     # |A/A_SM|^2 = 1 + eps |f_IJ|^2, eps = sqrt2/(G_F Mt2^2), 1/Mt2^2 = s^2/m1^2 + c^2/m2^2
-    uni, ob["delta_mu_e"] = universality(f, sc)   # delta_mu_e: G_F shift from muon decay (CKM unitarity), off-slice only
+    uni, ob["delta_mu_e"] = universality(f, sc, Dd)   # delta_mu_e: G_F shift from muon decay (CKM unitarity), off-slice only
     chi_am = ((ob["das_mu"] - 3.8e-10) / 6.3e-10) ** 2 if "amu" in ING else 0.0   # a_mu^exp - a_mu^SM(WP25)
     chi_b["amu"] = chi_am
     chi_u = float(np.sum(univ_resid(uni) ** 2))

@@ -40,9 +40,12 @@ def higgs_lfv_width(i, j, D, c_ba, m_h=M_H):
 
 
 def higgs_lfv_br(i, j, Y2, tan_beta, c_ba, m_lep=M_LEP, v=V_EW):
+    """Br(h -> l_i l_j) over the model total width: Gamma_SM (flavour-diagonal modes at their SM values: the c_{beta-alpha} correction of the h couplings is O(c_ba tb) and
+    is taken by HiggsTools in the gate) plus ALL three off-diagonal lepton channels, so that a point with several large LFV couplings does not under-count the denominator."""
     D = d_matrix(m_lep, Y2, tan_beta, v)
     g = higgs_lfv_width(i, j, D, c_ba)
-    return g / (GAMMA_H_SM + g)
+    tot = sum(higgs_lfv_width(a, b, D, c_ba) for a, b in ((0, 1), (0, 2), (1, 2)))
+    return g / (GAMMA_H_SM + tot)
 
 
 def _scalar_weights(m1, m2, phi):

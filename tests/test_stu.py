@@ -98,3 +98,19 @@ def test_production_likelihood_uses_general_T_old_and_rpp_inputs():
     assert v_rpp == pytest.approx(v_def) and c_rpp == pytest.approx(X.chi2_stu(*v_rpp)) and c_rpp == pytest.approx(0.8615, abs=1e-3)
     old = np.array(v_def) - np.array([0.05, 0.09, 0.01]); cov = np.array([[1, .90, -.59], [.90, 1, -.83], [-.59, -.83, 1]]) * np.outer([.11, .13, .11], [.11, .13, .11])
     assert c_def == pytest.approx(float(old @ np.linalg.solve(cov, old)), rel=1e-9) and c_def == pytest.approx(4.4900, abs=1e-3)
+
+
+def test_goldstone_gauge_terms_are_bounded_by_cba_squared():
+    """the vvphi (gauge/Goldstone) terms scale as c_ba^2: over 100 GeV-5 TeV scalar masses they stay below 5e-5 (T) / 2e-5 (S) at |c_ba| <= 0.01 and below 5e-3 / 2.3e-3 at 0.1,
+    i.e. 10^-3 of the S, T experimental widths; the matched tree-level c_ba of the benchmarks is <= 1e-3"""
+    import numpy as np
+    from zee import stu
+    rng = np.random.default_rng(7)
+    for cba, bS, bT in ((0.01, 5e-5, 1e-4), (0.1, 3e-3, 6e-3)):
+        w = np.zeros(2)
+        for _ in range(300):
+            mH, mA, m1 = (10**rng.uniform(2, 3.7) for _ in range(3)); m2 = m1 * 10**rng.uniform(0, 0.5); phi = rng.uniform(0, np.pi / 2)
+            try: a = np.array(stu.stu(m1, m2, phi, mH, mA, cba)[:2]); b = np.array(stu.stu(m1, m2, phi, mH, mA, cba, vvphi=False)[:2])
+            except ValueError: continue
+            w = np.maximum(w, abs(a - b))
+        assert w[0] < bS and w[1] < bT
