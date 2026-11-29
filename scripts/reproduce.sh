@@ -12,7 +12,7 @@ echo "== configuration"; python3 -W ignore -c "import json; from zee import hgmo
 echo "== tests (release configuration)"; python3 -m pytest tests -q -p no:cacheprovider
 echo "== tests (first-release archive, legacy T, separate process)"; ZEE_ARCHIVE_TESTS=1 python3 -m pytest tests/legacy_archive -q -p no:cacheprovider
 if [ "$MODE" = full ]; then
-  R=results/reproduced; mkdir -p $R/ms $R/validation; export ORD=NO NFEV=${NFEV:-2000}
+  R=${RUN_DIR:-results/reproduced/run_$(date -u +%Y%m%dT%H%M%SZ)}; if [ -e "$R" ] && [ -n "$(ls -A "$R" 2>/dev/null)" ]; then echo "refusing to reuse non-empty run directory $R (old outputs could enter a fresh aggregation); set RUN_DIR to a new path" >&2; exit 2; fi; mkdir -p $R/ms $R/validation; python3 -I scripts/verify_pins.py ${ZEE_DATA:-/tmp}; python3 -I scripts/record_environment.py $R/environment.json; export ORD=NO NFEV=${NFEV:-2000}
   echo "== reference minimum: multistart batches with unique tags in $R/ms (A, B boxes/seeds, then polishing iterations P)"
   OUT_DIR=$R/ms TAG=A python3 -W ignore gate2/refit_multistart.py A 60
   for cfg in "0.05 3" "0.1 1" "0.2 2" "0.5 7" "0.5 11"; do set -- $cfg; OUT_DIR=$R/ms TAG=B_psc$1_s$2 python3 -W ignore gate2/refit_multistart.py B 63 $1 $2; done
@@ -28,13 +28,15 @@ if [ "$MODE" = full ]; then
   echo "== validations (matched scales, complete Yukawa, vacuum, ...)"
   for n in BM1 BP1 BM2 BP3c; do ZEE_OUT=$R/validation python3 -W ignore gate2/validate_finalist.py results/corrected/inputs/$n.json --procs 2; done
   echo "== interference study, conversion removal, matched two-loop"
-  python3 -W ignore gate2/dipole_interference.py > $R/di.raw && python3 -I - $R <<'P'
+  DI_BENCH=$R/benchmarks.json DI_CMIN_FILE=$R/refit_reference_fresh.json python3 -W ignore gate2/dipole_interference.py > $R/di.raw && python3 -I - $R <<'P'
 import json,sys; R=sys.argv[1]; L=open(R+'/di.raw').read().split('\n'); i=[n for n,l in enumerate(L) if l.startswith('{')][0]; open(R+'/dipole_interference.json','w').write(json.dumps(json.loads('\n'.join(L[i:])),indent=1))
 P
   CR_BENCH=$R/benchmarks.json CR_OUT=$R/conversion_removal.json CR_WORK=$R/conversion_refits python3 -W ignore gate2/conversion_removal.py
   for n in BM1 BP3c; do python3 -W ignore validation/two_loop_matched.py $n $R/validation/validate_$n.json > $R/two_loop_matched_$n.json; done   # uses the stored PyR@TE-generated RGEs validation/pyrate_RGEs_2loop_full.py
+  echo "== comparison of the fresh run with the frozen paper records (nonzero exit if eligibility or a number changes; the fresh records are NOT promoted automatically)"
+  python3 -I gate2/compare_fresh_frozen.py $R || echo "WARNING: fresh and frozen records differ, see $R/comparison.json"
 fi
-echo "== tables and figures"
+echo "== tables and figures (from the STORED frozen records, also in full mode)"
 python3 -W ignore gate2/make_table_inputs.py > /tmp/table_inputs.tex; python3 -W ignore gate2/make_table_prod1.py > /tmp/table_bm.tex
 python3 -W ignore gate2/make_fig_prod1.py; python3 -W ignore gate2/make_fig_interference.py
 echo "reproduce.sh ($MODE): done"

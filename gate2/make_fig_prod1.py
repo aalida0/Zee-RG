@@ -15,7 +15,11 @@ key = lambda x, eta: tuple(np.round(np.concatenate([np.asarray(x, float), np.asa
 idx = {key(v['x'], v['eta']): v for v in S['verified']}
 RE = json.load(open(os.path.join(P, 'reeval_corrected_all_v14.json')))['records']                                  # re-evaluation under the corrected oblique-T statistic (gate2/reeval_archive.py)
 okv = {key(r['x'], r['eta']) for r in RE if r['status_new'] == 'PASS'}
+oldpass = {key(v['x'], v['eta']) for v in S['verified'] if v['status'] == 'PASS'}
+assert okv <= oldpass, 'points that pass only the corrected gate exist and would be missing from the figure (%d)' % len(okv - oldpass)     # V16: checked, the corrected statistic only removes points (209 of 209 new passes were first-release passes)
 V = [v for v in S['verified'] if v['status'] == 'PASS' and v['screen13'] is not None and key(v['x'], v['eta']) in okv]
+_seen = set(); V = [v for v in V if not (key(v['x'], v['eta']) in _seen or _seen.add(key(v['x'], v['eta'])))]      # duplicate verification records of one point are drawn once
+print('candidates drawn: %d unique points of %d corrected-gate passes (%d without a 13-variant screen are not drawn)' % (len(V), len(okv), len(okv) - len(V)), file=sys.stderr)
 OBS = (('mu_e_g', r'$\mathrm{Br}(\mu\to e\gamma)$', ((1.5e-13, 'MEG II limit'), (6e-14, 'MEG II design'))),
        ('tau_mu_g', r'$\mathrm{Br}(\tau\to\mu\gamma)$', ((4.2e-8, 'Belle limit'), (1e-9, 'Belle II reach'))),
        ('h_tau_mu', r'$\mathrm{Br}(h\to\tau\mu)$', ((1.5e-3, 'CMS limit'),)))
@@ -47,11 +51,18 @@ for a, (k, lab, lines) in zip(ax, OBS):
         a.scatter([r['ms']], [y], s=26, c=col, marker='o' if r['n_def'] == 13 else 'D', lw=0, zorder=3)    # diamond: minimum over a subset of the variants (some are undefined)
         a.scatter([r['tree']], [y], s=26, c=col, marker='x', lw=0.8, zorder=3)
         if r['tree'] - r['ms'] > 5: a.annotate('', (r['ms'], y), (r['tree'], y), arrowprops=dict(arrowstyle='->', color=col, lw=0.8))         # collapse under the matched stress (C39, C40)
+    wit = []
     for b, r in REF.items():
-        y = max(r['obs'][k], 1e-19)
-        a.scatter([r['ms']], [y], s=140, facecolors='none' if r['partial'] else '#0072B2', edgecolors='#0072B2', marker='*', lw=0.8, zorder=4); a.annotate(b.replace('BP3c', 'BP3'), (r['ms'], y), fontsize=10, fontweight='bold', xytext=(4, -12), textcoords='offset points', color='#0072B2')
+        y = max(r['obs'][k], 1e-19); wit.append((b.replace('BP3c', 'BP3'), r['ms'], y))
+        a.scatter([r['ms']], [y], s=140, facecolors='none' if r['partial'] else '#0072B2', edgecolors='#0072B2', marker='*', lw=0.8, zorder=4)
+    a._wit = wit
     a.set_yscale('log'); a.set_xlabel(r'$\log_{10}(\Lambda/\mathrm{GeV})$', fontsize=12); a.set_ylabel(lab, fontsize=12); a.tick_params(labelsize=10.5); a.set_xlim(0.2, 16.5); a.set_xticks([XU, 4, 8, 12, 16]); a.set_xticklabels(['unb.', '4', '8', '12', '16'])
 ax[0].set_ylim(1e-19, 3e-13); ax[1].set_ylim(1e-10, 5e-8); ax[2].set_ylim(1e-9, 3e-3)
+for a in ax:      # V16: witness labels in a stacked column at the right with leader lines (no overlap), ordered by height
+    lo, hi = np.log10(a.get_ylim()[0]), np.log10(a.get_ylim()[1]); fy = lambda y: (np.log10(y) - lo) / (hi - lo)
+    W = sorted(a._wit, key=lambda t: -t[2]); mid = np.mean([fy(t[2]) for t in W]); gap = 0.085
+    for i, (n, xw, yw) in enumerate(W):
+        a.annotate(n, (xw, yw), xytext=(0.80, min(0.84, max(0.07, mid + (len(W) / 2 - 0.5 - i) * gap))), textcoords='axes fraction', fontsize=9.5, fontweight='bold', color='#0072B2', va='center', arrowprops=dict(arrowstyle='-', color='#0072B2', lw=0.6, shrinkA=1, shrinkB=4), zorder=5)
 h = [plt.Line2D([], [], c='0.75', marker='o', ls='', ms=5, label='campaign candidates (screening scale)'),
      plt.Line2D([], [], c='#009E73', marker='x', ls='', ms=6, label='finalists, tree scale (clean)'),
      plt.Line2D([], [], c='#009E73', marker='o', ls='', ms=5, label='finalists, matched min. incl. stress'),

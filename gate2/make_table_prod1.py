@@ -30,7 +30,7 @@ row('$\\lambda_7,\\lambda_8,\\lambda_9$', lambda n, r: q(r, ['l7', 'l8', 'l9']))
 row('$\\lambda_{10}$, $\\lambda_h$', lambda n, r: '%.2f, %.4f' % (r['quartics']['l10'], r['quartics']['lh']))
 row('$\\max|Y_2|$, $|f_{\\mu\\tau}|$', lambda n, r: '%.3f, %s' % (max(max(abs(a), abs(b)) for a, b in r['Y2'].values()), sci(abs(r['f']['mu_tau']))))
 print('\\midrule')
-for lab, k in (('$\\Br(\\mu\\to e\\gamma)$', 'mu_e_g'), ('$\\Br(\\tau\\to\\mu\\gamma)$', 'tau_mu_g'), ('$\\Br(\\tau\\to e\\gamma)$', 'tau_e_g'), ('$\\Br(\\mu\\to3e)$ (dipole)', 'mu_3e'), ('$|d_e|$ [$e$\\,cm]', 'd_e')):
+for lab, k in (('$\\Br(\\mu\\to e\\gamma)$', 'mu_e_g'), ('$\\Br(\\tau\\to\\mu\\gamma)$ (estimate)', 'tau_mu_g'), ('$\\Br(\\tau\\to e\\gamma)$ (estimate)', 'tau_e_g'), ('$\\Br(\\mu\\to3e)$ (dipole)', 'mu_3e'), ('$|d_e|$ [$e$\\,cm]', 'd_e')):
     row(lab, lambda n, r, k=k: sci(r['observables'][k]))
 row('\\quad range for $|s|\\le1$', lambda n, r: '%s--%s' % (sci(ENV[n]['tau_mu_g']['min']), sci(ENV[n]['tau_mu_g']['max'])))
 row('$\\Br(h\\to\\tau\\mu)$', lambda n, r: sci(r['collider']['BR_h_tau_mu']) if r.get('collider') else 'n/a')
@@ -64,7 +64,7 @@ for lab, modes in (('one-loop (effective-potential) matching', ['ep']), ('moment
     row('\\quad %s: re-matched variants' % lab, lambda n, r, m=modes: fmt_modes(n, m, 'min_rematched'))
     row('\\quad \\qquad including the stress variants', lambda n, r, m=modes: fmt_modes(n, m, 'min_stress'))
 row('\\quad $h$-pole matching and all Yukawa couplings', lambda n, r: rng(yk(n, HP)))
-row('complete prescriptions (of 7), status', lambda n, r: '%d, %s' % (ASS[n]['n_prescriptions_complete'], {'robust over all seven prescriptions': 'robust', 'EP-clean only (not all prescriptions complete or run)': 'EP-clean only'}.get(ASS[n]['classification'], 'not clean')))
+row('complete prescriptions (of 7), status', lambda n, r: '%d, %s' % (ASS[n]['n_prescriptions_complete'], {'robust over all seven prescriptions': 'matching-complete', 'EP-clean only (not all prescriptions complete or run)': 'EP-clean only'}.get(ASS[n]['classification'], 'not clean')))
 row('conservative tree margin $\\min(V_{\\rm red},\\lambda_h)$, min. matched $V_{\\rm red}$ margin', lambda n, r: '%.3f, %.3f' % (ASS[n]['conservative_tree_margin'], ASS[n]['min_matched_bfb_margin']))
 row('first failure', lambda n, r: r['robustness']['default']['fail'])
 row('no deeper minimum found (1527 starts)', lambda n, r: 'EW' if r['robustness']['vacuum']['global_ok'] else 'not established')

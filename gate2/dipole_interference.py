@@ -149,6 +149,11 @@ def study(name, rec, cmin):
 
 
 if __name__ == '__main__':
-    B = json.load(open(os.path.join(ROOT, 'results', 'corrected', 'benchmarks_corrected.json'))); cmin = json.load(open(os.path.join(ROOT, 'results', 'refit_reference_corrected.json')))['best']['chi2']
+    # explicit inputs (V16): DI_BENCH = benchmark records (default: frozen results/corrected/benchmarks_corrected.json), DI_CMIN_FILE = reference minimum (default: frozen results/refit_reference_corrected.json); their sha256 are recorded
+    import hashlib
+    bf = os.path.abspath(os.environ.get('DI_BENCH', os.path.join(ROOT, 'results', 'corrected', 'benchmarks_corrected.json'))); cf = os.path.abspath(os.environ.get('DI_CMIN_FILE', os.path.join(ROOT, 'results', 'refit_reference_corrected.json')))
+    B = json.load(open(bf)); cmin = json.load(open(cf))['best']['chi2']
     names = sys.argv[1:] or ['BM1', 'BM2', 'BP1', 'BP3c']
-    out = {n: study(n, B[n], cmin) for n in names}; print(json.dumps(BMK.clean(out), indent=1))
+    out = {n: study(n, B[n], cmin) for n in names}
+    out['__meta__'] = dict(bench_file=bf, bench_sha256=hashlib.sha256(open(bf, 'rb').read()).hexdigest(), cmin_file=cf, cmin_sha256=hashlib.sha256(open(cf, 'rb').read()).hexdigest(), chi2_ref=cmin, zee_inputs=os.environ.get('ZEE_INPUTS'))
+    print(json.dumps(BMK.clean(out), indent=1))

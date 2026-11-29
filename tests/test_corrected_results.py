@@ -63,3 +63,17 @@ def test_boundary_and_spectrum_sensitivities_belong_to_the_final_vectors():
 def test_vvphi_effect_is_small():
     d = R('corrected', 'stu_vvphi_effect.json')
     for k in PTS: assert abs(d[k]['delta_chi2_total']) < 0.01
+
+
+def test_bp3_hb_rate_sensitivity_record():
+    d = R('corrected', 'bp3_hb_sensitivity.json'); n = d['nominal']
+    assert abs(n['limits']['H'][0] - 0.93277) < 1e-4 and n['limits']['H'][2] == 1911102671 and n['allowed']
+    assert 1.07 < d['headroom_common_factor'] < 1.075
+    sc = {round(r['factor'], 3): r for r in d['common_ggF_factor_scan']}; assert sc[1.1]['allowed'] is False and sc[1.05]['allowed'] is True
+    assert abs(d['only_H_ggF']['HB'] + d['only_A_ggF']['HB'] - n['limits']['H'][0]) < 0.01      # the H and A rates are added
+
+
+def test_dataset_pins_verify_when_the_datasets_are_present():
+    import pytest
+    if not (os.path.isdir('/tmp/hbdataset') and os.path.isdir('/tmp/hsdataset')): pytest.skip('datasets not checked out')
+    r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'scripts', 'verify_pins.py'), '/tmp'], capture_output=True, text=True); assert r.returncode == 0, r.stdout + r.stderr
