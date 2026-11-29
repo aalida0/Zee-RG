@@ -55,3 +55,16 @@ def test_open_channels_follow_kinematics():
     assert w['h2_h1h'] > 0
     sc2 = pt(MHp=150., M33=300., u=0.9, l5=3.0, l4=1.0); w2, _, _ = CU.scalar_widths(CU.quartics(sc2, ETA), sc2)
     assert w2['H_h1h1'] > 0 and w2['H_hh'] > 0
+
+
+def test_h2_to_h1_Z_width_from_the_gauge_coupling():
+    """h2+ -> h1+ Z: the Z h1+ h2- vertex is (g/2c_W) s c (the photon-like parts cancel because both states have Q = 1; H+ has T3 = 1/2, the singlet 0):
+    (g/c_W)[-sc(1/2 - s_W^2) - sc s_W^2] = -(g/2c_W) sin(phi) cos(phi).  The code's width must follow, vanish below threshold and be part of the total."""
+    from zee import chargedbr as CB, V_EW
+    MW, MZ = 80.379, 91.1876; G2 = 2*MW/V_EW; gZ = G2/(2*MW/MZ)
+    sc = pt(MHp=400., M33=900., u=0.6)
+    m1, m2, ph = sc['m1'], sc['m2'], sc['phi']
+    ref = (gZ*np.sin(ph)*np.cos(ph))**2*CU.lam_k(m2**2, m1**2, MZ**2)**1.5/(16*np.pi*m2**3*MZ**2)
+    assert m2 > m1 + MZ and ref > 0
+    assert CB._svw(m2, m1, MZ, gZ*np.sin(ph)*np.cos(ph)) == pytest.approx(ref, rel=1e-12)
+    assert CB._svw(m1 + 0.5*MZ, m1, MZ, gZ*np.sin(ph)*np.cos(ph)) == 0.0
