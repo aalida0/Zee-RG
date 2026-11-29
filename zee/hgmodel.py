@@ -114,8 +114,10 @@ def classify(ob):
     c["m_ee_le_limit"] = bool(ob["m_ee"] <= BOUNDS["m_ee"][0])
     if STAT_V2 and "dF2_ratio" in ob:
         c["bsg_linear_ok"] = bool(ob.get("bsg_linear_ok", True))   # linearised B->X_s gamma formula controlled (|DC7|,|DC8| <= 0.1); the cut is still applied, the class flags uncontrolled LO
-        c["btaunu_ok"] = bool(0.5 <= ob.get("Btaunu_ratio", 1.0) <= 1.8)   # screening window around the world average (1.09+-0.24)e-4 vs the SM range (V_ub, f_B); not a chi2 term
-        c["dF2_safe"] = bool(ob["dF2_ratio"] <= 1.265 and ob["mHp_min"] >= 500.0)   # estimate calibrated at M_H+ = 500 GeV; below 500 GeV not assessed (False)
+        from . import btaunu_rule as _BR
+        c["btaunu_ok"] = _BR.btaunu_ok(ob.get("Btaunu_ratio", 1.0))   # frozen 2 sigma rule: measured (1.09+-0.24)e-4 vs the SM envelope over V_ub in [3.42, 4.06]e-3 and f_B = 190.0+-1.3 MeV; not a chi2 term
+        from . import bmixing as _BM
+        c["dF2_ok"] = _BM.dF2_ok(ob["dF2_ratio"])   # frozen 2 sigma window [0.897, 1.110] on Delta m_Bs/SM (exp 17.765 vs SM 18.4 +0.7 -1.2 ps^-1); computed for every point, any mass
     if STAT_V2 and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
     return c
 
@@ -191,14 +193,24 @@ def lepton_couplings(Y, sc):
 MB_MESON = 5.2793
 
 
-def btaunu_ratio(Dd, sc, mB=MB_MESON):
-    """Br(B -> tau nu)/SM with the charged scalars of the Zee model.  The quark vertex comes from the doublet component u_k of h_k+ (u = (c, -s), quark
-    coupling ~ tb as in the type-I-like quark sector), the lepton vertex is the column tau of Dd = -sqrt2 tb m/v + Y2^dag/cb.  Amplitude into nu_j:
-    delta_{j tau} + kappa Dd_{j tau} v/(sqrt2 m_tau),  kappa = mB^2 tb sum_k u_k^2/M_k^2  (type-I limit Y2 = 0, one state: (1 - mB^2 tb^2/M^2)^2).
-    The singlet component of h_k+ has no quark coupling, so 2f does not enter at tree level.  Final neutrinos (weak basis) are summed incoherently."""
+def btaunu_ratio(Dd, sc, f=None, mB=MB_MESON):
+    """Br(B -> tau nu)/SM with the charged scalars of the Zee model (V5 P0.2).  The quark vertex comes from the doublet component U_kD of h_k+
+    (U_1D = c, U_2D = -s), with the type-I-like strength tb.  Two lepton vertices exist:
+      doublet:  -L = nubar_j Dd_{j l} l_R h+,   Dd = -sqrt2 tb m/v + Y2^dag/cb    (same final state as the SM, antineutrino right-handed: interferes),
+                amplitude into nu_j:  delta_{j tau} + kappa_D Dd_{j tau} v/(sqrt2 m_tau),  kappa_D = mB^2 tb sum_k U_kD^2/M_k^2
+      singlet:  -L = (2f)_{j l} nu_j^T C l_L h+  (coupling y = 2f, same width normalisation as Dd in charged_lepton_widths): the final state is tau- nu
+                (lepton number violated, neutrino of the other helicity), which cannot interfere with the SM or the doublet amplitude; it needs the
+                doublet-singlet mixing of the charged states, kappa_S = mB^2 tb sum_k U_kD U_kS/M_k^2 = mB^2 tb c s (1/M_1^2 - 1/M_2^2),
+                incoherent contribution  |kappa_S y_{j tau} v/(sqrt2 m_tau)|^2 per neutrino j.
+    Limits: Y2 = 0 and one state gives (1 - mB^2 tb^2/M^2)^2.  Final neutrinos (weak basis) are summed incoherently.  f = None switches the singlet part off."""
     c, s = np.cos(sc["phi"]), np.sin(sc["phi"]); kap = mB**2 * sc["tb"] * (c * c / sc["m1"]**2 + s * s / sc["m2"]**2)
     col = np.asarray(Dd)[:, 2] * V / (np.sqrt(2) * M_LEP[2]); amp = kap * col; amp = amp + np.array([0, 0, 1.0])
-    return float(np.sum(abs(amp) ** 2))
+    r = float(np.sum(abs(amp) ** 2))
+    if f is not None:
+        kS = mB**2 * sc["tb"] * c * s * (1 / sc["m1"]**2 - 1 / sc["m2"]**2)
+        y = 2 * np.asarray(f)[:, 2]
+        r += float(np.sum(abs(kS * y * V / (np.sqrt(2) * M_LEP[2])) ** 2))
+    return r
 
 
 def charged_lepton_widths(f, Dd, sc):
@@ -390,8 +402,9 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     # interference envelope (dipole x non-dipole): Cr = |A_nd + s A_dip|^2 with a relative sign s = +-1 that is not computed; Cr_Au_lo/hi are the two extremes (A_nd^2 = monopole + scalar-exchange terms, A_dip^2 = 3.9e-3 B(mu->e gamma))
     a_nd = np.sqrt(cr_au_hg + ob["Cr_Au_S"]); a_dp = np.sqrt(3.9e-3 * ob["mu_e_g"])
     from . import flavour as _FL; ob["bsg_linear_ok"] = _FL.bsg_linear_ok(sc)
-    ob["Btaunu_ratio"] = btaunu_ratio(Dd, sc)   # B->tau nu / SM from the doublet charged-scalar exchange, D_tt summed over both states
-    ob["dF2_ratio"] = 1 + 0.035 * tb**4 + 0.2 * tb**2; ob["mHp_min"] = sc["m1"]   # Delta m_Bs/SM, type-I charged-Higgs LO fit at M_H+ = 500 GeV (arXiv:1401.6657): 1 + 0.035 cot^4 + 0.2 cot^2
+    ob["Btaunu_ratio"] = btaunu_ratio(Dd, sc, f)   # B->tau nu / SM from the doublet charged-scalar exchange, D_tt summed over both states
+    from . import bmixing as _BM
+    ob["dF2_ratio"] = _BM.dmBs_ratio(tb, sc["phi"], sc["m1"], sc["m2"]); ob["mHp_min"] = min(sc["m1"], sc["m2"])   # Delta m_Bs / SM: W-H_i, H_iH_j (incl. mixed) boxes, two charged eigenstates, no mass threshold (V5 P0.2)
     ob["Cr_Au_lo"] = (a_nd - a_dp) ** 2; ob["Cr_Au_hi"] = (a_nd + a_dp) ** 2
     ob["h_tau_mu"] = O.higgs_lfv_br(1, 2, Y, tb, sc["cba"]); ob["h_tau_e"] = O.higgs_lfv_br(0, 2, Y, tb, sc["cba"])
     ob["m_ee"] = abs(M[0, 0]) * 1e9
