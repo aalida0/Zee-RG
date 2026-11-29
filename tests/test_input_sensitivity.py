@@ -13,7 +13,7 @@ def _bm1(env):
     code = ("import sys, json; sys.path[:0] = [%r, %r, %r]\nfrom zee import hgmodel as H\nd = json.load(open(%r))['BM1']\n"
             "e = H.evaluate(list(d['x']), 'NO', eta=d['eta'])\nprint(json.dumps([e['chi2'], e['chi_stu'], list(map(float, e['stu']))]))"
             % (ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2'), os.path.join(ROOT, 'results', 'corrected', 'benchmarks_input_polished.json')))
-    e = {k: v for k, v in os.environ.items() if not k.startswith(('ZEE_STU', 'ZEE_Z95', 'ZEE_SUMM', 'ZEE_INPUTS', 'ZEE_MH'))}; e['ZEE_MH'] = '125.5'; e.update(env)   # the record was produced with m_h = 125.5 (archived campaign); the PDG-2026 mass is the default of modern2026 since the rewrite
+    e = {k: v for k, v in os.environ.items() if not k.startswith(('ZEE_STU', 'ZEE_Z95', 'ZEE_SUMM', 'ZEE_INPUTS', 'ZEE_MH', 'ZEE_STAT'))}; e['ZEE_MH'] = '125.5'; e['ZEE_STAT_V2'] = '0'; e.update(env)   # the record was produced with m_h = 125.5 (archived campaign); the PDG-2026 mass is the default of modern2026 since the rewrite
     r = subprocess.run([sys.executable, '-W', 'ignore', '-c', code], capture_output=True, text=True, env=e)
     assert r.returncode == 0, r.stderr[-300:]
     return json.loads(r.stdout.strip().split('\n')[-1])

@@ -17,10 +17,14 @@ from .observables import M_LEP, GF, ALPHA, BR_TAU_LNUNU
 from . import M_HIGGS as MH
 ME_, MMU, MTAU = M_LEP
 SQ4PI = np.sqrt(4 * np.pi)
+import os as _os0
+# Quark-sector domain: the charged scalars couple to t b with strength sqrt(2) m_t tan(beta)/v (type-I-like quark sector, tb = cot(beta_2HDM)); tb <= TB_MAX = sqrt(4 pi) v/(sqrt(2) m_t) = 3.5
+# keeps this Yukawa perturbative and, with the b->s gamma cut, replaces explicit B_s-mixing and B->tau nu cuts (flagged as a class, see classify); the legacy box (tb <= 50) is kept with ZEE_STAT_V2=0.
+TB_MAX = 3.5 if _os0.environ.get("ZEE_STAT_V2", "1" if _os0.environ.get("ZEE_INPUTS", "hg") == "modern2026" else "0") == "1" else 50.0
 NAMES = ["f_et", "f_mt", "Y_et", "Y_tt_re", "Y_tt_im", "Y_tm_re", "Y_tm_im", "Y_te_re", "Y_te_im",
          "Y_mt_re", "Y_mt_im", "ln_tb", "lMHp", "lM33", "u", "lam3", "lam5", "lam6"]
 LO = np.array([-.1, -.1, -.1] + [-.1] * 8 + [np.log(.3), 2.0, 2.0, 0.0, -SQ4PI, -SQ4PI, -SQ4PI])
-HI = np.array([.1, .1, .1] + [.1] * 8 + [np.log(50.), 4.3, 4.3, 0.999, SQ4PI, SQ4PI, SQ4PI])
+HI = np.array([.1, .1, .1] + [.1] * 8 + [np.log(TB_MAX), 4.3, 4.3, 0.999, SQ4PI, SQ4PI, SQ4PI])
 
 OSC = {"NO": dict(s12=(0.306, .012), s13=(0.02166, .00075), s23=(0.441, .027), dm21=(7.50e-5, .19e-5),
                   dm3=(2.524e-3, .040e-3), d=(261., 59.)),
@@ -80,6 +84,36 @@ if MODERN:  # 2025-26 inputs: MEG II, Belle II, ATLAS h->l tau, HFLAV 2023, KATR
     UNIV_CORR = np.array([[1, .67, -.41], [.67, 1, .40], [-.41, .40, 1]])
     from zee import nufit as _nf
     _NF = {}
+
+# Statistic V2 (default under modern2026): the acceptance statistic chi2_acc contains only measured quantities (neutrino oscillations,
+# the two independent universality ratios with their correlation, S T U, the muon g-2 residual, the domain penalty).  Upper limits
+# (LFV, EDMs, g-2(e), Higgs LFV, KATRIN) are hard cuts and do not enter it; cosmology (sum m_nu, m_ee) is a classification; naturalness is a
+# diagnostic; Higgs signal strengths are tested with HiggsSignals (gate).  `chi2` (the full half-normal surrogate) remains as the smooth guide of
+# the optimiser.  ZEE_STAT_V2=0 restores the previous statistic (archived records).
+STAT_V2 = _os.environ.get("ZEE_STAT_V2", "1" if _os.environ.get("ZEE_INPUTS", "hg") == "modern2026" else "0") == "1"
+CLASSIFY = ("sum_m", "m_ee") if STAT_V2 else ()
+GEN_SUMM = 0.12   # eV: generation limit of the cosmological sum (loose, Planck + BAO order); the classes below apply the tighter limits afterwards
+SUMM_CLASSES = (0.0642, 0.072, 0.12)
+if STAT_V2:
+    UNIV_KEYS = ("tm", "te")      # the three ratios are algebraically redundant: g_mu/g_e = (g_tau/g_e)/(g_tau/g_mu)
+    UNIV_CORR = np.array([[1, .67], [.67, 1]])
+
+
+def hard_limits():
+    """observable -> upper limit imposed as a hard cut (classified observables excluded; the cosmological sum at its loose generation limit)"""
+    d = {k: v[0] for k, v in BOUNDS.items() if k not in CLASSIFY}
+    if STAT_V2 and "Cr_Au" in d: d["Cr_Au_lo"] = d.pop("Cr_Au")   # conversion screen at the permissive end of the interference envelope; the robust end is a class
+    if "sum_m" in CLASSIFY: d["sum_m"] = GEN_SUMM
+    return d
+
+
+def classify(ob):
+    """classification flags of a point (not cuts): cosmology and 0nubb"""
+    c = {"sum_m_le_%g" % s: bool(ob["sum_m"] <= s) for s in SUMM_CLASSES}
+    c["m_ee_le_limit"] = bool(ob["m_ee"] <= BOUNDS["m_ee"][0])
+    if STAT_V2 and "dF2_ratio" in ob: c["dF2_safe"] = bool(ob["dF2_ratio"] <= 1.265 and ob["mHp_min"] >= 500.0)   # estimate calibrated at M_H+ = 500 GeV; below 500 GeV not assessed (False)
+    if STAT_V2 and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
+    return c
 
 
 def unpack(x):
@@ -333,6 +367,10 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     ob["Cr_Al_S"] = wS * 0.0322**2 / 4.643e-19; ob["Cr_Au_S"] = wS * 0.1532**2 / 8.6e-18
     if "cr" in ING: ob["Cr_Au"] += ob["Cr_Au_S"]
     ob["Cr_Al"] += ob["Cr_Al_S"]
+    # interference envelope (dipole x non-dipole): Cr = |A_nd + s A_dip|^2 with a relative sign s = +-1 that is not computed; Cr_Au_lo/hi are the two extremes (A_nd^2 = monopole + scalar-exchange terms, A_dip^2 = 3.9e-3 B(mu->e gamma))
+    a_nd = np.sqrt(cr_au_hg + ob["Cr_Au_S"]); a_dp = np.sqrt(3.9e-3 * ob["mu_e_g"])
+    ob["dF2_ratio"] = 1 + 0.035 * tb**4 + 0.2 * tb**2; ob["mHp_min"] = sc["m1"]   # Delta m_Bs/SM, type-I charged-Higgs LO fit at M_H+ = 500 GeV (arXiv:1401.6657): 1 + 0.035 cot^4 + 0.2 cot^2
+    ob["Cr_Au_lo"] = (a_nd - a_dp) ** 2; ob["Cr_Au_hi"] = (a_nd + a_dp) ** 2
     ob["h_tau_mu"] = O.higgs_lfv_br(1, 2, Y, tb, sc["cba"]); ob["h_tau_e"] = O.higgs_lfv_br(0, 2, Y, tb, sc["cba"])
     ob["m_ee"] = abs(M[0, 0]) * 1e9
     # mu->3e: dipole-dominated estimate (photon penguin), Br ~ alpha/(3 pi) (ln(m_mu^2/m_e^2) - 11/4) Br(mu->e gamma); no tree-level Y_ee, Y_mu e on this slice
@@ -385,7 +423,17 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     res.extend([(mus[k] - HIGGS[k][0]) / HIGGS[k][1] for k in mus])
     res.append(np.sqrt(1e3 * sc["pen"]))   # same weight as in chi2
     total = chi_osc + sum(chi_b.values()) + chi_u + chi_stu + chi_h + 1e3 * sc["pen"]
-    return dict(chi2=total, chi_osc=chi_osc, chi_bounds=chi_b, chi_univ=chi_u, chi_stu=chi_stu, chi_higgs=chi_h,
+    chi_acc = chi_osc + chi_u + chi_stu + chi_am + 1e3 * sc["pen"] if STAT_V2 else total
+    nat = {k: float(v) for k, v in chi_b.items() if k.startswith("nat")}
+    # constrained residual of V2 (reference minimisation of chi2_acc on the hard-cut region): measured quantities + exact-penalty hinges of the hard limits
+    if STAT_V2:
+        hl = hard_limits()
+        res_acc = list(osc) + list(univ_resid(uni)) + ([(ob["das_mu"] - 3.8e-10) / 6.3e-10] if "amu" in ING else [0.0])
+        if with_stu: res_acc += list(np.linalg.solve(np.linalg.cholesky(STU_COV), np.array(stu_v) - STU_C))
+        res_acc.append(np.sqrt(1e3 * sc["pen"]))
+        res_acc += [30.0 * max(0.0, ob[k] / lim - 1.0) for k, lim in hl.items()]
+    else: res_acc = res
+    return dict(chi2=total, chi2_acc=chi_acc, res_acc=np.array(res_acc, float), nat=nat, chi_osc=chi_osc, chi_bounds=chi_b, chi_univ=chi_u, chi_stu=chi_stu, chi_higgs=chi_h,
                 pen=sc["pen"], res=np.array(res, float), obs=ob, sc=sc, osc=osc, stu=stu_v, mus=mus, rgg=rgg)
 
 

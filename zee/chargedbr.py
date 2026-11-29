@@ -14,7 +14,7 @@ def _svw(m1, m2, mv, G):
 
 
 def widths_and_brs(x, eta):
-    """-> dict(m=[m1,m2], d=[cos^2 phi, sin^2 phi], width=[...], BR={'enu','munu','taunu','tb','qq','Wneutral','Zh1','h1h','h1H','h1A'} per state)"""
+    """-> dict(m=[m1,m2], d=[cos^2 phi, sin^2 phi], width=[...], BR={'enu','munu','taunu','tb','qq','Wneutral','Zh1','h1h','h1H'} per state)"""
     x = np.asarray(x, float); eta = np.zeros(6) if eta is None else np.asarray(eta, float); e = H.evaluate(list(x), "NO", eta=eta); sc = e["sc"]
     f, Y = H.unpack(x); Lam, Dd = H.lepton_couplings(Y, sc); GL = H.charged_lepton_widths(f, Dd, sc)
     tb, c, s = sc['tb'], np.cos(sc['phi']), np.sin(sc['phi']); sba, cba = sc['sba'], sc['cba']
@@ -31,6 +31,5 @@ def widths_and_brs(x, eta):
         part['Zh1'] = _svw(m, sc['m1'], MZ, gZ*c*s) if k == 1 else 0.0
         part['h1h'] = SW['h2_h1h'] if k == 1 else 0.0
         part['h1H'] = SW['h2_h1H'] if k == 1 else 0.0
-        part['h1A'] = SW['h2_h1A'] if k == 1 else 0.0
         tot = sum(part.values()); out['width'].append(tot); out['BR'].append({n: v/tot for n, v in part.items()})
     return out

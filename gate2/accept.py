@@ -33,7 +33,7 @@ def in_domain(x, eta):
     x = np.asarray(x, float); eta = np.asarray(eta, float); bad = []
     if not np.all(np.isfinite(x)) or not np.all(np.isfinite(eta)): return ['nonfinite']
     if np.abs(x[:11]).max() > FMAX*(1 + 1e-9): bad.append('yukawa>%g' % FMAX)
-    if not (np.log(0.3) - 1e-9 <= x[11] <= np.log(50.) + 1e-9): bad.append('tanb')
+    if not (np.log(0.3) - 1e-9 <= x[11] <= np.log(H.TB_MAX) + 1e-9): bad.append('tanb')
     if not (2 - 1e-9 <= x[12] <= np.log10(2e4) + 1e-9): bad.append('MHp')
     if not (2 - 1e-9 <= x[13] <= np.log10(2e4) + 1e-9): bad.append('M33')
     if not (0 <= x[14] <= 0.999 + 1e-9): bad.append('u')
@@ -55,20 +55,21 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     if dom:
         return dict(status='FAIL', accepted=False, chi2=float('nan'), cuts=cuts, domain_violations=dom, unresolved=unresolved)
     e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; o = e['obs']
-    cuts.update({'chi2': e['chi2'] <= cmin + DCHI2, 'penalty': e['pen'] == 0})
-    cuts.update({'lim_' + k: bool(o[k] <= lim) for k, (lim, z) in H.BOUNDS.items()})
+    cuts.update({'chi2': e['chi2_acc'] <= cmin + DCHI2, 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
+    HARD = H.hard_limits()
+    cuts.update({'lim_' + k: bool(o[k] <= lim) for k, lim in HARD.items()})
     # robustness against the H+-W-+ gamma set (transcription not independently verified): all hard limits must also hold with the set
     # switched off and with its overall sign reversed
     hw_ok = True
     for sgn in (0.0, -1.0):
         DF.HW_SCALE = sgn
         try:
-            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']; hw_ok &= all(o2[k] <= lim for k, (lim, z) in H.BOUNDS.items())
+            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']; hw_ok &= all(o2[k] <= lim for k, lim in HARD.items())
         finally: DF.HW_SCALE = 1.0
     cuts['hw_variants'] = bool(hw_ok)
     cuts['yukawa_perturbative'] = bool(H.yukawa_max(x, sc) < H.YUK_MAX)
     bpull = FL.bsg_pull(sc); cuts['bsgamma'] = bool(abs(bpull) <= FL.BSG_NSIGMA)
-    rec = dict(chi2=float(e['chi2']), chi2_parts=dict(osc=e['chi_osc'], univ=e['chi_univ'], stu=e['chi_stu'], higgs=e['chi_higgs'],
+    rec = dict(chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), classes=H.classify(o), naturalness=e['nat'], chi2_parts=dict(osc=e['chi_osc'], univ=e['chi_univ'], stu=e['chi_stu'], higgs=e['chi_higgs'],
                **{k: float(v) for k, v in e['chi_bounds'].items()}), obs={k: float(v) for k, v in o.items()}, sc=sc, cuts=cuts,
                bsgamma_e4=float(FL.bsg_e4(sc)), unresolved=unresolved, validity='not certified (no cutoff requested)' if logL is None else 'cutoff requested')
     def fin(status_override=None):

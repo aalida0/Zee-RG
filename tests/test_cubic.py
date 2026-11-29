@@ -45,16 +45,21 @@ def test_cp_forbidden_couplings_vanish():
         e = rng.uniform(-3, 3, 6); e[5] = abs(e[5]) + .1; st, T = CU.states(CU.quartics(sc, e), sc)
         scale = abs(T).max()
         assert abs(CU.g_neutral(st, T, 'A', 'h', 'H')) < 1e-9*scale                   # A h H
+        for i, j in (('h1', 'h1'), ('h1', 'h2'), ('h2', 'h2')): assert CU.g2_charged(st, T, 'A', i, j) < (1e-9*scale)**2   # A h_i+ h_j-: A couples to G+ and h-, not H+
         assert CU.g2_charged(st, T, 'A', 'h1', 'h1') < (1e-9*scale)**2                # A h_i+ h_i-
         assert abs(CU.g_neutral(st, T, 'H', 'h', 'A')) < 1e-9*scale
 
 
 def test_open_channels_follow_kinematics():
     sc = pt(MHp=900., M33=1500.); w, _, _ = CU.scalar_widths(CU.quartics(sc, ETA), sc)
-    assert w['H_AA'] == 0.0 and w['H_h1h1'] == 0.0 and w['h2_h1A'] == 0.0     # closed
+    assert w['H_AA'] == 0.0 and w['H_h1h1'] == 0.0 and 'h2_h1A' not in w     # closed / absent
     assert w['h2_h1h'] > 0
-    sc2 = pt(MHp=150., M33=300., u=0.9, l5=3.0, l4=1.0); w2, _, _ = CU.scalar_widths(CU.quartics(sc2, ETA), sc2)
-    assert w2['H_h1h1'] > 0 and w2['H_hh'] > 0
+    rng = np.random.default_rng(11)
+    for _ in range(4000):                        # a physical point with H -> h1+ h1- open
+        sc2 = pt(tb=1.5, MHp=rng.uniform(120, 300), M33=rng.uniform(150, 500), u=rng.uniform(.5, .95), l3=rng.uniform(-1, 1), l5=rng.uniform(0, 3.5), l6=-0.02, l4=rng.uniform(-1, 3.5))
+        if sc2['pen'] == 0 and sc2['m1'] < sc2['mH']/2.2: break
+    w2, _, _ = CU.scalar_widths(CU.quartics(sc2, ETA), sc2)
+    assert sc2['pen'] == 0 and w2['H_h1h1'] > 0 and w2['H_hh'] > 0
 
 
 def test_h2_to_h1_Z_width_from_the_gauge_coupling():

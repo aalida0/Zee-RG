@@ -23,11 +23,11 @@ eta_of = lambda w: np.array([0.0, w[0], w[1], 0.0, w[2], 0.0])
 def run(a):
     seed, z0, w0 = a
     def resid(p):
-        e = H.evaluate(list(tx(p[:19])), ORD, eta=eta_of(p[19:])); return e['res']
+        e = H.evaluate(list(tx(p[:19])), ORD, eta=eta_of(p[19:])); return e['res_acc']
     try:
         r = least_squares(resid, np.concatenate([z0, w0]), bounds=(np.concatenate([LO, [-EB]*3]), np.concatenate([HI, [EB]*3])),
                           max_nfev=int(os.environ.get('NFEV', 400)), x_scale=np.concatenate([XS, [0.5]*3]))
-        x = tx(r.x[:19]); w = r.x[19:]; c = float(H.evaluate(list(x), ORD, eta=eta_of(w))['chi2'])
+        x = tx(r.x[:19]); w = r.x[19:]; e2 = H.evaluate(list(x), ORD, eta=eta_of(w)); c = float(e2['chi2_acc']) + (0. if all(e2['obs'][k] <= l for k, l in H.hard_limits().items()) else 1e6)   # V2: chi2_acc on the hard-cut region (legacy: full chi2)
         return dict(seed=seed, chi2=c, x=x.tolist(), eta=eta_of(w).tolist())
     except Exception as ex:
         return dict(seed=seed, chi2=float('inf'), err=str(ex))

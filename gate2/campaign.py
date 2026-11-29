@@ -37,7 +37,7 @@ if os.environ.get('ZEE_REQUIRE_HIGGS') and not HAVE_HIGGS:      # production job
 
 SQ = np.sqrt(4*np.pi); S0 = 1e-6; ZM = np.arcsinh(AC.FMAX/S0)
 LO = np.array([-ZM]*11 + [np.log(0.3), 2.0, 2.0, 0.0] + [-SQ]*4 + [-AC.ETA_MAX]*6)
-HI = np.array([ZM]*11 + [np.log(50.), np.log10(2e4), np.log10(2e4), 0.999] + [SQ]*4 + [AC.ETA_MAX]*6)
+HI = np.array([ZM]*11 + [np.log(H.TB_MAX), np.log10(2e4), np.log10(2e4), 0.999] + [SQ]*4 + [AC.ETA_MAX]*6)
 SPAN = HI - LO; SPAN[:11] = 3.0
 tx = lambda z: np.concatenate([S0*np.sinh(z[:11]), z[11:19]])
 tz = lambda x: np.concatenate([np.arcsinh(np.clip(np.asarray(x[:11], float), -AC.FMAX, AC.FMAX)/S0), np.asarray(x[11:19], float)])

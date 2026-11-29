@@ -5,7 +5,7 @@
  - A -> Z h, H -> Z A, A -> Z H, H/A -> h+- W-+ where open.
 pp -> h+ h- (Drell-Yan) is confronted with slepton searches via zee/dy.py.
 All two-body decays into two scalars are added (zee/cubic.py, couplings from the full ten-field potential): h -> AA; H -> hh, AA, h_i+ h_j-;
-A -> h_i+ h_j-; h2+ -> h1+ h, H, A.  Three-body and off-shell decays are not included."""
+h2+ -> h1+ h, H (A h_i+ h_j- and A h H vanish at tree level).  Three-body and off-shell decays are not included."""
 import sys, os, numpy as np
 _R = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 sys.path.insert(0, _R); sys.path.insert(0, _R + '/gate1')
@@ -80,14 +80,13 @@ def run(x, eta=None):
     SW = CU.scalar_widths(CU.quartics(sc, eta_), sc)[0]; out['scalar_widths'] = SW
     out['Gamma_H_hh'] = SW['H_hh']; out['Gamma_h2_h1h'] = SW['h2_h1h']
     for X, a, b, key in (('h', 'A', 'A', 'h_AA'), ('H', 'h', 'h', 'H_hh'), ('H', 'A', 'A', 'H_AA'), ('H', 'Hp1', 'Hp1', 'H_h1h1'), ('H', 'Hp1', 'Hp2', 'H_h1h2'),
-                         ('H', 'Hp2', 'Hp2', 'H_h2h2'), ('A', 'Hp1', 'Hp2', 'A_h1h2'), ('Hp2', 'Hp1', 'h', 'h2_h1h'), ('Hp2', 'Hp1', 'H', 'h2_h1H'),
-                         ('Hp2', 'Hp1', 'A', 'h2_h1A')):
+                         ('H', 'Hp2', 'Hp2', 'H_h2h2'), ('Hp2', 'Hp1', 'h', 'h2_h1h'), ('Hp2', 'Hp1', 'H', 'h2_h1H')):
         if SW[key] > 0: _add_scalar_pair(p.particle(X), a, b, SW[key])
     out['H_width'] = p.particle('H').totalWidth(); out['A_width'] = p.particle('A').totalWidth()
     # consistency: HiggsTools must have taken up every added partial width (the total width contains it)
-    for X, keys in (('h', ('h_AA',)), ('H', ('H_hh', 'H_AA', 'H_h1h1', 'H_h1h2', 'H_h2h2')), ('A', ('A_h1h2',)), ('Hp2', ('h2_h1h', 'h2_h1H', 'h2_h1A'))):
+    for X, keys in (('h', ('h_AA',)), ('H', ('H_hh', 'H_AA', 'H_h1h1', 'H_h1h2', 'H_h2h2')), ('Hp2', ('h2_h1h', 'h2_h1H'))):
         assert p.particle(X).totalWidth() >= sum(SW[k] for k in keys)*(1 - 1e-9), (X, p.particle(X).totalWidth(), [SW[k] for k in keys])
-    out['open_scalar_channels'] = sorted(k for k, v in SW.items() if v > 0 and k not in ('A_hH', 'A_h1h1', 'A_h2h2'))   # the three excluded are CP-forbidden (numerical zeros)
+    out['open_scalar_channels'] = sorted(k for k, v in SW.items() if v > 0)
     for nm in ('Hp1', 'Hp2'):
         out[nm + '_width'] = p.particle(nm).totalWidth()
         for ch, dd in (('BRenu', HP.Decay.enu), ('BRmunu', HP.Decay.munu), ('BRtaunu', HP.Decay.taunu)): out[nm + '_' + ch] = p.particle(nm).br(dd)

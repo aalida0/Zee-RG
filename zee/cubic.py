@@ -111,20 +111,21 @@ def _w_neutral(g, m, ma, mb, identical):
 
 def scalar_widths(c, sc):
     """All two-body decays of the neutral and charged scalars into two scalars (no Goldstones).  -> dict name -> width (GeV), plus the states.
-    Names: h_AA; H_hh, H_AA, H_h1h1, H_h1h2, H_h2h2; A_h1h2, A_h1h1, A_h2h2 (zero by CP; kept as a check), A_hh, A_Hh (zero by CP);
-    h2_h1h, h2_h1H, h2_h1A."""
+    Names: h_AA; H_hh, H_AA, H_h1h1, H_h1h2, H_h2h2; h_h_ij (closed for m_h); h2_h1h, h2_h1H.
+    The A channels are absent on purpose: the mu term contracts H1 with H2, so A appears only with the charged Goldstone and the singlet
+    (A G+ h-), never with H+; A h_i+ h_j- and A h H vanish at tree level (tests/test_cubic.py checks this to 1e-9 of the largest coupling),
+    hence A -> h_i+ h_j- and h2+ -> h1+ A do not exist."""
     st, T = states(c, sc); m = {k: v['m'] for k, v in st.items()}; w = {}
     w['h_AA'] = _w_neutral(g_neutral(st, T, 'h', 'A', 'A'), m['h'], m['A'], m['A'], True)
     w['H_hh'] = _w_neutral(g_neutral(st, T, 'H', 'h', 'h'), m['H'], m['h'], m['h'], True)
     w['H_AA'] = _w_neutral(g_neutral(st, T, 'H', 'A', 'A'), m['H'], m['A'], m['A'], True)
-    w['A_hH'] = _w_neutral(g_neutral(st, T, 'A', 'h', 'H'), m['A'], m['h'], m['H'], False)   # CP-forbidden (check)
-    for S in ('h', 'H', 'A'):
+    for S in ('h', 'H'):
         for i, j in (('h1', 'h1'), ('h1', 'h2'), ('h2', 'h2')):
             ms, mi, mj = m[S], m[i], m[j]
             if ms <= mi + mj: w[f'{S}_{i}{j}'] = 0.0; continue
             fac = 1.0 if i == j else 2.0
             w[f'{S}_{i}{j}'] = fac*g2_charged(st, T, S, i, j)*np.sqrt(lam_k(ms*ms, mi*mi, mj*mj))/(16*np.pi*ms**3)
-    for S in ('h', 'H', 'A'):
+    for S in ('h', 'H'):
         mj, mi, ms = m['h2'], m['h1'], m[S]
         w[f'h2_h1{S}'] = (g2_charged(st, T, S, 'h1', 'h2')*np.sqrt(lam_k(mj*mj, mi*mi, ms*ms))/(16*np.pi*mj**3)) if mj > mi + ms else 0.0
     return w, st, T
