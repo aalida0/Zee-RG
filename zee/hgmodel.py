@@ -14,7 +14,7 @@ from . import V_EW as V
 from . import neutrino as N, scalars as S, observables as O, stu as T, bz as B, dipfull as DF
 from .observables import M_LEP, GF, ALPHA, BR_TAU_LNUNU
 
-MH = 125.5
+from . import M_HIGGS as MH
 ME_, MMU, MTAU = M_LEP
 SQ4PI = np.sqrt(4 * np.pi)
 NAMES = ["f_et", "f_mt", "Y_et", "Y_tt_re", "Y_tt_im", "Y_tm_re", "Y_tm_im", "Y_te_re", "Y_te_im",

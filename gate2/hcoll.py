@@ -4,12 +4,13 @@
  - charged scalars h1+, h2+ with l nu, t b, W h/H/A and (h2+) h1+ Z decays, pp -> t b h+ and t -> b h+,
  - A -> Z h, H -> Z A, A -> Z H, H/A -> h+- W-+ where open.
 pp -> h+ h- (Drell-Yan) is confronted with slepton searches via zee/dy.py.
-H -> hh and h2+ -> h1+ h are added to the total widths (zee/widths.py); other three-body decays are not included."""
+All two-body decays into two scalars are added (zee/cubic.py, couplings from the full ten-field potential): h -> AA; H -> hh, AA, h_i+ h_j-;
+A -> h_i+ h_j-; h2+ -> h1+ h, H, A.  Three-body and off-shell decays are not included."""
 import sys, os, numpy as np
 _R = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 sys.path.insert(0, _R); sys.path.insert(0, _R + '/gate1')
 import Higgs.predictions as HP, Higgs.bounds as HB, Higgs.signals as HS
-from zee import hgmodel as H, neutrino as N, dy as DY, widths as WD, dipfull as DF, chargedbr as CB
+from zee import hgmodel as H, neutrino as N, dy as DY, widths as WD, dipfull as DF, chargedbr as CB, cubic as CU
 import m_filter_l4w as M
 _D = os.environ.get('ZEE_DATA')    # directory holding hbdataset/ and hsdataset/ (no /tmp default when set)
 _b = HB.Bounds(os.environ.get('ZEE_HBDATA', os.path.join(_D, 'hbdataset') if _D else '/tmp/hbdataset')); _s = HS.Signals(os.environ.get('ZEE_HSDATA', os.path.join(_D, 'hsdataset') if _D else '/tmp/hsdataset'))
@@ -34,14 +35,14 @@ def run(x, eta=None):
     k = lambda p, i: complex(Lam[p][i, i])*V/H.M_LEP[i]
     lfv = lambda p, i, j: lambda m: m/(8*np.pi)*(abs(Lam[p][i, j])**2 + abs(Lam[p][j, i])**2)
     p = HP.Predictions(); out = {}
-    h = p.addParticle(HP.NeutralScalar('h', 'even')); h.setMass(125.5)
+    h = p.addParticle(HP.NeutralScalar('h', 'even')); h.setMass(H.MH)
     cc = HP.NeutralEffectiveCouplings(); kt = sba - tb*cba
     cc.tt = kt; cc.bb = kt; cc.cc = kt; cc.ss = kt; cc.ZZ = sba; cc.WW = sba; cc.tautau = k('h', 2); cc.mumu = k('h', 1)
     cc.gg = kt; cc.gamgam = float(np.sqrt(rgg)); cc.Zgam = sba
     HP.effectiveCouplingInput(h, cc, reference=HP.ReferenceModel.SMHiggsEW)
-    for d, (i, j) in ((HP.Decay.mutau, (1, 2)), (HP.Decay.etau, (0, 2)), (HP.Decay.emu, (0, 1))): h.setDecayWidth(d, lfv('h', i, j)(125.5))
+    for d, (i, j) in ((HP.Decay.mutau, (1, 2)), (HP.Decay.etau, (0, 2)), (HP.Decay.emu, (0, 1))): h.setDecayWidth(d, lfv('h', i, j)(H.MH))
     out['Gamma_h'] = h.totalWidth(); out['BR_h_tau_mu'] = h.br(HP.Decay.mutau); out['BR_h_tau_e'] = h.br(HP.Decay.etau)
-    ms = dict(h=125.5, H=sc['mH'], A=sc['mA'], Hp1=sc['m1'], Hp2=sc['m2'])
+    ms = dict(h=H.MH, H=sc['mH'], A=sc['mA'], Hp1=sc['m1'], Hp2=sc['m2'])
     for name, par in (('H', 'even'), ('A', 'odd')):
         X = p.addParticle(HP.NeutralScalar(name, par)); X.setMass(ms[name]); q = HP.NeutralEffectiveCouplings()
         if name == 'H':
@@ -51,7 +52,7 @@ def run(x, eta=None):
         HP.effectiveCouplingInput(X, q, reference=HP.ReferenceModel.SMHiggs)
         for d, (i, j) in ((HP.Decay.mutau, (1, 2)), (HP.Decay.etau, (0, 2)), (HP.Decay.emu, (0, 1))): X.setDecayWidth(d, lfv(name, i, j)(ms[name]))
     gZ = G2/(2*CW)
-    p.particle('A').setDecayWidth(HP.ChainDecay.Z, 'h', svw(ms['A'], 125.5, MZ, gZ*cba))
+    p.particle('A').setDecayWidth(HP.ChainDecay.Z, 'h', svw(ms['A'], H.MH, MZ, gZ*cba))
     p.particle('A').setDecayWidth(HP.ChainDecay.Z, 'H', svw(ms['A'], ms['H'], MZ, gZ*sba))
     p.particle('H').setDecayWidth(HP.ChainDecay.Z, 'A', svw(ms['H'], ms['A'], MZ, gZ*sba))
     # h_k+ -> l_j nu: -L = nubar U^dag Dd e_R (c h1+ - s h2+) + nu^T C (2f) e_L (s h1+ + c h2+)  (HG 3.26-3.27,
@@ -74,11 +75,19 @@ def run(x, eta=None):
             cpl = (sba if name == 'H' else 1.0)*w
             p.particle(name).setDecayWidth(HP.ChainDecay.W, hp, 2*svw(ms[name], ms[hp], MW, G2/2*cpl))
     # two-body decays into scalars without a HiggsTools channel: added to the total widths (BRs of the other channels shrink)
-    l7 = float(eta[1]) if eta is not None else 0.0; l8 = float(eta[2]) if eta is not None else 0.0; l10 = float(eta[4]) if eta is not None else 0.0
-    out['Gamma_H_hh'] = WD.gamma_Hhh(sc, sc['mH'], 125.5, l7)
-    _add_scalar_pair(p.particle('H'), 'h', 'h', out['Gamma_H_hh'])
-    out['Gamma_h2_h1h'] = WD.gamma_h2_h1_h(sc, DF.charged_trilinears(sc, l7, l8, l10)['raw_h'])
-    _add_scalar_pair(p.particle('Hp2'), 'Hp1', 'h', out['Gamma_h2_h1h'])
+    eta_ = np.zeros(6) if eta is None else np.asarray(eta, float)
+    l7 = float(eta_[1]); l8 = float(eta_[2]); l10 = float(eta_[4])
+    SW = CU.scalar_widths(CU.quartics(sc, eta_), sc)[0]; out['scalar_widths'] = SW
+    out['Gamma_H_hh'] = SW['H_hh']; out['Gamma_h2_h1h'] = SW['h2_h1h']
+    for X, a, b, key in (('h', 'A', 'A', 'h_AA'), ('H', 'h', 'h', 'H_hh'), ('H', 'A', 'A', 'H_AA'), ('H', 'Hp1', 'Hp1', 'H_h1h1'), ('H', 'Hp1', 'Hp2', 'H_h1h2'),
+                         ('H', 'Hp2', 'Hp2', 'H_h2h2'), ('A', 'Hp1', 'Hp2', 'A_h1h2'), ('Hp2', 'Hp1', 'h', 'h2_h1h'), ('Hp2', 'Hp1', 'H', 'h2_h1H'),
+                         ('Hp2', 'Hp1', 'A', 'h2_h1A')):
+        if SW[key] > 0: _add_scalar_pair(p.particle(X), a, b, SW[key])
+    out['H_width'] = p.particle('H').totalWidth(); out['A_width'] = p.particle('A').totalWidth()
+    # consistency: HiggsTools must have taken up every added partial width (the total width contains it)
+    for X, keys in (('h', ('h_AA',)), ('H', ('H_hh', 'H_AA', 'H_h1h1', 'H_h1h2', 'H_h2h2')), ('A', ('A_h1h2',)), ('Hp2', ('h2_h1h', 'h2_h1H', 'h2_h1A'))):
+        assert p.particle(X).totalWidth() >= sum(SW[k] for k in keys)*(1 - 1e-9), (X, p.particle(X).totalWidth(), [SW[k] for k in keys])
+    out['open_scalar_channels'] = sorted(k for k, v in SW.items() if v > 0 and k not in ('A_hH', 'A_h1h1', 'A_h2h2'))   # the three excluded are CP-forbidden (numerical zeros)
     for nm in ('Hp1', 'Hp2'):
         out[nm + '_width'] = p.particle(nm).totalWidth()
         for ch, dd in (('BRenu', HP.Decay.enu), ('BRmunu', HP.Decay.munu), ('BRtaunu', HP.Decay.taunu)): out[nm + '_' + ch] = p.particle(nm).br(dd)

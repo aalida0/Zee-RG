@@ -2,7 +2,7 @@
 anywhere).  The channels are the ones of gate2/hcoll.py: l nu, t b, light quarks, W h/H/A, h1+ Z (h2+ only) and h2+ -> h1+ h.
 tests/test_chargedbr.py compares with the HiggsTools branching ratios when the Higgs module is installed."""
 import numpy as np
-from . import hgmodel as H, widths as WD, dipfull as DF, V_EW as V
+from . import hgmodel as H, widths as WD, dipfull as DF, cubic as CU, V_EW as V
 
 MW, MZ, MT, MB = 80.379, 91.1876, 172.5, 4.18
 G2 = 2*MW/V; CW = MW/MZ; GF = 1/(np.sqrt(2)*V**2)
@@ -14,12 +14,13 @@ def _svw(m1, m2, mv, G):
 
 
 def widths_and_brs(x, eta):
-    """-> dict(m=[m1,m2], d=[cos^2 phi, sin^2 phi], width=[...], BR={'enu','munu','taunu','tb','qq','Wneutral','Zh1','h1h'} per state)"""
+    """-> dict(m=[m1,m2], d=[cos^2 phi, sin^2 phi], width=[...], BR={'enu','munu','taunu','tb','qq','Wneutral','Zh1','h1h','h1H','h1A'} per state)"""
     x = np.asarray(x, float); eta = np.zeros(6) if eta is None else np.asarray(eta, float); e = H.evaluate(list(x), "NO", eta=eta); sc = e["sc"]
     f, Y = H.unpack(x); Lam, Dd = H.lepton_couplings(Y, sc); GL = H.charged_lepton_widths(f, Dd, sc)
     tb, c, s = sc['tb'], np.cos(sc['phi']), np.sin(sc['phi']); sba, cba = sc['sba'], sc['cba']
-    mh, mH, mA = 125.5, sc['mH'], sc['mA']; gZ = G2/(2*CW)
+    mh, mH, mA = H.MH, sc['mH'], sc['mA']; gZ = G2/(2*CW)
     l7 = float(eta[1]); l8 = float(eta[2]); l10 = float(eta[4])
+    SW = CU.scalar_widths(CU.quartics(sc, eta), sc)[0]
     out = dict(m=[sc['m1'], sc['m2']], d=[c*c, s*s], width=[], BR=[], sc=sc)
     for k, (m, w) in enumerate(((sc['m1'], c), (sc['m2'], s))):
         A = tb*w; part = {}
@@ -28,6 +29,8 @@ def widths_and_brs(x, eta):
         part['qq'] = float(sum(WD.gamma_hp_quarks(m, A).values()))
         part['Wneutral'] = sum(_svw(m, mm, MW, G2/2*w*cp) for mm, cp in ((mh, cba), (mH, sba), (mA, 1.0)))
         part['Zh1'] = _svw(m, sc['m1'], MZ, gZ*c*s) if k == 1 else 0.0
-        part['h1h'] = WD.gamma_h2_h1_h(sc, DF.charged_trilinears(sc, l7, l8, l10)['raw_h']) if k == 1 else 0.0
+        part['h1h'] = SW['h2_h1h'] if k == 1 else 0.0
+        part['h1H'] = SW['h2_h1H'] if k == 1 else 0.0
+        part['h1A'] = SW['h2_h1A'] if k == 1 else 0.0
         tot = sum(part.values()); out['width'].append(tot); out['BR'].append({n: v/tot for n, v in part.items()})
     return out

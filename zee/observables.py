@@ -23,7 +23,7 @@ from .neutrino import d_matrix
 
 ALPHA = 1.0 / 137.035999
 GF = 1.1663788e-5            # GeV^-2
-M_H = 125.25
+from . import M_HIGGS as M_H
 GAMMA_H_SM = 4.07e-3         # GeV
 BR_TAU_LNUNU = {0: 0.1782, 1: 0.1739}  # tau -> e nu nu, mu nu nu
 M_LEP = np.array([0.51099895e-3, 0.1056583755, 1.77686])

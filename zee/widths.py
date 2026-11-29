@@ -5,7 +5,7 @@ H2^0 = rho2/sqrt2 has the cubic terms
 (Z1..Z7 = lam1, lam2, lam3, ... of the code, Z7 = eta[1]).  The mass eigenstates are the eigenvectors of
 M^2 = v^2 [[Z1, Z6], [Z6, mA^2/v^2 + Z5]]; this reproduces m_h = 125.5 and m_H of the scalar sector (tests)."""
 import numpy as np
-from . import V_EW as V
+from . import V_EW as V, M_HIGGS
 
 GF = 1/(np.sqrt(2)*V**2)
 MQ = dict(c=1.27, s=0.093, b=4.18, u=0.0022, d=0.0047)
@@ -39,7 +39,8 @@ def g_Hhh(sc, Z7=0.0):
     return 2*c_h2H
 
 
-def gamma_Hhh(sc, mhH, mh=125.5, Z7=0.0):
+def gamma_Hhh(sc, mhH, mh=None, Z7=0.0):
+    mh = M_HIGGS if mh is None else mh
     g = g_Hhh(sc, Z7); mH = mhH
     if mH <= 2*mh: return 0.0
     return g**2/(32*np.pi*mH)*np.sqrt(1 - 4*mh**2/mH**2)
@@ -51,7 +52,8 @@ def g_h_h1_h2(sc, trilin_raw):
     return V*(s*c*(dhh - dHH) + dHh*(c*c - s*s))
 
 
-def gamma_h2_h1_h(sc, trilin_raw, mh=125.5):
+def gamma_h2_h1_h(sc, trilin_raw, mh=None):
+    mh = M_HIGGS if mh is None else mh
     m2, m1 = sc['m2'], sc['m1']
     if m2 <= m1 + mh: return 0.0
     g = g_h_h1_h2(sc, trilin_raw)

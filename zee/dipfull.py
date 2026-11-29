@@ -208,4 +208,4 @@ def sm_reference(sc):
     Z = np.zeros((3, 3), complex)
     Lam = {"h": np.diag(M / V).astype(complex), "H": Z, "A": Z}
     scs = dict(sc, sba=1.0, cba=0.0)
-    return amplitudes(Lam, {"h": 125.5, "H": 1e3, "A": 1e3}, Z, Z, scs, {"h": (0.0, 0.0), "H": (0.0, 0.0)})
+    return amplitudes(Lam, {"h": __import__("zee").M_HIGGS, "H": 1e3, "A": 1e3}, Z, Z, scs, {"h": (0.0, 0.0), "H": (0.0, 0.0)})

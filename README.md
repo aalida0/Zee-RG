@@ -15,7 +15,7 @@ et al. (HG), JHEP04(2017)130, with HG's 2016 inputs; `ZEE_INPUTS=modern` switche
 
 ## Assumptions (read before using results)
 1. HG slice: f_emu = 0; Y2^{ee,emu,mue,mumu} = 0; f and Y2^{etau} real; lambda4 = lambda7 = lambda8 = lambda9 = lambda10 = lambda_h = 0;
-   lambda2 = sqrt(4 pi); m_h = 125.5 GeV; lambda6 derived. Free: lambda3, lambda5, lambda6, mixing.
+   lambda2 = sqrt(4 pi); m_h = 125.5 GeV (legacy; the modern2026 input set uses the PDG 2026 value 125.13 GeV, zee.M_HIGGS); lambda6 derived. Free: lambda3, lambda5, lambda6, mixing.
 2. Potential: the 1/2 multiplies lambda5 only (M12 = lambda6 v^2), as verified against HG.
 3. Neutrino masses at leading order (`mnu_hg_leading`), HG convention. Diagonal dipoles use physical normalisation (HG 3.21/3.23 differ by 2).
 4. mu-e conversion: monopole (HG 3.24-3.25, re-derived and matched with Kitano-Koike-Okada: omega = 4|C|^2 V_p^2; agrees with HG), dipole and (relaxed texture) scalar terms, added incoherently. An earlier version used omega=|C|^2V^2/4 (16x too small); fixed 2026-11-24.

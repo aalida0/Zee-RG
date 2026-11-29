@@ -32,16 +32,18 @@ def test_new_benchmarks_decay_to_tb():
 def test_neutral_and_charged_extra_widths_rescale_brs():
     """H -> h h (and h2+ -> h1+ h) go in as scalar-pair channels: the BRs of the other channels of H must shrink by T/(T+Gamma)
     (BM2: Gamma(H->hh) = 0.36 GeV of 15 GeV), and the new channel carries Gamma/T."""
-    pytest.importorskip('Higgs'); import hcoll; HP = hcoll.HP; WD = hcoll.WD
+    pytest.importorskip('Higgs'); import hcoll; HP = hcoll.HP; CU = hcoll.CU
     cap = {}; orig = HP.Predictions
     class P(orig):
         def __init__(s, *a, **k): super().__init__(*a, **k); cap['p'] = s
-    HP.Predictions = P; g0 = WD.gamma_Hhh
+    HP.Predictions = P; g0 = CU.scalar_widths
     try:
         x, eta = np.array(NEW['BM2']['x']), np.array(NEW['BM2']['eta'])
-        WD.gamma_Hhh = lambda *a, **k: 0.0; hcoll.run(x, eta); H0 = cap['p'].particle('H'); T0, b0 = H0.totalWidth(), H0.br(HP.Decay.tt)
-        WD.gamma_Hhh = g0; out, _ = hcoll.run(x, eta); H1 = cap['p'].particle('H')
+        def nohh(*a, **k):
+            w, st, T = g0(*a, **k); w = dict(w, H_hh=0.0); return w, st, T
+        CU.scalar_widths = nohh; hcoll.run(x, eta); H0 = cap['p'].particle('H'); T0, b0 = H0.totalWidth(), H0.br(HP.Decay.tt)
+        CU.scalar_widths = g0; out, _ = hcoll.run(x, eta); H1 = cap['p'].particle('H')
         assert out['Gamma_H_hh'] > 0.1 and H1.totalWidth() == pytest.approx(T0 + out['Gamma_H_hh'], rel=1e-9)
         assert H1.br(HP.Decay.tt)/b0 == pytest.approx(T0/(T0 + out['Gamma_H_hh']), rel=1e-6)
         assert H1.br('h', 'h') == pytest.approx(out['Gamma_H_hh']/H1.totalWidth(), rel=1e-6)
-    finally: HP.Predictions = orig; WD.gamma_Hhh = g0
+    finally: HP.Predictions = orig; CU.scalar_widths = g0
