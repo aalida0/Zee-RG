@@ -1,0 +1,45 @@
+{
+ "mu_e_g": 2.85482160474892e-14,
+ "mu_3e": 1.758859302811314e-16,
+ "CR_Al": 8.136536013051009e-17,
+ "CR_Ti": 1.2652593585805108e-16,
+ "CR_Au": 1.2115554573692355e-16,
+ "parts": {
+  "mu_3e_dipole": 1.749339772128584e-16,
+  "mu_3e_nondipole": 8.32721506865282e-20,
+  "CR_Au_dipole": 1.12062197451882e-16,
+  "CR_Au_nondipole": 1.7574957051840106e-18,
+  "AL": [
+   3.455446258936192e-16,
+   2.9245083043454437e-16
+  ],
+  "AR": [
+   2.0044218465464872e-14,
+   -5.976635686388221e-13
+  ],
+  "aL": [
+   -5.75749336174703e-14,
+   1.375142030608571e-14
+  ],
+  "aR": [
+   -1.0129641446891987e-14,
+   -5.307304259462222e-19
+  ],
+  "zL": [
+   1.8117741047157094e-14,
+   -4.327311496182305e-15
+  ],
+  "zR": [
+   1.5338742986393306e-12,
+   8.036550593945582e-17
+  ]
+ },
+ "old_estimates": {
+  "mu_e_g": 2.85482160474892e-14,
+  "mu_3e": 1.7491424645236064e-16,
+  "Cr_Au": 1.1309842152915324e-16,
+  "Cr_Al": 7.71215301082083e-17,
+  "Cr_Au_HG": 1.7603789439453642e-18
+ },
+ "note": "P0.4 complete validator at the BP3c witness. Dipole-dominated; non-dipole terms add 0.6% to Br(mu->3e) and 7% to CR(Au). The non-dipole conversion rate equals the earlier HG tau-loop monopole estimate to 0.2% (independent normalisation check). Omitted and bounded, not computed: Higgs penguins, Goldstone/gauge loops, f-channel, S^(N) scalar overlaps. Dipole-vector relative sign rests on the Born-limit calculation and on the diagonal a_mu anchor of dipfull."
+}

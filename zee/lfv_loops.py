@@ -82,3 +82,37 @@ def I_s(m2, a, b):
     with mp.workdps(40):
         f = lambda t: t/((t + m2)**2*(t + a)*(t + b))
         return float(mp.quad(f, [0, m2, a, b, 10*max(a, b), mp.inf]))
+
+
+def _I4_quad(p, m1, m2, a, b):
+    with mp.workdps(40):
+        f = lambda t: t**p/((t + m1)*(t + m2)*(t + a)*(t + b))
+        pts = sorted({mp.mpf(0)} | {mp.mpf(x) for x in (m1, m2, a, b) if x > 0})
+        pts = pts + [10*max(pts), mp.inf]
+        return float(mp.quad(f, pts))
+
+
+def I4(p, m1, m2, a, b):
+    """General box integral Int_0^inf dt t^p / ((t+m1)(t+m2)(t+a)(t+b)), p = 2 (vector, k-slash k-slash) or p = 1 (scalar, m_1 m_2);
+    all arguments are squared masses; m1, m2 may be zero (massless neutrino).  Equal to I_v / I_s for m1 = m2.
+    Distinct poles: partial fractions in mpmath (50 digits); near-degenerate poles: adaptive quadrature."""
+    cs = [mp.mpf(x) for x in (m1, m2, a, b) if x > 0]
+    n0 = 4 - len(cs); q = p - n0
+    if q < 0: return _I4_quad(p, m1, m2, a, b)
+    cs_s = sorted(cs)
+    if any(cs_s[i + 1] - cs_s[i] < mp.mpf(10)**-4*cs_s[i + 1] for i in range(len(cs_s) - 1)):
+        return _I4_quad(p, m1, m2, a, b)
+    with mp.workdps(60):
+        tot = mp.mpf(0)
+        for i, ci in enumerate(cs):
+            r = (-ci)**q
+            for j, cj in enumerate(cs):
+                if j != i: r /= (cj - ci)
+            tot += -r*mp.log(ci)
+        return float(tot)
+
+
+def F_m(m2, a):
+    """mass-insertion part of the zero-momentum fermion-line function: F_m = -m^2 Int_0^1 z dz / D(z), D = z m^2 + (1-z) a (F = F_k + F_m)"""
+    if m2 == 0: return 0.0
+    return -m2*integrate.quad(lambda z: z/(z*m2 + (1 - z)*a), 0, 1, epsabs=0, epsrel=1e-12, limit=200)[0]
