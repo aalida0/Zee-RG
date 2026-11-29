@@ -12,7 +12,7 @@ MODES = ['ep', 'full-sym', 'full-min', 'full-max', 'full-hpole-sym', 'full-hpole
 V = 246.21965
 
 
-def run(x0, eta, shifts):
+def run(x0, eta, shifts, dump=None):
     out = []
     for d in shifts:
         x = np.array(x0, float); x[12] += d; x[13] += d; sc, c = bench.coup(x, eta)
@@ -25,10 +25,12 @@ def run(x0, eta, shifts):
             if why: rec['modes'][mode] = dict(fail=why); continue
             l6 = float(m['c'][5]); dl6 = l6 - float(c[5]); dm = sc['mH']**2 - H.MH**2
             rec['modes'][mode] = dict(dl6=dl6, rel=dl6 / max(abs(c[5]), 1e-12), dc=-dl6 * V**2 / dm if dm > 0 else None, dl1=float(m['c'][0] - c[0]), dl4=float(m['c'][3] - c[3]), dl5=float(m['c'][4] - c[4]), resid=float(m['resid']))
-        out.append(rec); print(rec['mH'], {k: (round(v.get('dl6', np.nan), 4) if 'fail' not in v else 'F') for k, v in rec['modes'].items()}, flush=True)
+        out.append(rec)
+        if dump: json.dump(dict(point=list(map(float, x0)), rows=out), open(dump, 'w'), indent=1)
+        print(rec['mH'], {k: (round(v.get('dl6', np.nan), 4) if 'fail' not in v else 'F') for k, v in rec['modes'].items()}, flush=True)
     return out
 
 
 if __name__ == '__main__':
     d = json.load(open(sys.argv[1]))[sys.argv[2]]; shifts = [float(s) for s in (sys.argv[4].split(',') if len(sys.argv) > 4 else '0,0.3,0.6,0.9,1.2')]
-    json.dump(dict(point=d['x'], rows=run(d['x'], d['eta'], shifts)), open(sys.argv[3], 'w'), indent=1)
+    json.dump(dict(point=d['x'], rows=run(d['x'], d['eta'], shifts, sys.argv[3])), open(sys.argv[3], 'w'), indent=1)

@@ -61,7 +61,7 @@ def run(x, eta=None):
     for kk, (name, w, ws) in enumerate((('Hp1', c, s), ('Hp2', s, c))):
         m = ms[name]; A = tb*w; X = p.addParticle(HP.ChargedScalar(name)); X.setMass(m)
         for dec, i in zip((HP.Decay.enu, HP.Decay.munu, HP.Decay.taunu), range(3)): X.setDecayWidth(dec, GL[kk, i])
-        X.setDecayWidth(HP.Decay.tb, 3*GF*m*MT**2*A**2/(4*np.sqrt(2)*np.pi)*(1 - MT**2/m**2)**2 if m > MT + MB else 0.0)
+        X.setDecayWidth(HP.Decay.tb, 3*GF*m*MT**2*A**2/(4*np.sqrt(2)*np.pi)*(1 - MT**2/m**2)**2 if m > MT + MB else WD.gamma_hp_tstar_b(m, A))
         for key, w_ in WD.gamma_hp_quarks(m, A).items(): X.setDecayWidth(getattr(HP.Decay, key), w_)
         for nn, cpl in (('h', cba), ('H', sba), ('A', 1.0)): X.setDecayWidth(HP.ChainDecay.W, nn, svw(m, ms[nn], MW, G2/2*w*cpl))
         if name == 'Hp2': X.setDecayWidth(HP.ChainDecay.Z, 'Hp1', svw(m, ms['Hp1'], MZ, gZ*c*s))

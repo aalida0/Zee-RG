@@ -25,7 +25,7 @@ def widths_and_brs(x, eta):
     for k, (m, w) in enumerate(((sc['m1'], c), (sc['m2'], s))):
         A = tb*w; part = {}
         for i, nm in enumerate(('enu', 'munu', 'taunu')): part[nm] = float(GL[k, i])
-        part['tb'] = 3*GF*m*MT**2*A**2/(4*np.sqrt(2)*np.pi)*(1 - MT**2/m**2)**2 if m > MT + MB else 0.0
+        part['tb'] = 3*GF*m*MT**2*A**2/(4*np.sqrt(2)*np.pi)*(1 - MT**2/m**2)**2 if m > MT + MB else WD.gamma_hp_tstar_b(m, A)   # below the threshold: off-shell t* b -> W b b
         part['qq'] = float(sum(WD.gamma_hp_quarks(m, A).values()))
         part['Wneutral'] = sum(_svw(m, mm, MW, G2/2*w*cp) for mm, cp in ((mh, cba), (mH, sba), (mA, 1.0)))
         part['Zh1'] = _svw(m, sc['m1'], MZ, gZ*c*s) if k == 1 else 0.0

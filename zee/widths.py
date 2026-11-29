@@ -70,3 +70,21 @@ def gamma_hp_quarks(m, A):
         ph = (1 - (mu + md)**2/m**2)*(1 - (mu - md)**2/m**2)
         tot[key] = 3*GF*m*A**2*VCKM[key]**2*(mu**2 + md**2)/(4*np.sqrt(2)*np.pi)*np.sqrt(max(ph, 0))*(1 - 0.0)
     return tot
+
+
+MW_, MT_, MB_ = 80.379, 172.5, 4.18
+GAMMA_T = 1.42
+
+
+def gamma_hp_tstar_b(m, A, mt=MT_, mw=MW_, mb=MB_, gt=GAMMA_T):
+    """Gamma(h+ -> t* bbar -> W+ b bbar) below (and across) the t b threshold: narrow-width-free convolution of the two-body rate (coupling A m_t, kinematics with the top virtuality s)
+    over a Breit-Wigner of the top, Gamma = (1/pi) int ds sqrt(s) Gamma_t(s) / ((s - mt^2)^2 + mt^2 gt^2) * Gamma_2(m, s),
+    Gamma_2 = 3 G_F m mt^2 A^2/(4 sqrt2 pi) (1 - s/m^2)^2 (m_b -> 0 in the kinematics), Gamma_t(s) = G_F s^{3/2}/(8 pi sqrt2) (1 - mw^2/s)^2 (1 + 2 mw^2/s).
+    Returns 0 where the integration range is empty (m < mw + mb)."""
+    from scipy.integrate import quad
+    lo, hi = (mw + mb)**2, (m - mb)**2
+    if hi <= lo: return 0.0
+    gam_t = lambda s: GF*s**1.5/(8*np.pi*np.sqrt(2))*(1 - mw**2/s)**2*(1 + 2*mw**2/s)
+    f = lambda s: np.sqrt(s)*gam_t(s)/((s - mt**2)**2 + (mt*gt)**2)*3*GF*m*mt**2*A**2/(4*np.sqrt(2)*np.pi)*(1 - s/m**2)**2
+    pts = [mt**2] if lo < mt**2 < hi else None
+    return float(quad(f, lo, hi, points=pts, limit=200)[0]/np.pi)

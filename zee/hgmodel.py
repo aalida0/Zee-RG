@@ -18,9 +18,9 @@ from . import M_HIGGS as MH
 ME_, MMU, MTAU = M_LEP
 SQ4PI = np.sqrt(4 * np.pi)
 import os as _os0
-# Quark-sector domain: the charged scalars couple to t b with strength sqrt(2) m_t tan(beta)/v (type-I-like quark sector, tb = cot(beta_2HDM)); tb <= TB_MAX = sqrt(4 pi) v/(sqrt(2) m_t) = 3.5
+# Quark-sector domain: the charged scalars couple to t b with strength sqrt(2) m_t tan(beta)/v (type-I-like quark sector, tb = cot(beta_2HDM)); tb <= TB_MAX = sqrt(4 pi) v/(sqrt(2) m_t) = 3.58
 # keeps this Yukawa perturbative and, with the b->s gamma cut, replaces explicit B_s-mixing and B->tau nu cuts (flagged as a class, see classify); the legacy box (tb <= 50) is kept with ZEE_STAT_V2=0.
-TB_MAX = 3.5 if _os0.environ.get("ZEE_STAT_V2", "1" if _os0.environ.get("ZEE_INPUTS", "hg") == "modern2026" else "0") == "1" else 50.0
+TB_MAX = float(np.sqrt(4 * np.pi) * 246.21965 / (np.sqrt(2) * 172.5)) if _os0.environ.get("ZEE_STAT_V2", "1" if _os0.environ.get("ZEE_INPUTS", "hg") == "modern2026" else "0") == "1" else 50.0
 NAMES = ["f_et", "f_mt", "Y_et", "Y_tt_re", "Y_tt_im", "Y_tm_re", "Y_tm_im", "Y_te_re", "Y_te_im",
          "Y_mt_re", "Y_mt_im", "ln_tb", "lMHp", "lM33", "u", "lam3", "lam5", "lam6"]
 LO = np.array([-.1, -.1, -.1] + [-.1] * 8 + [np.log(.3), 2.0, 2.0, 0.0, -SQ4PI, -SQ4PI, -SQ4PI])
@@ -95,6 +95,7 @@ CLASSIFY = ("sum_m", "m_ee") if STAT_V2 else ()
 GEN_SUMM = 0.12   # eV: generation limit of the cosmological sum (loose, Planck + BAO order); the classes below apply the tighter limits afterwards
 SUMM_CLASSES = (0.0642, 0.072, 0.12)
 if STAT_V2:
+    BOUNDS["m_beta"] = (0.45, 1.645)   # KATRIN 2024 (90% CL); the earlier 2.05 eV is the Mainz/Troitsk-era value
     UNIV_KEYS = ("tm", "te")      # the three ratios are algebraically redundant: g_mu/g_e = (g_tau/g_e)/(g_tau/g_mu)
     UNIV_CORR = np.array([[1, .67], [.67, 1]])
 

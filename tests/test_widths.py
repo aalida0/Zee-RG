@@ -31,3 +31,13 @@ def test_quark_widths_scale():
     a = W.gamma_hp_quarks(300., 0.3); b = W.gamma_hp_quarks(300., 0.6)
     assert b['cs'] == pytest.approx(4*a['cs']) and a['cb'] < a['cs'] < 1e-3
     assert W.gamma_hp_quarks(1.0, 0.3)['cs'] == 0.0
+
+
+def test_offshell_tstar_b_width():
+    from zee import widths as W
+    assert W.gamma_hp_tstar_b(70., 1.0) == 0.0
+    v = [W.gamma_hp_tstar_b(m, 1.0) for m in (90., 110., 130., 150., 170.)]
+    assert all(b > a > 0 for a, b in zip(v, v[1:]))                                  # grows steeply with the mass, no on-shell cut
+    on = lambda m: 3*W.GF*m*172.5**2/(4*2**.5*np.pi)*(1 - 172.5**2/m**2)**2
+    assert W.gamma_hp_tstar_b(250., 1.0) == pytest.approx(on(250.), rel=0.1)           # joins the on-shell width above the threshold
+    assert W.gamma_hp_tstar_b(130., 2.0) == pytest.approx(4*W.gamma_hp_tstar_b(130., 1.0), rel=1e-9)
