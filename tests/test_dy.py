@@ -38,3 +38,11 @@ def test_chord_upper_bound_and_decide():
     r = dy.decide([600., 758.], [.02, .98], [0, 0], [.9, .001], [.1, .01]); assert r['status'] == 'UNRESOLVED'      # above 500 GeV: outside the recast domain with a large leptonic BR (no exclusion claimed, no pass either)
     r = dy.decide([600., 758.], [.02, .98], [0, 0], [.001, .001], [.001, .01]); assert r['status'] == 'NOT_TESTED' and r['states'][0]['outside_domain'] and r['states'][0]['S_fb_extrapolated'] < 1e-4
     assert st(300, 0.0, .5, .5, d=0.5) == 'FAIL'
+
+
+def test_outside_domain_event_counts():
+    """above 500 GeV the screen reports the expected number of pair events (139/fb) before and after the squared leptonic branching ratios: an estimate that quantifies the absence of sensitivity"""
+    r = dy.screen_state(600.0, 0.5, 1e-3, 1e-3, 1e-3)
+    assert r['status'] == 'NOT_TESTED' and r['outside_domain']
+    assert abs(r['N_pair_139fb'] - dy.sigma_outside(600.0, 0.5)*139.0) < 1e-12
+    assert 0 < r['N_lep_pair_139fb'] < 1e-3*r['N_pair_139fb']

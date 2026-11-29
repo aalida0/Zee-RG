@@ -1,3 +1,4 @@
+import os
 """The single acceptance gate used by screen.py, envlocal.py, bm_records.py, reopt_bench.py and benchmarks.py.
 The statistic is hgmodel.evaluate(x, eta)['chi2'] (the free quartics eta enter R_gamma_gamma and the Barr-Zee
 charged-scalar loops); the same number is stored and reported. Every individual cut is recorded.
@@ -85,6 +86,8 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
             unresolved.append('collider module unavailable: %s' % type(ex).__name__); hcoll = None
         if hcoll is not None:
             col, _ = hcoll.run(x, eta); rec['collider'] = col
+            if os.environ.get('ZEE_HB_RATIO_MAX'):   # scan configuration: demand headroom against a common rate change of the heavy neutral gluon-fusion predictions (ratio 0.8 = 25% headroom)
+                cuts['HB_headroom'] = bool(col.get('HB_max_obsRatio_HA', 0.0) <= float(os.environ['ZEE_HB_RATIO_MAX']))
             cuts.update(HB=bool(col['HB_allowed']), HS=bool(col['HS_chi2'] - HSREF <= DCHI2),
                         h_tau_mu=bool(col['BR_h_tau_mu'] <= H_TAU_MU), h_tau_e=bool(col['BR_h_tau_e'] <= H_TAU_E))
     else:

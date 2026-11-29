@@ -91,4 +91,7 @@ def run(x, eta=None):
     except Exception: pass
     try: out['HB_limits'] = {k: dict(obsRatio=float(v.obsRatio()), expRatio=float(v.expRatio()), limitId=int(v.limit().id())) for k, v in r.selectedLimits.items()}   # limitId 210210076 = ATLAS H+->tb, 139/fb (arXiv:2102.10076)
     except Exception: pass
+    try:   # worst observed-to-limit ratio of the heavy neutral scalars H, A (production: HiggsTools effective-coupling gluon fusion, not an independent calculation)
+        out['HB_max_obsRatio_HA'] = max([v['obsRatio'] for k, v in out['HB_limits'].items() if k in ('H', 'A')] or [0.0])
+    except Exception: pass
     return out, e

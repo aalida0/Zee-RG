@@ -69,6 +69,7 @@ def w_thr(m):
     return float(np.exp(np.log(_AW[-1]) + sl*(m - _AM[-1])))
 
 
+LUMI_FB = 139.0   # ATLAS Run-2 luminosity of the recast search
 OUT_OF_DOMAIN_LEP_BR = 0.05   # above the last tabulated mass a state is accepted without a DY constraint only if BR(l nu) summed over flavours is below this
 TAU_WINDOW = (100., 350.); TAU_B2 = 0.5
 
@@ -79,6 +80,7 @@ def screen_state(m, d, be, bmu, btau):
         lep = float(be + bmu + btau)
         return dict(status='NOT_TESTED' if lep <= OUT_OF_DOMAIN_LEP_BR else 'UNRESOLVED', w_eff=0.0, w_thr=None, tau=False, outside_domain=True, lep_br=lep,
                     S_fb_extrapolated=float(sigma_outside(m, d)*(be**2 + bmu**2)),
+                    N_pair_139fb=float(sigma_outside(m, d)*LUMI_FB), N_lep_pair_139fb=float(sigma_outside(m, d)*LUMI_FB*(be**2 + bmu**2 + btau**2)),   # expected pair events at 139/fb before / after the squared leptonic branching ratios (extrapolated cross section: an estimate that quantifies the absence of sensitivity, not a limit)
                     reason='above 500 GeV: outside the recast domain' + ('' if lep <= OUT_OF_DOMAIN_LEP_BR else '; appreciable leptonic BR, a high-mass pair-production check is required'))
     w = (bmu**2 + KAPPA_E*be**2)*sigma_dy(m, d)/_sig_R(m); thr = w_thr(m)
     tau = (TAU_WINDOW[0] <= m <= TAU_WINDOW[1]) and (btau**2 > TAU_B2)
