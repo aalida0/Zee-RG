@@ -73,7 +73,7 @@ def _tree_hash(path):
 
 def manifest():
     m = dict(code=CODE, data=DATA, run_id=os.environ.get('RUN_ID', 'dev'), python=sys.version.split()[0], numpy=np.__version__)
-    m['env'] = {k: os.environ.get(k) for k in ('ZEE_INPUTS', 'ZEE_SUMM_LIMIT', 'CAMP_NPROP', 'CAMP_STORE', 'ZEE_REQUIRE_HIGGS')}
+    m['env'] = {k: os.environ.get(k) for k in ('ZEE_INPUTS', 'ZEE_SUMM_LIMIT', 'CAMP_NPROP', 'CAMP_STORE', 'ZEE_REQUIRE_HIGGS', 'ZEE_NO_CONV', 'ZEE_HB_RATIO_MAX', 'CAMP_CMIN_FILE', 'CAMP_STARTS')}
     m['hw_scale'] = DF.HW_SCALE; m['higgs_init'] = HAVE_HIGGS; m['higgs_error'] = HIGGS_ERR
     m['collider_data'] = {d: _tree_hash(os.path.join(os.environ.get('ZEE_DATA', ''), d)) for d in ('hbdataset', 'hsdataset')} if os.environ.get('ZEE_DATA') else {}
     try:
@@ -102,7 +102,8 @@ def clean(o):
 
 
 KEEP = ('mu_e_g', 'tau_mu_g', 'tau_e_g', 'h_tau_mu', 'd_e', 'sum_m', 'mu_3e')
-CMIN = float(json.load(open(os.path.join(ROOT, 'results', 'refit_hw.json')))['best']['chi2'])
+CMIN_FILE = os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'refit_hw.json'))    # scan configuration: results/refit_reference_corrected.json
+CMIN = float(json.load(open(CMIN_FILE))['best']['chi2'])
 
 
 def coarse_reach(info):
@@ -142,6 +143,7 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
         except Exception as ex:                          # a numerical corner rejects the proposal and is counted, it does not abort the chain
             info['hcoll_exc'] = type(ex).__name__; return False, info, 'hcoll_error:' + type(ex).__name__
         info['col'] = col
+        if os.environ.get('ZEE_HB_RATIO_MAX') and not (col.get('HB_max_obsRatio_HA', 0.0) <= float(os.environ['ZEE_HB_RATIO_MAX'])): return False, info, 'hb_headroom'   # scan configuration: headroom against the heavy neutral gluon-fusion prediction
         if not (col['HB_allowed'] and col['HS_chi2'] - AC.HSREF <= AC.DCHI2 and col['BR_h_tau_mu'] <= AC.H_TAU_MU and col['BR_h_tau_e'] <= AC.H_TAU_E):
             return False, info, 'higgs'
     c = AC.quartics(sc, eta); t0 = np.log(min(sc['m1'], sc['mA'], sc['mH']))
@@ -186,7 +188,7 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
 
 def starts():
     """validated diverse starts (results/campaign_starts.json, built by gate2/make_starts.py + select_starts.py); BM1/BM2 as fallback"""
-    f = os.path.join(ROOT, 'results', 'campaign_starts.json')
+    f = os.environ.get('CAMP_STARTS') or os.path.join(ROOT, 'results', 'campaign_starts.json')
     src = json.load(open(f)) if os.path.exists(f) else list(json.load(open(os.path.join(ROOT, 'results', 'benchmarks_input.json'))).values())
     return [(np.array(v['x']), np.array(v['eta'])) for v in src]
 
