@@ -55,10 +55,12 @@ def vgrad(p, c, m11, m22, m12, mh2, mu):
     return float(val), grad
 
 
-def _starts(rng, nstart):
-    """deterministic directions (EW vacuum, H2-only, singlet-only, charge-breaking H1+/H2+/h+ mixtures) and random ones"""
+def _starts(rng, nstart, scales=()):
+    """deterministic directions (EW vacuum, H2-only, singlet-only, charge-breaking H1+/H2+/h+ mixtures) and random ones; `scales` adds radii (in units of v)
+    set by the physical mass scales of the point (M_H+/v, M_33/v, mu/v), so that minima at field values of the size of the heavy masses are probed"""
     E = np.eye(10); P = []
     radii = (0.5, 1.0, 3.0) if nstart >= 20 else (1.0,)
+    radii = tuple(sorted(set(radii) | {float(np.clip(r, 0.3, 30.0)) for r in scales}))
     for d in (E[2], E[6], E[8], E[2] + E[4], E[2] + E[8], E[6] + E[8], E[0] + E[6], E[2] + E[6] + E[8], E[2] - E[6] + E[8]):
         for r in radii: P.append(d*r/np.linalg.norm(d))
     for k in range(nstart):
@@ -66,19 +68,21 @@ def _starts(rng, nstart):
     return P
 
 
-def global_search(c, sc, V=246.22, nstart=40, rng=None, gtol=1e-7):
+def global_search(c, sc, V=246.22, nstart=40, rng=None, gtol=1e-7, mass_scaled=True):
     """Search for a minimum deeper than the EW vacuum (fields in units of v). Fails closed:
     status 'deeper' (any start ends below V_EW - tol, stationary or not, disproves globality),
     'unresolved' (fewer than half of the starts converge to a finite stationary point),
-    'ok' (no deeper point found by the stated search). Returns a dict with counts and the deepest point."""
+    'ok' (no deeper point found by the stated search). Returns a dict with counts, the deepest point, the largest gradient residual over the converged
+    stationary points (res_max) and the distinct stationary values found.  The claim carried by 'ok' is only 'no deeper tree-level minimum found'."""
     rng = rng or np.random.default_rng(0)
     l1, l3, l6, l8 = c[0], c[2], c[5], c[7]
     args = (c, -l1/2, (sc['MHp']**2 - 0.5*V**2*l3)/V**2, l6/2, (sc['M33']**2 - 0.5*V**2*l8)/V**2, sc['mu']/V)
     vew = -l1/8; tol = 1e-6*max(abs(vew), 1e-3)
     pew = np.zeros(10); pew[2] = 1.0
     _, gew = vgrad(pew, *args)
-    out = dict(V_EW=float(vew), n=0, n_conv=0, n_fail=0, deepest=np.inf, p_deepest=None, ew_grad=float(np.abs(gew).max()))
-    for p0 in _starts(rng, nstart):
+    out = dict(V_EW=float(vew), n=0, n_conv=0, n_fail=0, deepest=np.inf, p_deepest=None, ew_grad=float(np.abs(gew).max()), res_max=0.0, values=[])
+    scales = ((sc['MHp']/V, sc['M33']/V, abs(sc['mu'])/V) if mass_scaled else ())
+    for p0 in _starts(rng, nstart, scales):
         out['n'] += 1
         with np.errstate(all='ignore'):
             r = minimize(vgrad, p0, args=args, jac=True, method='L-BFGS-B', options={'maxiter': 3000, 'gtol': gtol, 'ftol': 1e-15})
@@ -87,8 +91,11 @@ def global_search(c, sc, V=246.22, nstart=40, rng=None, gtol=1e-7):
         if r.fun < out['deepest']: out['deepest'] = float(r.fun); out['p_deepest'] = r.x.tolist()
         if r.fun < vew - tol:
             out['status'] = 'deeper'; return out
-        if np.abs(r.jac).max() < 1e-5: out['n_conv'] += 1
+        if np.abs(r.jac).max() < 1e-5:
+            out['n_conv'] += 1; out['res_max'] = max(out['res_max'], float(np.abs(r.jac).max())); out['values'].append(float(r.fun))
         else: out['n_fail'] += 1
+    v = np.array(sorted(out['values']))
+    out['n_distinct'] = int(1 + np.sum(np.diff(v) > 1e-6*max(abs(vew), 1e-3))) if len(v) else 0
     out['status'] = 'ok' if (out['n_conv'] >= out['n']/2 and out['ew_grad'] < 1e-8) else 'unresolved'
     return out
 
