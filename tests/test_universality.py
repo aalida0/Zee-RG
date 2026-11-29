@@ -23,12 +23,50 @@ def test_minimum_at_central_values():
     assert np.sum(H.univ_resid(d)**2) < 1e-9
 
 
-def test_doublet_scalar_correction_is_quadratic_and_bounded():
-    """D-induced charged-scalar exchange: rate factor 1 + n_j n_i S_D^2/(32 G_F^2), no interference with V-A; magnitude at the box edge (|D| = 0.37, M = 100 GeV)"""
-    sc = dict(phi=0.0, m1=100., m2=1e4); f = np.zeros((3, 3)); Dd = np.zeros((3, 3), complex); Dd[2, 2] = Dd[1, 1] = 0.37
-    u, d = H.universality(f, sc, Dd)
-    rate_te = (u['te'] * 1.0)**2   # g_tau/g_e = sqrt(1 + delta_te)/1 (e,mu decay unaffected), only tau->mu is shifted: g_tm/g_me ... compare against the formula
-    dtm = 0.37**2 * 0.37**2 / (1e4)**2 * (1 / (32 * H.GF**2))
-    assert u['te'] == pytest.approx(np.sqrt(1 + dtm), rel=1e-12) and 0.01 < dtm < 0.1       # a few percent at the lowest mass: not negligible there
-    sc5 = dict(sc, m1=500.); u5, _ = H.universality(f, sc5, Dd); assert abs(u5['te'] - 1) < 1e-4    # negligible from 500 GeV
-    Dd2 = Dd.copy(); Dd2 *= 0; assert H.universality(f, sc, Dd2)[0]['te'] == 1.0
+# ---------- V5 P0.3: complete finite-mass rates ----------
+from zee import univ_full as UF, univ_trace as UT
+
+
+@pytest.mark.parametrize('x', [0.0035, 0.1, 0.3])
+def test_michel_forms_against_independent_spinor_trace(x):
+    r0 = UT.rate(1e-8, 1, 0); f, g = UF.f_ph(x), UF.g_ph(x)
+    for v, s in ((1.0, 0.0), (0.0, 1.0), (0.7 + 0.2j, -0.3 + 0.5j)):
+        num = UT.rate(x, v, s) / r0; ana = abs(v)**2 * f + abs(s)**2 * f / 4 + 2 * np.sqrt(x) * g * np.real(v * np.conj(s))
+        assert num == pytest.approx(ana, rel=2e-4)
+
+
+def test_aligned_2hdm_anchor_krawczyk_temes():
+    tb, M = 3.0, 300.; sc = dict(phi=0.0, m1=M, m2=1e5, tb=tb); Dd = np.diag(-np.sqrt(2) * tb * UF.M_LEP / 246.21965).astype(complex)
+    for j, i in ((2, 1), (1, 0), (2, 0)):
+        x = (UF.M_LEP[i] / UF.M_LEP[j])**2
+        lit = 1 - 2 * tb**2 * UF.M_LEP[i]**2 / M**2 * UF.g_ph(x) / UF.f_ph(x) + tb**4 * UF.M_LEP[i]**2 * UF.M_LEP[j]**2 / (4 * M**4)
+        assert UF.rate_ratio(j, i, np.zeros((3, 3)), Dd, sc) == pytest.approx(lit, rel=1e-9)
+
+
+def test_singlet_limit_reproduces_HG():
+    f = np.zeros((3, 3), complex); f[1, 2] = 0.05; f[2, 1] = -0.05; sc = dict(phi=0.0, m1=400., m2=500., tb=1.0)
+    eps = np.sqrt(2) / UF.GF * (np.sin(0.0)**2 / 400.**2 + np.cos(0.0)**2 / 500.**2)
+    R = UF.rate_ratio(2, 1, f, np.zeros((3, 3), complex), sc)
+    assert R == pytest.approx((1 + eps * abs(f[1, 2])**2 / 2)**2, rel=1e-12)     # amplitude 1 + eps |f|^2/2: HG g_ab = sqrt(1 + eps |f|^2) to first order
+    assert R > 1
+
+
+def test_sm_limit_symmetries_and_mixed_term():
+    z = np.zeros((3, 3), complex)
+    for sc in (dict(phi=0.3, m1=300., m2=800., tb=1.0),):
+        assert UF.universality_full(z, z, sc) == {k: pytest.approx(1.0, abs=1e-15) for k in ('te', 'tm', 'me')}
+    rng = np.random.default_rng(3); f = rng.normal(size=(3, 3)) * .05; f = f - f.T; D = (rng.normal(size=(3, 3)) + 1j * rng.normal(size=(3, 3))) * .2
+    a = dict(phi=0.4, m1=250., m2=700., tb=2.0)
+    R = UF.universality_full(f, D, a); Rc = UF.universality_full(f.conj(), D.conj(), a)
+    for k in R: assert R[k] == pytest.approx(Rc[k], rel=1e-12)                                   # complex conjugation of all couplings
+    # degenerate charged masses or zero mixing: no mixed (LNV) exchange; the result then does not depend on phi
+    b1 = dict(a, m1=400., m2=400., phi=0.2); b2 = dict(b1, phi=1.0)
+    for k in R: assert UF.universality_full(f, D, b1)[k] == pytest.approx(UF.universality_full(f, D, b2)[k], rel=1e-12)
+    assert UF.rate_ratio(2, 1, f, D, dict(a, phi=0.0), parts=True)[1]['lnv'] == 0.0
+
+
+def test_offdiagonal_D_reaches_0p526_and_correction_size():
+    assert 0.1 * np.sqrt(2) * np.sqrt(1 + 3.58**2) == pytest.approx(0.5257, abs=1e-3)
+    z = np.zeros((3, 3), complex); D = z.copy(); D[1, 2] = D[2, 1] = 0.526                         # largest off-diagonal entries of the box
+    R = UF.rate_ratio(2, 1, z, D, dict(phi=0.0, m1=100., m2=1e5, tb=1.0)); assert R > 1.0
+    for M, lim in ((100., 0.2), (300., 5e-3), (500., 1e-3)): assert UF.rate_ratio(2, 1, z, D, dict(phi=0.0, m1=M, m2=1e5, tb=1.0)) - 1 < lim

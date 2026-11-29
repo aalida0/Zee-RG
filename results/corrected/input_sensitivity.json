@@ -3,13 +3,13 @@
   "chi2_min": 10.645925628405855,
   "limit": 14.485925628405855,
   "chi2": {
-   "BM1": 14.243072052016585,
+   "BM1": 14.24307657467827,
    "BM2": 13.080433229772975,
    "BP1": 13.728671252879433,
    "BP3c": 13.625632929770235
   },
   "margin": {
-   "BM1": 0.24285357638927074,
+   "BM1": 0.24284905372758558,
    "BM2": 1.4054923986328802,
    "BP1": 0.757254375526422,
    "BP3c": 0.8602926986356199
@@ -79,7 +79,14 @@
    ],
    "T_charged_pair_legacy": false
   },
-  "reference_file": "refit_ref_primary.json"
+  "reference_file": "refit_ref_primary.json",
+  "chi2_previous": {
+   "BM1": 14.243072052016585,
+   "BM2": 13.080433229772975,
+   "BP1": 13.728671252879433,
+   "BP3c": 13.625632929770235
+  },
+  "v5_note": "BM1 chi2 updated by ~+4.5e-6 after the complete finite-mass universality rate (P0.3); previous values kept in *_previous"
  },
  "oblique2016": {
   "chi2_min": 13.57412665830664,
@@ -417,13 +424,13 @@
   "chi2_min": 12.769535006159678,
   "limit": 16.60953500615968,
   "chi2": {
-   "BM1": 17.06861431682243,
+   "BM1": 17.06861883947039,
    "BM2": 15.736819379541974,
    "BP1": 16.479653137903348,
    "BP3c": 16.27996041547307
   },
   "margin": {
-   "BM1": -0.45907931066275154,
+   "BM1": -0.4590838333107108,
    "BM2": 0.8727156266177047,
    "BP1": 0.12988186825633008,
    "BP3c": 0.3295745906866081
@@ -493,6 +500,13 @@
    ],
    "T_charged_pair_legacy": false
   },
-  "reference_file": "refit_ref_frozen.json"
+  "reference_file": "refit_ref_frozen.json",
+  "chi2_previous": {
+   "BM1": 17.06861431682243,
+   "BM2": 15.736819379541974,
+   "BP1": 16.479653137903348,
+   "BP3c": 16.27996041547307
+  },
+  "v5_note": "BM1 chi2 updated by ~+4.5e-6 after the complete finite-mass universality rate (P0.3); previous values kept in *_previous"
  }
 }

@@ -11,9 +11,14 @@ def test_universality_decoupling_and_hg_formula():
     sc2 = dict(SC, m1=SC['m1']*10, m2=SC['m2']*10)
     u2, _ = H.universality(f, sc2)
     d1, d2 = u1['te']**2 - 1, u2['te']**2 - 1
-    assert abs(d1/d2 - 100) < 1e-6                      # inverse-square decoupling
-    Mt2 = 1/(np.sin(SC['phi'])**2/SC['m1']**2 + np.cos(SC['phi'])**2/SC['m2']**2)
-    assert abs(d1 - np.sqrt(2)*0.01/(H.GF*Mt2)) < 1e-12  # HG eq. (3.32)
+    def hg(m1, m2):
+        Mt2 = 1/(np.sin(SC['phi'])**2/m1**2 + np.cos(SC['phi'])**2/m2**2)
+        return np.sqrt(2)*0.01/(H.GF*Mt2)
+    h1, h2 = hg(400., 900.), hg(4000., 9000.)
+    # leading order is HG eq. (3.32); the complete finite-mass rate adds O(eps^2 f^4), so the
+    # relative deviation scales with the shift itself (decoupling as 1/M^2 at leading, 1/M^4 beyond)
+    assert abs(d2/h2 - 1) < 1e-4 and abs(d1/h1 - 1) < 0.5*h1
+    assert abs((d1/h1 - 1)/(d2/h2 - 1) - 100) < 1e-2    # correction ~ eps^2: scales as 1/M^2 relative
 
 
 def test_charged_width_single_yukawa():

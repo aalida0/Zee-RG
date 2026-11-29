@@ -113,6 +113,7 @@ def classify(ob):
     c = {"sum_m_le_%g" % s: bool(ob["sum_m"] <= s) for s in SUMM_CLASSES}
     c["m_ee_le_limit"] = bool(ob["m_ee"] <= BOUNDS["m_ee"][0])
     if STAT_V2 and "dF2_ratio" in ob:
+        c["bsg_linear_ok"] = bool(ob.get("bsg_linear_ok", True))   # linearised B->X_s gamma formula controlled (|DC7|,|DC8| <= 0.1); the cut is still applied, the class flags uncontrolled LO
         c["btaunu_ok"] = bool(0.5 <= ob.get("Btaunu_ratio", 1.0) <= 1.8)   # screening window around the world average (1.09+-0.24)e-4 vs the SM range (V_ub, f_B); not a chi2 term
         c["dF2_safe"] = bool(ob["dF2_ratio"] <= 1.265 and ob["mHp_min"] >= 500.0)   # estimate calibrated at M_H+ = 500 GeV; below 500 GeV not assessed (False)
     if STAT_V2 and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
@@ -216,17 +217,13 @@ def univ_resid(uni):
 
 
 def universality(f, sc, Dd=None):
-    """amplitude ratios A(tau->e)/A(mu->e), A(tau->mu)/A(mu->e), A(tau->mu)/A(tau->e) and the G_F shift from h1+, h2+ exchange.
-    f (singlet) part: interference with the SM V-A amplitude, rate factor 1 + eps |f_ab|^2.
-    Dd (doublet) part, if given: the vertex nu_L-bar D l_R produces, after Fierz, the vector operator g^V_RR = D_{a j} D*_{b i} S_D/(4 sqrt2 G_F), S_D = c^2/m1^2 + s^2/m2^2.
-    Neutrinos are left-handed so there is no scalar RR piece and no interference with g^V_LL (no Michel eta term); the rate factor is 1 + sum_ab |g^V_RR|^2
-    = 1 + n_j n_i S_D^2 / (32 G_F^2), n_j = sum_a |Dd_{aj}|^2 (neutrino flavours summed, the PMNS rotation drops out)."""
-    eps = np.sqrt(2) / GF * (np.sin(sc["phi"]) ** 2 / sc["m1"] ** 2 + np.cos(sc["phi"]) ** 2 / sc["m2"] ** 2)
-    nD = np.zeros(3) if Dd is None else np.sum(abs(np.asarray(Dd)) ** 2, axis=0)
-    SD = np.cos(sc["phi"]) ** 2 / sc["m1"] ** 2 + np.sin(sc["phi"]) ** 2 / sc["m2"] ** 2
-    dD = lambda a, b: nD[a] * nD[b] * SD**2 / (32 * GF**2)
-    gme, gte, gtm = (np.sqrt(1 + eps * abs(f[a, b]) ** 2 + dD(a, b)) for a, b in ((0, 1), (0, 2), (1, 2)))
-    return {"tm": gte / gme, "te": gtm / gme, "me": gtm / gte}, gme - 1
+    """amplitude ratios g_tau/g_mu, g_tau/g_e, g_mu/g_e and the G_F shift from h1+, h2+ exchange, from the complete rates of l_j -> l_i nu nubar with finite lepton masses
+    (zee/univ_full.py): singlet (f) and doublet (D) exchange and their mixed exchange, the interference of the scalar operator with V-A in the common neutrino channel
+    (helicity-suppressed, Michel eta term), the non-interfering squares, and the lepton-number-violating mixed channel.  Dd = None: doublet part off."""
+    from . import univ_full as UF
+    D = np.zeros((3, 3), complex) if Dd is None else Dd
+    R = UF.universality_full(f, D, sc); g = {k: np.sqrt(v) for k, v in R.items()}
+    return {"tm": g["te"] / g["me"], "te": g["tm"] / g["me"], "me": g["tm"] / g["te"]}, g["me"] - 1
 
 
 def dipoles(i, j, Lam, mass, bz_c):
@@ -392,6 +389,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     ob["Cr_Al"] += ob["Cr_Al_S"]
     # interference envelope (dipole x non-dipole): Cr = |A_nd + s A_dip|^2 with a relative sign s = +-1 that is not computed; Cr_Au_lo/hi are the two extremes (A_nd^2 = monopole + scalar-exchange terms, A_dip^2 = 3.9e-3 B(mu->e gamma))
     a_nd = np.sqrt(cr_au_hg + ob["Cr_Au_S"]); a_dp = np.sqrt(3.9e-3 * ob["mu_e_g"])
+    from . import flavour as _FL; ob["bsg_linear_ok"] = _FL.bsg_linear_ok(sc)
     ob["Btaunu_ratio"] = btaunu_ratio(Dd, sc)   # B->tau nu / SM from the doublet charged-scalar exchange, D_tt summed over both states
     ob["dF2_ratio"] = 1 + 0.035 * tb**4 + 0.2 * tb**2; ob["mHp_min"] = sc["m1"]   # Delta m_Bs/SM, type-I charged-Higgs LO fit at M_H+ = 500 GeV (arXiv:1401.6657): 1 + 0.035 cot^4 + 0.2 cot^2
     ob["Cr_Au_lo"] = (a_nd - a_dp) ** 2; ob["Cr_Au_hi"] = (a_nd + a_dp) ** 2
