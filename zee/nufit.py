@@ -59,9 +59,10 @@ class NuFit:
         f = os.path.join(_CACHE, tag + ".npz")
         if not os.path.exists(f):
             import glob
+            source_dir = source_dir or os.environ.get("ZEE_NUFIT_DIR")
             hits = glob.glob(os.path.join(source_dir or "", f"*v61.release-{tag}.txt.xz"))
             if not hits:
-                raise FileNotFoundError(f"no cache and no source for {tag}")
+                raise FileNotFoundError(f"no cache and no source for {tag}: set ZEE_NUFIT_DIR to a directory holding the NuFIT 6.1 files *v61.release-{tag}.txt.xz (hashes in results/release_pins.json, see docs/ENVIRONMENT.md)")
             build_cache(hits[0], tag)
         z = np.load(f)
         self.ordering = ordering

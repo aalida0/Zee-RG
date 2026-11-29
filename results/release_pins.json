@@ -19,5 +19,26 @@
  },
  "tree_sha256_definition": "sha256 of the newline-joined sorted list of per-file sha256 hex digests of all files outside .git (reproduced by scripts/verify_pins.py); the V14 tree hashes (superseded_V14_*) used an undocumented variant that could not be reproduced and are kept only for the record; the git commits are unchanged and verified",
  "note": "hbdataset develop (d709915, Mar 2026) stores the ATLAS 138/fb h->mu tau and h->e tau limits (2302.05225) a factor 10 below the values of the paper (1.8e-4 / 2.0e-4 vs 0.18% / 0.20%); not used, not patched; to be reported upstream by the authors (not yet filed).",
- "higgstools_version": "1.3.0"
+ "higgstools_version": "1.3.0",
+ "nufit_6_1_sources": {
+  "files": {
+   "TBoff-IO": {
+    "file": "v61.release-TBoff-IO.txt.xz",
+    "sha256": "6e14ce52503d053ce4d8d0171ffecae24c2dd3dc41be99c3c5c952f321331f16"
+   },
+   "TByes-IO": {
+    "file": "v61.release-TByes-IO.txt.xz",
+    "sha256": "d92fbd1886a85738080a394a6af513ec1ac49d5e474a6517cada0c2c6f3b96b2"
+   },
+   "TByes-NO": {
+    "file": "v61.release-TByes-NO.txt.xz",
+    "sha256": "c74bd6df84297a8429cd3b9e1239751cd0762756f1ec0c2a31248d78570b26e4"
+   },
+   "TBoff-NO": {
+    "file": "v61.release-TBoff-NO.txt.xz",
+    "sha256": "58b113927c13f55925558e1ef0a598b357a237cde5c466b9f660cc08569970f6"
+   }
+  },
+  "note": "NuFIT 6.1 (nu-fit.org) chi2 tables; external input, not redistributed in the repository; the derived caches zee/_nufit_cache/*.npz are rebuilt from them and are git-ignored; set ZEE_NUFIT_DIR to the directory holding the four files"
+ }
 }

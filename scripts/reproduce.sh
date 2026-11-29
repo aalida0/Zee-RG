@@ -8,6 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export ZEE_INPUTS=modern2026 ZEE_CACHE=${ZEE_CACHE:-/tmp/zcache}; unset ZEE_STU_LEGACY_HG ZEE_NO_CONV ZEE_STU ZEE_Z95 ZEE_SUMM_LIMIT
 MODE=${1:-quick}
+echo "== data pins"; python3 -I scripts/verify_pins.py ${ZEE_DATA:-/tmp} || echo "WARNING: dataset pin verification failed or incomplete (see above)"
 echo "== configuration"; python3 -W ignore -c "import json; from zee import hgmodel as H; print(json.dumps(H.provenance(), indent=1))"
 echo "== tests (release configuration)"; python3 -m pytest tests -q -p no:cacheprovider
 echo "== tests (first-release archive, legacy T, separate process)"; ZEE_ARCHIVE_TESTS=1 python3 -m pytest tests/legacy_archive -q -p no:cacheprovider
