@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 zee/_nufit_cache/
 results/bench_cache/
+zee/_mu3e_gram_*.npy
+!zee/_mu3e_gram_8_10.npy

@@ -170,3 +170,18 @@ def test_full_observables_witness_regression():
     assert o["mu_3e"] == pytest.approx(1.7589e-16, rel=2e-3)
     assert o["CR_Au"] == pytest.approx(1.2116e-16, rel=2e-3)
     assert o["parts"]["mu_3e_nondipole"] < 1e-3*o["parts"]["mu_3e_dipole"]
+
+
+def test_mu3e_gram_matches_direct_dalitz_integration():
+    import numpy as np
+    from zee import mu3e as M
+    rng = np.random.default_rng(3)
+    for _ in range(3):
+        c = lambda: (rng.normal() + 1j*rng.normal())*1e-12
+        CV = {(X, Y): c() for X in "LR" for Y in "LR"}; CS = {(X, Y): c() for X in "LR" for Y in "LR"}
+        AL, AR = c()*1e3, c()*1e3
+        a, b = M.width(CV, CS, AL, AR), M.width_direct(CV, CS, AL, AR)
+        assert abs(a - b) <= 1e-9*abs(b), (a, b)
+    # partial sets (missing keys) and a pure dipole
+    a, b = M.width({("L", "L"): 3e-12}, {}), M.width_direct({("L", "L"): 3e-12}, {})
+    assert abs(a - b) <= 1e-9*abs(b)

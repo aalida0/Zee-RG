@@ -35,3 +35,16 @@ def test_box_integral_vs_quadrature():
 def test_box_integral_massless_branch():
     a, b = 5.0, 11.0
     assert float(L.I_v(0.0, a, b)) == pytest.approx(np.log(a / b) / (a - b), rel=1e-12)
+
+
+def test_I4_closed_form_matches_quadrature_including_degenerate_poles():
+    import numpy as np
+    from zee import lfv_loops as L
+    rng = np.random.default_rng(7)
+    for _ in range(15):
+        m1 = 10**rng.uniform(-6, 0)*3.2; a, b = 10**rng.uniform(4.5, 6.5, 2)
+        for c in [(m1, m1, a, b), (m1, m1, a, a), (m1, 2.3*m1, a, b), (0.0, 0.0, a, b), (0.0, 0.0, a, a), (m1, m1, a, a*(1 + 1e-9))]:
+            for p in (2, 1):
+                if p == 1 and (c[0] == 0 or c[1] == 0): continue
+                v, r = L.I4(p, *c), L.I4_quad(p, *c)
+                assert np.isfinite(v) and abs(v - r) <= 1e-10*abs(r), (p, c, v, r)

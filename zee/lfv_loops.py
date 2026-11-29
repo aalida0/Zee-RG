@@ -92,24 +92,42 @@ def _I4_quad(p, m1, m2, a, b):
         return float(mp.quad(f, pts))
 
 
+def _series_pow(d, k, order):
+    """Taylor coefficients in s of (d+s)^(-k), up to s^order (mpf)"""
+    out = []; c = d**(-k)
+    for j in range(order + 1):
+        out.append(c)
+        c = c*(-(k + j))/((j + 1)*d)
+    return out
+
+
+def _series_mul(u, v, order):
+    return [sum(u[i]*v[n - i] for i in range(n + 1)) for n in range(order + 1)]
+
+
 def I4(p, m1, m2, a, b):
     """General box integral Int_0^inf dt t^p / ((t+m1)(t+m2)(t+a)(t+b)), p = 2 (vector, k-slash k-slash) or p = 1 (scalar, m_1 m_2);
     all arguments are squared masses; m1, m2 may be zero (massless neutrino).  Equal to I_v / I_s for m1 = m2.
-    Distinct poles: partial fractions in mpmath (50 digits); near-degenerate poles: adaptive quadrature."""
-    cs = [mp.mpf(x) for x in (m1, m2, a, b) if x > 0]
-    n0 = 4 - len(cs); q = p - n0
+    Closed form: partial fractions with the exact multiplicity of coinciding poles (Taylor coefficients of the regular factor at each pole), 100 digits;
+    Int dt/(t+c) terms give -A ln c and Int dt/(t+c)^k = c^(1-k)/(k-1).  Quadrature (I4_quad) is kept only as the reference and for the divergent case q<0."""
+    xs = [x for x in (m1, m2, a, b) if x > 0]
+    n0 = 4 - len(xs); q = p - n0
     if q < 0: return _I4_quad(p, m1, m2, a, b)
-    cs_s = sorted(cs)
-    if any(cs_s[i + 1] - cs_s[i] < mp.mpf(10)**-4*cs_s[i + 1] for i in range(len(cs_s) - 1)):
-        return _I4_quad(p, m1, m2, a, b)
-    with mp.workdps(60):
+    with mp.workdps(100):
+        mult = {}
+        for x in xs: mult[x] = mult.get(x, 0) + 1
         tot = mp.mpf(0)
-        for i, ci in enumerate(cs):
-            r = (-ci)**q
-            for j, cj in enumerate(cs):
-                if j != i: r /= (cj - ci)
-            tot += -r*mp.log(ci)
+        for c, m in mult.items():
+            c = mp.mpf(c)
+            g = [mp.binomial(q, j)*(-c)**(q - j) if j <= q else mp.mpf(0) for j in range(m)]       # t^q = (s-c)^q, s = t + c
+            for c2, m2_ in mult.items():
+                if c2 != c: g = _series_mul(g, _series_pow(mp.mpf(c2) - c, m2_, m - 1), m - 1)
+            tot += -g[m - 1]*mp.log(c)                   # k = 1 coefficient is g[m-1]
+            for k in range(2, m + 1): tot += g[m - k]*c**(1 - k)/(k - 1)
         return float(tot)
+
+
+I4_quad = _I4_quad
 
 
 def F_m(m2, a):

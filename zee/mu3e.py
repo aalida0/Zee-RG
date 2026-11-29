@@ -113,8 +113,8 @@ def _panels(lo, hi, n_per=10, depth=10):
     return lo + w*xs, w*ws
 
 
-def width(CV, CS, AL=0.0, AR=0.0, mu=MMU, m=ME, n_per=8, depth=10):
-    """Gamma(mu -> eee) in GeV"""
+def width_direct(CV, CS, AL=0.0, AR=0.0, mu=MMU, m=ME, n_per=8, depth=10):
+    """Gamma(mu -> eee) in GeV by direct Dalitz integration of the full spinor sum (reference; the production path is width via the Gram matrix)"""
     s23, w23 = _panels(4*m**2, (mu - m)**2, n_per, depth)
     G = 0.0
     for s23_, w_ in zip(s23, w23):
@@ -127,6 +127,65 @@ def width(CV, CS, AL=0.0, AR=0.0, mu=MMU, m=ME, n_per=8, depth=10):
         a2 = amplitude2(p1, p2, p3, CV, CS, AL, AR, mu, m)
         G += w_*np.sum(w13*a2)
     return G/((2*np.pi)**3*32*mu**3)/2                                    # 1/2: identical electrons (full Dalitz region)
+
+
+_KEYS = [("V", X, Y) for X in "LR" for Y in "LR"] + [("S", X, Y) for X in "LR" for Y in "LR"] + [("D", "L", ""), ("D", "R", "")]
+_GRAM = {}
+
+
+def _basis_coeffs(k):
+    t, X, Y = _KEYS[k]
+    if t == "V": return {(X, Y): 1.0}, {}, 0.0, 0.0
+    if t == "S": return {}, {(X, Y): 1.0}, 0.0, 0.0
+    return {}, {}, (1.0 if X == "L" else 0.0), (1.0 if X == "R" else 0.0)
+
+
+def _amp_tensor(p1, p2, p3, CV, CS, AL, AR, mu, m, e2=4*np.pi*ALPHA):
+    n = len(p1)
+    pm = np.zeros((n, 4)); pm[:, 0] = mu
+    um = spinors(pm, mu)[0]
+    u1, _ = spinors(p1, m); u2, _ = spinors(p2, m); v3 = spinors(p3, m)[1]
+    u1b, u2b = bar(u1), bar(u2)
+    T12 = _direct(u1b, u2b, v3, um, p1, p2, p3, CV, CS, AL, AR, mu, e2)
+    T21 = _direct(u2b, u1b, v3, um, p2, p1, p3, CV, CS, AL, AR, mu, e2).transpose(0, 1, 3, 2, 4)
+    return T12 - T21
+
+
+def gram(mu=MMU, m=ME, n_per=8, depth=10):
+    """Coupling-independent Gram matrix G_kl = Int dPS Sum_spins T_k T_l^* over the ten basis amplitudes (4 vector, 4 scalar, 2 dipole coefficients);
+    the width is c^dagger G c / (...) because the amplitude is linear in the coefficients.  Cached in memory and on disk."""
+    key = (mu, m, n_per, depth)
+    if key in _GRAM: return _GRAM[key]
+    import os
+    fn = os.path.join(os.path.dirname(__file__), "_mu3e_gram_%d_%d.npy" % (n_per, depth))
+    if os.path.exists(fn):
+        d = np.load(fn, allow_pickle=True).item()
+        if d["mu"] == mu and d["m"] == m:
+            _GRAM[key] = d["G"]; return d["G"]
+    K = len(_KEYS); G = np.zeros((K, K), complex)
+    s23, w23 = _panels(4*m**2, (mu - m)**2, n_per, depth)
+    for s23_, w_ in zip(s23, w23):
+        E2s = np.sqrt(s23_)/2
+        E1s = (mu**2 - s23_ - m**2)/(2*np.sqrt(s23_))
+        p2s, p1s = np.sqrt(max(E2s**2 - m**2, 0)), np.sqrt(max(E1s**2 - m**2, 0))
+        lo, hi = (E1s + E2s)**2 - (p1s + p2s)**2, (E1s + E2s)**2 - (p1s - p2s)**2
+        s13, w13 = _panels(lo, hi, n_per, depth)
+        p1, p2, p3 = kinematics(s13, np.full_like(s13, s23_), mu, m)
+        Ts = np.stack([_amp_tensor(p1, p2, p3, *_basis_coeffs(k), mu, m).reshape(len(s13), -1) for k in range(K)])   # [K, n, 16]
+        G += w_*np.einsum("n,knx,lnx->kl", w13, Ts, Ts.conj())
+    G = G/((2*np.pi)**3*32*mu**3)/2/2                                  # 1/2 identical electrons, 1/2 average over the mu spin (as in amplitude2)
+    try: np.save(fn, {"mu": mu, "m": m, "G": G}, allow_pickle=True)
+    except OSError: pass
+    _GRAM[key] = G
+    return G
+
+
+def width(CV, CS, AL=0.0, AR=0.0, mu=MMU, m=ME, n_per=8, depth=10):
+    """Gamma(mu -> eee) in GeV, from the cached Gram matrix"""
+    c = np.array([CV.get((k[1], k[2]), 0.0) if k[0] == "V" else CS.get((k[1], k[2]), 0.0) if k[0] == "S" else (AL if k[1] == "L" else AR) for k in _KEYS], complex)
+    G = gram(mu, m, n_per, depth)
+    return float(np.real(np.einsum("k,kl,l->", c, G, c.conj())))
+
 
 
 def br(CV, CS, AL=0.0, AR=0.0, **kw):
