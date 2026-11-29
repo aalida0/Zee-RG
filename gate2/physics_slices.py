@@ -18,7 +18,7 @@ def job(a):
     except Exception as ex: rec = dict(delta=float(d), error=str(ex))
     return name, par, rec
 if __name__ == '__main__':
-    out = sys.argv[1]; names = sys.argv[2:] or ['BM1', 'BP3c']; B = json.load(open(os.path.join(ROOT, 'results', 'corrected', 'benchmarks_corrected.json')))
+    out = sys.argv[1]; names = sys.argv[2:] or ['BM1', 'BP3c']; B = json.load(open(os.path.join(ROOT, 'results', 'corrected', 'benchmarks_corrected.json'))); B.update(json.load(open(os.path.join(ROOT, 'results', 'corrected', 'benchmarks_BP3b.json'))))   # BP3b: variant witness
     cmin = json.load(open(os.path.join(ROOT, 'results', 'refit_reference_corrected.json')))['best']['chi2']
     jobs = [(n, p, float(d), list(B[n]['x']), list(B[n]['eta'])) for n in names for p in IDX for d in GRID]
     res = {n: {p: [] for p in IDX} for n in names}
