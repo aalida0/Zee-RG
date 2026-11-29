@@ -7,16 +7,60 @@
   "mpmath": "1.4.1",
   "sympy": "1.12",
   "pytest": "9.1.1",
-  "Higgs": "unknown",
+  "Higgs": "1.3.0",
   "matplotlib": "3.11.2"
  },
- "git_commit": "274948df767c97ea4a938422db57a17bb5a3138a",
- "git_dirty": false,
+ "git_commit": "ccfc429fd99e283667e0e4b18ad874608464aa04",
+ "data_pins": {
+  "hbdataset": {
+   "url": "https://gitlab.com/higgsbounds/hbdataset.git",
+   "branch": "master",
+   "commit": "3539f9adf3724f8752701208bf059d1658824cd2",
+   "n_files": 415,
+   "tree_sha256": "4d50dfa87a11f70f765d223d5348651e42a1080da9d5ee7fe3f1fe6c2620ff04",
+   "superseded_V14_tree_sha256": "28055c85391cb3e1e44299b246c8755a567b8ed11d8e3b719407e26e9adf0bdb",
+   "superseded_V14_n_files": 416
+  },
+  "hsdataset": {
+   "url": "https://gitlab.com/higgsbounds/hsdataset.git",
+   "tag": "v1.1",
+   "commit": "3c6c2538d9ba0549ea0559cf9b38c18eb80c3af1",
+   "n_files": 35,
+   "tree_sha256": "ce775104759c62ba24e87ba781922ce689cf79157d3286325d6470449416eb9f",
+   "superseded_V14_tree_sha256": "8c2e79669ac2a7619f20eae7094f58be10d2751bc767920f1f257deb6472a4e4",
+   "superseded_V14_n_files": 36
+  },
+  "tree_sha256_definition": "sha256 of the newline-joined sorted list of per-file sha256 hex digests of all files outside .git (reproduced by scripts/verify_pins.py); the V14 tree hashes (superseded_V14_*) used an undocumented variant that could not be reproduced and are kept only for the record; the git commits are unchanged and verified",
+  "note": "hbdataset develop (d709915, Mar 2026) stores the ATLAS 138/fb h->mu tau and h->e tau limits (2302.05225) a factor 10 below the values of the paper (1.8e-4 / 2.0e-4 vs 0.18% / 0.20%); not used, not patched; to be reported upstream by the authors (not yet filed).",
+  "higgstools_version": "1.3.0",
+  "nufit_6_1_sources": {
+   "files": {
+    "TBoff-IO": {
+     "file": "v61.release-TBoff-IO.txt.xz",
+     "sha256": "6e14ce52503d053ce4d8d0171ffecae24c2dd3dc41be99c3c5c952f321331f16"
+    },
+    "TByes-IO": {
+     "file": "v61.release-TByes-IO.txt.xz",
+     "sha256": "d92fbd1886a85738080a394a6af513ec1ac49d5e474a6517cada0c2c6f3b96b2"
+    },
+    "TByes-NO": {
+     "file": "v61.release-TByes-NO.txt.xz",
+     "sha256": "c74bd6df84297a8429cd3b9e1239751cd0762756f1ec0c2a31248d78570b26e4"
+    },
+    "TBoff-NO": {
+     "file": "v61.release-TBoff-NO.txt.xz",
+     "sha256": "58b113927c13f55925558e1ef0a598b357a237cde5c466b9f660cc08569970f6"
+    }
+   },
+   "note": "NuFIT 6.1 (nu-fit.org) chi2 tables; external input, not redistributed in the repository; the derived caches zee/_nufit_cache/*.npz are rebuilt from them and are git-ignored; set ZEE_NUFIT_DIR to the directory holding the four files"
+  }
+ },
+ "git_dirty": true,
  "zee_inputs": "modern2026",
  "missing": [],
  "sha256": {
   "results/refit_reference_corrected.json": "162fc453b83385e63657c30edbba1e9b5818d18fe919caa564bbcc54e13ec00c",
-  "results/release_pins.json": "efe2e9c5f3b24a4e304e2c8e62e17a42625df3b139e5c6bc3f0b9a680b059aa5",
+  "results/release_pins.json": "d7f0515593800e251b404f6a941559ef7fffcc40c2890e77e1cc8fb160890e03",
   "results/corrected/benchmarks_corrected.json": "39225f23d20d9a850e9aa3fb9200ebd7ecf3312a28b10dcff8c4300f8d52ec88",
   "results/corrected/benchmarks_input_final.json": "64af06e5cc6dadf1f400d358f8616e44c608284c20045455d053ab95e58bc5b0",
   "results/corrected/threshold_nbhd.json": "e0672258d8ac1b794b36d29c383070eefce2c0c1872be4c50c171697df0c5774",

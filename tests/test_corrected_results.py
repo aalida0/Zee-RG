@@ -77,3 +77,11 @@ def test_dataset_pins_verify_when_the_datasets_are_present():
     import pytest
     if not (os.path.isdir('/tmp/hbdataset') and os.path.isdir('/tmp/hsdataset')): pytest.skip('datasets not checked out')
     r = subprocess.run([sys.executable, '-I', os.path.join(ROOT, 'scripts', 'verify_pins.py'), '/tmp'], capture_output=True, text=True); assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_bp3b_variant_is_matching_complete_and_passes_the_gate():
+    import validate_finalist as VF2
+    v = R('corrected', 'validation', 'validate_BP3b.json'); a = VF2.assess(v); b = R('corrected', 'benchmarks_BP3b.json')['BP3b']
+    assert a['classification'].startswith('robust') and a['n_prescriptions_complete'] == 7 and a['robust_scale'] > 11.2
+    assert b['accepted'] and b['status'] == 'PASS' and abs(b['chi2'] - 14.06715) < 1e-4 and b['observables']['mu_e_g'] > 6e-14
+    base = R('corrected', 'benchmarks_corrected.json')['BP3c']['x']; assert abs(b['x'][16] - base[16] - 0.05) < 1e-12 and all(abs(p - q) < 1e-12 for i, (p, q) in enumerate(zip(b['x'], base)) if i != 16)

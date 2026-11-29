@@ -8,7 +8,8 @@ Reproduce: `scripts/reproduce.sh quick` (tests + tables/figures from stored reco
 - Fig. 1 candidate selection checked: all 209 corrected-gate passes were first-release passes; 207 distinct points drawn (two lack a 13-variant screen); witness labels stacked.
 - BP3 collider sensitivity: `results/corrected/bp3_hb_sensitivity.json` (sigma(ggH)=1.01 pb, sigma(ggA)=1.94 pb; H alone 0.45, A alone 0.48, sum 0.933; +7.2% common rate change reaches the limit). Not an independent ggF calculation.
 - Manuscript: new title, shorter abstract (96.8-99.8% internal-flip cancellation, tau rates as estimates, minima of the artificial multiplier), "matching-complete" replaces "robust", DY text corrected, Fig. 4 caption (deep minimum, not zero), local wording of conclusions, BM2/BP1 as prescription-dependent comparison points.
-- Optional matched validation of the BP3 lambda5+0.05 variant: see below if finished.
+- BP3b = BP3 with lambda5+0.05 (fixed Yukawas): gate PASS (chi2 14.067, margin 0.42), matching-complete 7/7 (min 10^11.26, same with all Yukawas), vacuum ok, BR(mu e gamma)=6.56e-14 (1.09x MEG II design), tau->mu gamma 1.71e-8, h->tau mu 2.0e-4, HB ratio 0.933 unchanged; no matched two-loop run. Records: `results/corrected/validation/validate_BP3b.json`, `results/corrected/benchmarks_BP3b.json`.
+- Clean clone: `quick` passes (193+18 tests) with ZEE_NUFIT_DIR set (NuFIT tables are an external input; pinned hashes). Found and fixed: the NuFIT cache is git-ignored and was previously required to exist.
 
 ## V15 changes
 - Reproducibility: `gate2/aggregate_reference.py` (re-evaluates the best vector of every batch under the active inputs; refuses to overwrite the frozen reference), unique TAG/OUT_DIR per batch in `refit_multistart.py`, isolated and fail-closed `refit_variations.sh`/`input_sensitivity.py`/`conversion_removal.py`, `two_loop_matched.py` records completeness and `__meta__` (source hash, RGE hash, inputs).
