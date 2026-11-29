@@ -19,13 +19,14 @@ Output: OUTDIR/camp_<mode>_<LOGL>_<SEED>.json  (points with status, stats, timin
 import sys, os, json, time, hashlib, glob, subprocess
 for _v in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS'): os.environ.setdefault(_v, '1')   # one-core jobs
 import numpy as np
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 from zee import hgmodel as H, flavour as FL, chargedbr as CB, dy as DY, dipfull as DF, vac
 import accept as AC
 import lmax2 as L
 import cert as CE
+sys.path.insert(0, os.path.join(ROOT, 'zee')); from zee import rgstatus as _rgs; sys.modules.setdefault('rgstatus', _rgs)
 
 HAVE_HIGGS = False; HIGGS_ERR = None
 try:
@@ -102,7 +103,7 @@ def clean(o):
 
 
 KEEP = ('mu_e_g', 'tau_mu_g', 'tau_e_g', 'h_tau_mu', 'd_e', 'sum_m', 'mu_3e')
-CMIN_FILE = os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'refit_hw.json'))    # scan configuration: results/refit_reference_corrected.json
+CMIN_FILE = os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'v2', 'ref_polish.json'))    # V2 reference: an UPPER bound on the minimum of chi2_acc over the hard-cut region (not a certified minimum)
 CMIN = float(json.load(open(CMIN_FILE))['best']['chi2'])
 
 
@@ -121,11 +122,16 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     rescaled=True also evaluates (and requires valid starts of) the quartic-rescaled boundaries x1.1 and x0.9; info['Lmin'] is then the coarse score
     of coarse_reach().  rescaled=False (low-energy baseline) tests only the nominal tree-level boundary."""
     if AC.in_domain(x, eta): return False, dict(), 'domain'
-    e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; o = e['obs']; info = dict(e=e)
+    H.LFV_FULL = False                                    # the complete LFV validator (0.1 s) runs only after the cheap tests (chi2) have passed
+    try: e = H.evaluate(list(x), 'NO', eta=eta)
+    finally: H.LFV_FULL = True
+    sc = e['sc']; o = e['obs']; info = dict(e=e)
     # every test is written so that NaN fails it (a comparison with NaN is False)
-    if not (np.isfinite(e['chi2']) and all(np.isfinite(v) for v in o.values())): return False, info, 'nonfinite'
-    if not (e['chi2'] <= CMIN + AC.DCHI2) or e['pen'] != 0: return False, info, 'chi2'
-    if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items()): return False, info, 'limit'
+    if not (np.isfinite(e['chi2_acc']) and all(np.isfinite(v) for v in o.values())): return False, info, 'nonfinite'
+    if not (e['chi2_acc'] <= CMIN + AC.DCHI2) or e['pen'] != 0: return False, info, 'chi2'     # V2: measured quantities only; upper limits are the hard cuts below
+    if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items() if k not in ('mu_3e', 'Cr_Au')): return False, info, 'limit'
+    H.complete_lfv(o, list(x), eta)
+    if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items() if k in ('mu_3e', 'Cr_Au')): return False, info, 'limit_lfv'
     if not (H.yukawa_max(x, sc) < H.YUK_MAX): return False, info, 'yukawa'
     if not (abs(FL.bsg_pull(sc)) <= FL.BSG_NSIGMA): return False, info, 'bsg'
     cbr = CB.widths_and_brs(x, eta); br = cbr['BR']
@@ -183,6 +189,16 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
     base = 'PASS' if (g['status'] == 'ok' and 'col' in info) else ('UNRESOLVED' if g['status'] == 'ok' else 'FAIL')
     rec['rg_status'], rec['baseline'], rec['meets_requested_cutoff'], rec['final_status'] = CE.status_fields(cs, rc, logL, base)
     rec['cutoff_requested'] = logL; rec['status'] = base
+    if cs is not None:                                                  # V5 P0.5: nominal (default boundary) and stress (all variants) statuses are separate; duplicates of a clamped matching scale are counted once
+        import rgstatus as RS
+        try:
+            fails = {k_: v_['fail'] for k_, v_ in cd.items()}; scl = {k_: v_['log10'] for k_, v_ in cd.items()}
+            ml_ = min(sc['m1'], sc['mA'], sc['mH']); mh_ = max(sc['mH'], sc['mA'], sc['m2'])
+            rec['nominal'] = RS.nominal_status(fails)
+            st_, det_ = RS.stress_status(fails, scl, logL if logL is not None else -np.inf, ml_, mh_); rec['stress'] = st_
+            rec['n_distinct_variants'] = len(RS.unique_variants(ml_, mh_, list(fails)))
+        except Exception as ex: rec['nominal'] = rec['stress'] = 'ERROR:' + type(ex).__name__
+    rec['lfv_full'] = {k_: float(e['obs'][k_]) for k_ in ('mu_3e', 'Cr_Au', 'Cr_Al', 'Cr_Ti') if k_ in e['obs']}
     return rec
 
 

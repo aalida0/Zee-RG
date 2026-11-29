@@ -10,7 +10,7 @@ Writes results/campaign_summary.json and results/campaign_finalists.json; with P
 scan_failure_mechanisms.pdf (maps of what the chains visited, not probabilities)."""
 import sys, os, json, glob, collections
 import numpy as np
-os.environ.setdefault('ZEE_INPUTS', 'modern')
+os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 
@@ -136,7 +136,7 @@ def pareto_front(rows, keys):
     return idx
 
 
-def matched_proxy(x, eta, modes=('full-sym', 'full-max', 'full-hpole-sym')):
+def matched_proxy(x, eta, modes=('ep', 'full-hpole-sym')):
     """cheap robustness proxy for retention (report v11 / referee plan 4.2): the conservative boundedness margin min(V_red, lambda_h) of the momentum-dependent MATCHED boundary quartics at the default boundary,
     for the mixing prescriptions that moved BM2 across the boundary (heavy/symmetric momentum for the h-H element) and for the h-pole one.  A failed or non-converged matching counts as a failure
     (margin -1): such a point is never retained as robust.  A proxy, not a validation: the full-variant validation is gate2/validate_finalist.py."""
@@ -181,7 +181,7 @@ def main():
         try: os.makedirs(os.environ['PLOTDIR'], exist_ok=True)
         except OSError as e_: sys.exit('PLOTDIR not writable: %s' % e_)
     out = sys.argv[1]; TOPK = int(sys.argv[2]) if len(sys.argv) > 2 else 10; NS = int(sys.argv[3]) if len(sys.argv) > 3 else 200; NF = int(sys.argv[4]) if len(sys.argv) > 4 else 6
-    cmin = float(json.load(open(os.path.join(ROOT, 'results', 'refit_hw.json')))['best']['chi2'])
+    cmin = float(json.load(open(os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'v2', 'ref_polish.json'))))['best']['chi2'])   # V2 reference: an upper bound on the minimum of chi2_acc, not a certified minimum
     J = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(out, 'camp_*.json')))]
     man = collections.Counter((j['manifest']['code'], j['manifest']['data'], j['manifest']['run_id'], j['manifest']['commit'],
                                json.dumps(j['manifest'].get('env'), sort_keys=True), json.dumps(j['manifest'].get('collider_data'), sort_keys=True),

@@ -42,7 +42,7 @@ def test_conversion_component_normalization():
     """Cr(Al) = 0.51 x monopole(Au, HG 3.24) + 2.67e-3 Br(mu->e gamma) + scalar term; relative tolerance only"""
     o = H.evaluate(X, "NO")["obs"]
     ref = 0.51 * o["Cr_Au_HG"] + 2.67e-3 * o["mu_e_g"] + o["Cr_Al_S"]
-    assert ref > 0 and abs(o["Cr_Al"] / ref - 1) < 1e-12
+    assert ref > 0 and abs(o["Cr_Al_old"] / ref - 1) < 1e-12      # the superseded estimate; Cr_Al itself is the complete V5 validator (tests/test_lfv_full.py)
 
 
 def test_mu3e_dipole_estimate_ratio():

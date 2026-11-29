@@ -42,6 +42,7 @@ UNIV_KEYS = ("tm", "te", "me")
 HIGGS = {"gg": (1.14, .185), "ZZ": (1.29, .245), "WW": (1.09, .17), "tt": (1.11, .23), "bb": (0.70, .28)}
 BR_SM = dict(bb=.5809, WW=.2152, gg=.0818, tt=.0627, cc=.0289, ZZ=.0264, gg_=.00227, Zg=.00154)
 # bounds: (limit, normalisation of C.L.)
+LFV_FULL = _os.environ.get("ZEE_LFV_FULL", "1") == "1"   # complete LFV validator in the statistic's hard cuts (set 0 only for regression against stored V2/V4 records)
 BOUNDS = {"tau_mu_g": (4.4e-8, 1.645), "tau_e_g": (3.3e-8, 1.645), "mu_e_g": (4.2e-13, 1.645),
           "tau_3mu": (2.1e-8, 1.645), "tau_mumue": (2.7e-8, 1.645), "Cr_Au": (7e-13, 1.645),
           "da_e": (2e-12, 1.645), "d_mu": (1e-19, 1.645), "d_e": (4.1e-30, 1.645),
@@ -318,6 +319,18 @@ def rgg_general(sc, trilin, mt=172.5, mw=80.379):
     return float(abs(num / (A1(tW) + (4 / 3) * A12(tt))) ** 2)
 
 
+def complete_lfv(ob, x, eta):
+    """V5 P0.4: replace the dipole-only mu->3e and the interference-envelope conversion screen in the observable dict by the complete one-loop validator
+    (dipole + photon/Z penguins + boxes, zee/lfv_full.py); the superseded estimates are kept as *_old.  Called by evaluate unless LFV_FULL is off (then by the caller, after the cheap tests)."""
+    from . import lfv_full as _LF
+    ob["Cr_Au_old_lo"], ob["Cr_Au_old_hi"], ob["mu_3e_old"], ob["Cr_Al_old"] = ob["Cr_Au_lo"], ob["Cr_Au_hi"], ob["mu_3e"], ob["Cr_Al"]
+    _o = _LF.lfv_observables(x, eta)
+    ob["mu_3e"] = float(_o["mu_3e"]); ob["Cr_Au"] = float(_o["CR_Au"]); ob["Cr_Al"] = float(_o["CR_Al"]); ob["Cr_Ti"] = float(_o["CR_Ti"])
+    ob["Cr_Au_lo"] = ob["Cr_Au_hi"] = ob["Cr_Au"]
+    ob["lfv_complete"] = 1.0
+    return ob
+
+
 def evaluate(x, ordering="NO", with_stu=True, eta=None):
     """eta = (l2, l7, l8, l9, l10, lh): free quartics entering R_gamma_gamma and the charged-scalar Barr-Zee loops
     (None = HG slice, l7 = l8 = l10 = 0). The same chi2 is used for search, acceptance and reporting."""
@@ -410,6 +423,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     ob["m_ee"] = abs(M[0, 0]) * 1e9
     # mu->3e: dipole-dominated estimate (photon penguin), Br ~ alpha/(3 pi) (ln(m_mu^2/m_e^2) - 11/4) Br(mu->e gamma); no tree-level Y_ee, Y_mu e on this slice
     ob["mu_3e"] = ALPHA / (3 * np.pi) * (np.log(MMU**2 / ME_**2) - 11 / 4) * ob["mu_e_g"] + ob["mu_3e_tree"]   # tree part vanishes on the HG slice
+    if LFV_FULL: complete_lfv(ob, x, eta)
     ob["m_beta"] = float(np.sqrt(np.sum(abs(o["U"][0]) ** 2 * (o["masses_eV"]) ** 2)))
     ob["sum_m"] = float(np.sum(o["masses_eV"]))
     # chi2 pieces

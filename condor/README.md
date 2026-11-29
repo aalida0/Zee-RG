@@ -28,3 +28,9 @@ condor_submit profile_tb.sub        # 80 single-core jobs = 10 starts x 8 tan(be
 ```
 `node_profile.sub` (the older fixed-tan(beta) refit from the stored minima, without the neutrino-invariant rescaling) is superseded and should not be used for any statement about tan(beta).
 `+queue = "short"` and the 23-minute wall of the campaign suggest a short wall limit: if the profile jobs are killed, submit with fewer tan(beta) values per job.
+
+## V2/V5 changes (pilot)
+* Gate statistic: `chi2_acc <= CMIN + 3.84` with CMIN from `results/v2/ref_polish.json` (an UPPER bound on the minimum, not a certified one; the global multistart under the final gates is NOT_RUN); hard cuts include the COMPLETE mu->3e / conversion validator (`zee/lfv_full.py`, run lazily after the cheap tests); `ZEE_INPUTS=modern2026`.
+* Records carry `nominal`, `stress`, `n_distinct_variants` (zee/rgstatus.py) and `lfv_full`. Chains certify 5 variants (screening); the collector re-verifies with 13 variants and the matched proxy for `ep` and `full-hpole-sym`.
+* Starts: `results/v2/pilot_starts.json` (built by `gate2/make_starts_v2.py`; currently ONE gate-valid start, the witness; the pilot's start-finding stage must add diverse starts before chains are submitted).
+* Cost (1 core, witness): ~0.17 s per proposal (was ~0.1 s), 5-variant certificate 1.2 s, tree 13 variants (100/decade) ~150 s, one matched variant ~21 s (ep + full-hpole-sym over 13 variants ~9 min).
