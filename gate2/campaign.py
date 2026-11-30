@@ -162,6 +162,9 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
         info['Lf_q%.1f' % kq] = float(Lk)
         if whyk in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') or not (Lk >= logL): return False, info, 'cutoff'
     info['Lmin'] = float(coarse_reach(info))
+    g = vac.global_search(c, sc, nstart=80, rng=np.random.default_rng(11))       # tree-level vacuum test in the gate (pilot 1: 11 of 119 stored states had a deeper minimum, the chain had walked through them); cheap, run last
+    info['vac_gate'] = g['status']
+    if g['status'] != 'ok': return False, info, 'vacuum'
     return True, info, 'ok'
 
 

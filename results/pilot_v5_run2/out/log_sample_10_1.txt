@@ -1,0 +1,3 @@
+[2026-11-30 01:44:55.766] [HiggsPredictions] [warning] Di-higgs non resonant ggF production cross section is not computed. No further warning will be printed.
+[2026-11-30 01:44:55.766] [HiggsPredictions] [warning] Di-higgs non resonant VBF production cross section is not computed. No further warning will be printed.
+done mode sample logL 10 seed 1 start 0: 2000 proposals (complete), 531 accepted (post-burn 389/1500), 18 store events, 18 unique records, 18 certs (26s), rejects {'chi2': 822, 'rg_start': 174, 'higgs': 61, 'cutoff': 412}, higgs=True

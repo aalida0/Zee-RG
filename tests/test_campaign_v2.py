@@ -25,3 +25,10 @@ def test_chain_gate_rejects_chi2_outside_window():
     x, eta = _w(); y = x.copy(); y[0] = 0.09 if abs(x[0]) < 0.05 else 0.0
     ok, info, why = C.stage_gate(y, eta, 6.0)
     assert not ok and why in ('chi2', 'limit', 'limit_lfv', 'higgs', 'yukawa', 'dy', 'bsg', 'hw', 'domain', 'nonfinite')
+
+
+def test_chain_gate_includes_vacuum_test():
+    import campaign as C
+    x, eta = _w()
+    ok, info, why = C.stage_gate(x, eta, 6.0)
+    assert ok and info.get('vac_gate') == 'ok'

@@ -1,0 +1,4 @@
+[2026-11-30 06:31:35.866] [HiggsPredictions] [warning] Di-higgs non resonant ggF production cross section is not computed. No further warning will be printed.
+[2026-11-30 06:31:35.866] [HiggsPredictions] [warning] Di-higgs non resonant VBF production cross section is not computed. No further warning will be printed.
+accepted sample 12 rejected sample 5
+{'logL': 10.0, 'n_accepted': 12, 'false_accept': 0, 'false_accept_rate': 0.0, 'false_accept_ci95': (0, np.float64(0.2425007574992425)), 'n_rejected': 5, 'false_negative': 0, 'false_negative_rate': 0.0, 'false_negative_ci95': (0, np.float64(0.43449149475208104)), 'incomplete_fine': 0, 'seconds': 1336.050883769989, 'note': 'chain screen vs fine tree-level reference (13 variants, 100/decade); matched prescriptions not included; samples are small, intervals are Wilson 95%'}
