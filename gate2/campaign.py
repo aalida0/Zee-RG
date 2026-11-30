@@ -75,6 +75,7 @@ def _tree_hash(path):
 def manifest():
     m = dict(code=CODE, data=DATA, run_id=os.environ.get('RUN_ID', 'dev'), python=sys.version.split()[0], numpy=np.__version__)
     m['env'] = {k: os.environ.get(k) for k in ('ZEE_INPUTS', 'ZEE_SUMM_LIMIT', 'CAMP_NPROP', 'CAMP_STORE', 'ZEE_REQUIRE_HIGGS', 'ZEE_NO_CONV', 'ZEE_HB_RATIO_MAX', 'CAMP_CMIN_FILE', 'CAMP_STARTS')}
+    m['reference_sha256'] = hashlib.sha256(open(CMIN_FILE, 'rb').read()).hexdigest()
     m['hw_scale'] = DF.HW_SCALE; m['higgs_init'] = HAVE_HIGGS; m['higgs_error'] = HIGGS_ERR
     m['collider_data'] = {d: _tree_hash(os.path.join(os.environ.get('ZEE_DATA', ''), d)) for d in ('hbdataset', 'hsdataset')} if os.environ.get('ZEE_DATA') else {}
     try:

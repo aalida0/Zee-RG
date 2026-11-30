@@ -56,7 +56,7 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     if dom:
         return dict(status='FAIL', accepted=False, chi2=float('nan'), cuts=cuts, domain_violations=dom, unresolved=unresolved)
     e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; o = e['obs']
-    cuts.update({'chi2': e['chi2_acc'] <= cmin + DCHI2, 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
+    cuts.update({'chi2': bool(np.isfinite(e['chi2_acc']) and e['chi2_acc'] <= cmin + DCHI2), 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
     if H.STAT_V2 and not o.get('lfv_complete'): H.complete_lfv(o, list(x), eta)
     HARD = H.hard_limits()
     cuts.update(H.flavour_cuts(o))
