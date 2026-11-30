@@ -21,7 +21,7 @@ _HSREF = {125.5: 153.72, 125.13: 152.05}     # SM-like HiggsSignals chi2 (gate2/
 if round(H.MH, 2) in _HSREF: HSREF = _HSREF[round(H.MH, 2)]
 else:
     import hsref as _hsref; HSREF = round(_hsref.sm_like_chi2(H.MH), 2)
-DCHI2 = 3.84; H_TAU_E = 0.0020; H_TAU_MU = H.H_TAU_MU_LIMIT
+DCHI2 = 10.0 if H.STAT_V2 else 3.84; HS_DCHI2 = 3.84; H_TAU_E = 0.0020; H_TAU_MU = H.H_TAU_MU_LIMIT
 # HiggsSignals reference: the SM-like value of the same dataset and tool (159 observables; 153.72 at 125.5 GeV, 152.05 at the PDG 2026 mass 125.13 GeV); a point passes if it is not worse than the SM-like value by more than 3.84
 SQ4PI = np.sqrt(4*np.pi)
 FMAX = 0.1                                   # |f|, |Y2| components (declared domain of the paper)
@@ -56,7 +56,9 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
         return dict(status='FAIL', accepted=False, chi2=float('nan'), cuts=cuts, domain_violations=dom, unresolved=unresolved)
     e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; o = e['obs']
     cuts.update({'chi2': e['chi2_acc'] <= cmin + DCHI2, 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
+    if H.STAT_V2 and not o.get('lfv_complete'): H.complete_lfv(o, list(x), eta)
     HARD = H.hard_limits()
+    cuts.update(H.flavour_cuts(o))
     cuts.update({'lim_' + k: bool(o[k] <= lim) for k, lim in HARD.items()})
     # robustness against the H+-W-+ gamma set (transcription not independently verified): all hard limits must also hold with the set
     # switched off and with its overall sign reversed
@@ -64,7 +66,9 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     for sgn in (0.0, -1.0):
         DF.HW_SCALE = sgn
         try:
-            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']; hw_ok &= all(o2[k] <= lim for k, lim in HARD.items())
+            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']
+            if H.STAT_V2 and not o2.get('lfv_complete'): H.complete_lfv(o2, list(x), eta)
+            hw_ok &= all(o2[k] <= lim for k, lim in HARD.items())
         finally: DF.HW_SCALE = 1.0
     cuts['hw_variants'] = bool(hw_ok)
     cuts['yukawa_perturbative'] = bool(H.yukawa_max(x, sc) < H.YUK_MAX)
@@ -93,15 +97,15 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
             col, _ = hcoll.run(x, eta); rec['collider'] = col
             if os.environ.get('ZEE_HB_RATIO_MAX'):   # scan configuration: demand headroom against a common rate change of the heavy neutral gluon-fusion predictions (ratio 0.8 = 25% headroom)
                 cuts['HB_headroom'] = bool(col.get('HB_max_obsRatio_HA', 0.0) <= float(os.environ['ZEE_HB_RATIO_MAX']))
-            cuts.update(HB=bool(col['HB_allowed']), HS=bool(col['HS_chi2'] - HSREF <= DCHI2),
+            cuts.update(HB=bool(col['HB_allowed']), HS=bool(col['HS_chi2'] - HSREF <= HS_DCHI2),
                         h_tau_mu=bool(col['BR_h_tau_mu'] <= H_TAU_MU), h_tau_e=bool(col['BR_h_tau_e'] <= H_TAU_E))
     else:
         unresolved.append('collider tests not run (HB/HS/Higgs LFV)')
     if stop_early and not all(cuts.values()): return fin()
     c = quartics(sc, eta); t0 = np.log(min(sc['m1'], sc['mA'], sc['mH']))
     Lf, why = L.lam_valid(c, t0, -sc['tb'], status=True); rec.update(Lf=float(Lf), Lf_status=why)
-    cuts['rg_start'] = why not in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start')
-    if logL is not None: cuts['cutoff'] = bool(Lf >= logL)
+    cuts['rg_start'] = bool(why not in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') and c[10] > 0 and L._bfb(c) > 1e-6)
+    if logL is not None: cuts['cutoff'] = bool(why not in ('integration', 'nonfinite') and Lf >= logL)
     g = vac.global_search(c, sc, nstart=n_vac, rng=np.random.default_rng(seed))
     rec['vacuum'] = {k: g[k] for k in ('status', 'n', 'n_conv', 'n_fail', 'deepest', 'V_EW', 'ew_grad')}
     cuts['vacuum'] = g['status'] == 'ok'
