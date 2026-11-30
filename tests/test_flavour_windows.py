@@ -28,7 +28,7 @@ def test_accept_and_gate_reject_outside_window():
     assert all(H.window_ok(o).values())
     o['dF2_ratio'] = 1.5; assert not all(H.window_ok(o).values())
     r = AC.accept(x, eta, 5.62, collider=False, n_vac=5)                                            # accept records the window cuts and passes them for the witness
-    assert r['cuts'].get('win_dF2_ratio') is True and r['cuts'].get('win_Btaunu_ratio') is True
+    assert r['cuts'].get('Bs_mixing') is True and r['cuts'].get('Btaunu') is True
     ok, info, why = C.stage_gate(x, eta, 6.0); assert ok                                            # witness passes both windows
 
 

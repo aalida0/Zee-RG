@@ -26,8 +26,10 @@ def _add_scalar_pair(X, other, scalar, width):
     X.setDecayWidth(other, scalar, float(width))
 
 
-def run(x, eta=None):
-    x = np.asarray(x, float); e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; f, Y = H.unpack(x); Lam, Dd = H.lepton_couplings(Y, sc)
+def run(x, eta=None, ordering=None):
+    from scan_order import ordering as scan_ordering
+    ordering = scan_ordering(ordering)
+    x = np.asarray(x, float); e = H.evaluate(list(x), ordering, eta=eta); sc = e['sc']; f, Y = H.unpack(x); Lam, Dd = H.lepton_couplings(Y, sc)
     tb, sba, cba = sc['tb'], sc['sba'], sc['cba']; c, s = np.cos(sc['phi']), np.sin(sc['phi'])
     rgg = e['rgg']   # computed in evaluate with the free quartics eta (same statistic as the fit)
     # diagonal effective coupling relative to the SM: -L = phi ebar_L Lam e_R + h.c. = phi ebar (Re Lam + i Im Lam g5) e,

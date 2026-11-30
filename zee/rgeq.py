@@ -57,6 +57,7 @@ def V4(phi, c):
     z = (phi[0::2] + 1j * phi[1::2]) / np.sqrt(2)
     H1, H2, h = z[0:2], z[2:4], z[4]
     l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, lh = c
+    l1, l2, l3, l4, l8, l9, lh = (float(np.real(a)) for a in (l1, l2, l3, l4, l8, l9, lh))
     d = lambda a, b: np.vdot(a, b)
     a11, a22, a12, a21 = d(H1, H1).real, d(H2, H2).real, d(H1, H2), d(H2, H1)
     hh = abs(h)**2

@@ -17,7 +17,7 @@ def sm_run(mu, start=None):
         return [k*41/6*g1**3, -k*19/6*g2**3, -k*7*g3**3, k*yt*(4.5*yt**2 - 8*g3**2 - 2.25*g2**2 - 17/12*g1**2)]
     return solve_ivp(f, (np.log(172.5), np.log(mu)), SM_MT if start is None else start, rtol=1e-10, atol=1e-12).y[:, -1]
 def coup(x, eta):
-    sc = H.evaluate(list(x), 'NO')['sc']; c = np.zeros(11)
+    sc = H.scalar_sector(list(x)); c = np.zeros(11)
     c[0], c[2], c[3], c[4], c[5] = sc['lam1'], sc['lam3'], sc['lam4'], sc['lam5'], sc['lam6']; c[1], c[6:] = eta[0], eta[1:]
     return sc, c
 def margins(c):
@@ -28,7 +28,7 @@ def fails(c, with_margins=False):
     (unresolved) and counts as a failure for the cutoff (fail closed)."""
     if not np.all(np.isfinite(c)): return ('nonfinite', None) if with_margins else 'nonfinite'
     vb, u, mx = margins(c)
-    why = ('BFB' if vb < -BFB_TOL else None) or ('BFB?' if vb < BFB_TOL else None) or ('unitarity' if u > 8*np.pi else None) or ('perturbativity' if mx > CM else None)
+    why = ('BFB' if c[10] <= 0 or vb < -BFB_TOL else None) or ('BFB?' if vb < BFB_TOL else None) or ('unitarity' if u > 8*np.pi else None) or ('perturbativity' if mx > CM else None)
     return (why, (vb, u, mx)) if with_margins else why
 def trajectory(c0, t0, r, g, n_per_dec=100, rtol=1e-8):
     z0 = np.concatenate([g, c0]); grid = np.append(np.arange(t0, LOG16, np.log(10)/n_per_dec), LOG16)   # endpoint included

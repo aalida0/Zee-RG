@@ -28,6 +28,7 @@ def variant_class(fail):
     """same semantics as gate2/cert.variant_status (duplicated here so that this module has no gate2 dependency; tests check agreement)"""
     f = None if fail is None else str(fail)
     if f is None or f == "None": return "ceiling"
+    if f in ("start:BFB?", "start:nonfinite", "start:integration"): return "unresolved"
     if f.startswith("start"): return "boundary_failure"
     if f == "match_failed": return "match_failed"
     if f in ("integration", "nonfinite"): return "numerical_stop"

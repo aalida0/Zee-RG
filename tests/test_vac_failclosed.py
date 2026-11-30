@@ -69,3 +69,5 @@ def test_mass_scaled_starts_extend_the_start_set():
     c, sc = setup(); rng = np.random.default_rng(0)
     a = vac._starts(rng, 5); b = vac._starts(np.random.default_rng(0), 5, (sc['MHp']/246.22, sc['M33']/246.22, abs(sc['mu'])/246.22))
     assert len(b) > len(a)
+    big = vac._starts(np.random.default_rng(0), 0, (200.,))
+    assert max(np.linalg.norm(p) for p in big) >= 199.999

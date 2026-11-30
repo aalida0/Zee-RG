@@ -10,8 +10,10 @@ KEYS = ('mu_e_g', 'tau_mu_g', 'tau_e_g')
 
 
 def rates(x, eta, s):
+    from scan_order import ordering
+
     DF.HW_SCALE = s
-    try: o = H.evaluate(list(x), 'NO', eta=list(eta))['obs']
+    try: o = H.evaluate(list(x), ordering(), eta=list(eta))['obs']
     finally: DF.HW_SCALE = 1.0
     return {k: float(o[k]) for k in KEYS}
 

@@ -1,11 +1,11 @@
 """Campaign driver (one Condor job = one chain).  Uses the final gate (gate2/accept.py) in a STAGED, fail-fast order so that most
 proposals are rejected after one 30 ms model evaluation:
-  1 chi2 <= chi2_min + 3.84, penalty, hard limits      (hgmodel.evaluate)
+  1 chi2 <= chi2_ref + generation window, penalty, hard limits      (hgmodel.evaluate)
   2 B -> X_s gamma, Drell-Yan screen                     (flavour, chargedbr + dy; no HiggsTools needed)
   3 H+-W-gamma variants (0, -1)                          (2 more evaluations)
   4 HiggsBounds / HiggsSignals / h -> tau mu             (only if the Higgs module is importable; otherwise points are marked
                                                           collider='not run' and are UNRESOLVED until re-checked locally)
-  5 RG reach >= LOGL for the chain's own quartics and for quartics x1.1, x0.9 (lam_valid, coarse)
+  5 nominal tree-boundary screen >= LOGL (lam_valid, coarse)
 The vacuum test (80 starts) and the full record are done only for the points that are STORED.
 Modes:  sample   Metropolis random walk, symmetric Gaussian proposals, proposals outside the parameter box are REJECTED (no clipping).
                  Stationary measure: uniform in the sampling coordinates z (Yukawas in arcsinh(x/1e-6), the other 14 parameters linear)
@@ -81,8 +81,10 @@ def manifest():
                                 Btaunu=dict(br_exp=_BR.BR_EXP, sig_exp=_BR.SIG_EXP, nsig=_BR.NSIG, fB=_BR.FB, dfB=_BR.DFB, vub=[_BR.VUB_LO, _BR.VUB_HI], tauB_ps=1.638, note='envelope over V_ub and f_B, not a calibrated combined CL'))
     m['lfv'] = dict(validator='zee/lfv_full.py (dipole + photon/Z penguins + boxes)', omitted=list(H.OMITTED_LFV), limits={k: H.BOUNDS[k][0] for k in H.LFV_RECORD_KEYS if k in H.BOUNDS},
                     cheap_equals_final=True, omitted_amplitudes_bounded=False)
-    m['chi2_window'] = dict(generation=AC.DCHI2_GEN, nested=list(AC.DCHI2_NESTED), higgssignals_margin=AC.DCHI2, note='sensitivity classes, not confidence levels; CMIN is an upper bound (global multistart under the final gates: NOT_RUN)')
+    m['chi2_window'] = dict(generation=AC.DCHI2_GEN, nested=list(AC.DCHI2_NESTED), higgssignals_margin=AC.HS_DCHI2, note='sensitivity classes, not confidence levels; CMIN is an upper bound (global multistart under the final gates: NOT_RUN)')
     m['rg'] = dict(bfb_tol=1e-6, scan_margin_policy=0.02, trilinear_thresholds='NOT_FROZEN', required_labels=11, central='full-hpole-sym')
+    m['ordering'] = ORDERING
+    m['reference_sha256'] = hashlib.sha256(open(CMIN_FILE, 'rb').read()).hexdigest()
     m['hw_scale'] = DF.HW_SCALE; m['higgs_init'] = HAVE_HIGGS; m['higgs_error'] = HIGGS_ERR
     m['collider_data'] = {d: _tree_hash(os.path.join(os.environ.get('ZEE_DATA', ''), d)) for d in ('hbdataset', 'hsdataset')} if os.environ.get('ZEE_DATA') else {}
     try:
@@ -111,14 +113,20 @@ def clean(o):
 
 
 KEEP = ('mu_e_g', 'tau_mu_g', 'tau_e_g', 'h_tau_mu', 'd_e', 'sum_m', 'mu_3e')
+from scan_order import ordering as scan_ordering, check_order
+ORDERING = scan_ordering()
 CMIN_FILE = os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'v2', 'ref_polish.json'))    # V2 reference: an UPPER bound on the minimum of chi2_acc over the hard-cut region (not a certified minimum)
-CMIN = float(json.load(open(CMIN_FILE))['best']['chi2'])
+_reference = json.load(open(CMIN_FILE))
+CMIN = float(_reference['best']['chi2'])
+if os.environ.get('ZEE_V7_PILOT') and _reference.get('status') != 'FEASIBLE_REFERENCE':
+    raise RuntimeError('V7 pilot requires a freshly validated reference file')
+if os.environ.get('ZEE_V7_PILOT') or ORDERING == 'IO':
+    check_order(_reference, ORDERING)
 
 
 def coarse_reach(info):
-    """single coarse score of a state: the minimum over the default boundary and the quartic-rescaled boundaries (x1.1, x0.9) that the gate evaluated;
-    this -- not the default reach alone -- decides whether a state is inside the target of a chain"""
-    return min([info['Lf']] + [info[k] for k in ('Lf_q1.1', 'Lf_q0.9') if k in info])
+    """Default tree-boundary screen; artificial stress variants never reject a state."""
+    return info['Lf']
 
 
 def in_target(info, cut):
@@ -127,21 +135,22 @@ def in_target(info, cut):
 
 def stage_gate(x, eta, logL, t=None, rescaled=True):
     """fail-fast gate; returns (ok, info, reason).  info carries the evaluate() result and the collider dict when run.
-    rescaled=True also evaluates (and requires valid starts of) the quartic-rescaled boundaries x1.1 and x0.9; info['Lmin'] is then the coarse score
-    of coarse_reach().  rescaled=False (low-energy baseline) tests only the nominal tree-level boundary."""
+    rescaled=True records optional artificial stress diagnostics without using them as cuts."""
     if AC.in_domain(x, eta): return False, dict(), 'domain'
     H.LFV_FULL = False                                    # the complete LFV validator (0.1 s) runs only after the cheap tests (chi2) have passed
-    try: e = H.evaluate(list(x), 'NO', eta=eta)
+    try: e = H.evaluate(list(x), ORDERING, eta=eta)
     finally: H.LFV_FULL = True
     sc = e['sc']; o = e['obs']; info = dict(e=e)
     # every test is written so that NaN fails it (a comparison with NaN is False)
     if not (np.isfinite(e['chi2_acc']) and all(np.isfinite(v) for v in o.values())): return False, info, 'nonfinite'
-    if not (e['chi2_acc'] <= CMIN + AC.DCHI2_GEN) or e['pen'] != 0: return False, info, 'chi2'     # V2: measured quantities only; upper limits are the hard cuts below
-    if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items() if k not in ('mu_3e', 'Cr_Au')): return False, info, 'limit'
-    if not all(H.window_ok(o).values()): return False, info, 'flavour'              # Delta m_Bs and B->tau nu windows (analytic, cheap)
+    if not (e['chi2_acc'] <= CMIN + AC.DCHI2) or e['pen'] != 0: return False, info, 'chi2'     # V2: measured quantities only; upper limits are the hard cuts below
+    HARD = H.hard_limits()
+    if not all(o[k] <= lim for k, lim in HARD.items() if k not in ('mu_3e', 'Cr_Au')): return False, info, 'limit'
     H.complete_lfv(o, list(x), eta)
-    if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items() if k in ('mu_3e', 'Cr_Au')): return False, info, 'limit_lfv'
+    if not all(o[k] <= lim for k, lim in HARD.items() if k in ('mu_3e', 'Cr_Au')): return False, info, 'limit_lfv'
     if not (H.yukawa_max(x, sc) < H.YUK_MAX): return False, info, 'yukawa'
+    for name, passed in H.flavour_cuts(o).items():
+        if not passed: return False, info, name
     if not (abs(FL.bsg_pull(sc)) <= FL.BSG_NSIGMA): return False, info, 'bsg'
     cbr = CB.widths_and_brs(x, eta); br = cbr['BR']
     dyr = DY.decide(cbr['m'], cbr['d'], [b['enu'] for b in br], [b['munu'] for b in br], [b['taunu'] for b in br])
@@ -150,30 +159,31 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     for sgn in (0.0, -1.0):
         DF.HW_SCALE = sgn
         try:
-            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']
-            if not all(o2[k] <= lim for k, (lim, z) in H.BOUNDS.items()): return False, info, 'hw'
+            o2 = H.evaluate(list(x), ORDERING, eta=eta)['obs']
+            if not all(o2[k] <= lim for k, lim in HARD.items()): return False, info, 'hw'
         finally: DF.HW_SCALE = 1.0
     if HAVE_HIGGS:
-        try: col, _ = hcoll.run(x, eta)
+        try: col, _ = hcoll.run(x, eta, ordering=ORDERING)
         except Exception as ex:                          # a numerical corner rejects the proposal and is counted, it does not abort the chain
             info['hcoll_exc'] = type(ex).__name__; return False, info, 'hcoll_error:' + type(ex).__name__
         info['col'] = col
         if os.environ.get('ZEE_HB_RATIO_MAX') and not (col.get('HB_max_obsRatio_HA', 0.0) <= float(os.environ['ZEE_HB_RATIO_MAX'])): return False, info, 'hb_headroom'   # scan configuration: headroom against the heavy neutral gluon-fusion prediction
-        if not (col['HB_allowed'] and col['HS_chi2'] - AC.HSREF <= AC.DCHI2 and col['BR_h_tau_mu'] <= AC.H_TAU_MU and col['BR_h_tau_e'] <= AC.H_TAU_E):
+        if not (col['HB_allowed'] and col['HS_chi2'] - AC.HSREF <= AC.HS_DCHI2 and col['BR_h_tau_mu'] <= AC.H_TAU_MU and col['BR_h_tau_e'] <= AC.H_TAU_E):
             return False, info, 'higgs'
     c = AC.quartics(sc, eta); t0 = np.log(min(sc['m1'], sc['mA'], sc['mH']))
     Lf, why = L.lam_valid(c, t0, -sc['tb'], status=True); info['Lf'] = float(Lf); info['Lf_status'] = why
-    if why in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start'): return False, info, 'rg_start'
-    if not (Lf >= logL): return False, info, 'cutoff'
+    if why in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') or not (c[10] > 0 and L._bfb(c) > 1e-6): return False, info, 'rg_start'
+    screen_reject = logL >= 0 and (why == 'integration' or not (Lf >= logL))
     # prefilter against the certification variants that move the reach most: boundary quartics x1.1 and x0.9 (coarse grid, ~0.05 s each)
     for kq in ((1.1, 0.9) if rescaled else ()):
         Lk, whyk = L.lam_valid(c * kq, t0, -sc['tb'], status=True)
         info['Lf_q%.1f' % kq] = float(Lk)
-        if whyk in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') or not (Lk >= logL): return False, info, 'cutoff'
+        info['Lf_q%.1f_status' % kq] = whyk  # diagnostic only
     info['Lmin'] = float(coarse_reach(info))
     g = vac.global_search(c, sc, nstart=80, rng=np.random.default_rng(11))       # tree-level vacuum test in the gate (pilot 1: 11 of 119 stored states had a deeper minimum, the chain had walked through them); cheap, run last
     info['vac_gate'] = g['status']
     if g['status'] != 'ok': return False, info, 'vacuum'
+    if screen_reject: return False, info, 'cutoff'
     return True, info, 'ok'
 
 
@@ -188,7 +198,7 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
     e = info['e']; sc = e['sc']; c = AC.quartics(sc, eta)
     g = vac.global_search(c, sc, nstart=80, rng=np.random.default_rng(seed))
     obs = {k: float(e['obs'][k]) for k in KEEP}
-    rec = dict(x=[float(v) for v in x], eta=[float(v) for v in eta], chi2=float(e['chi2']), Lf=info['Lf'], Lf_status=info['Lf_status'], Lmin=info.get('Lmin'), obs=obs,
+    rec = dict(ordering=ORDERING, x=[float(v) for v in x], eta=[float(v) for v in eta], chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), delta_chi2=float(e['chi2_acc'] - CMIN), Lf=info['Lf'], Lf_status=info['Lf_status'], Lmin=info.get('Lmin'), obs=obs,
                masses=dict(m1=float(sc['m1']), m2=float(sc['m2']), mA=float(sc['mA']), mH=float(sc['mH']),
                tb=float(sc['tb']), cba=float(sc['cba']), phi=float(sc['phi'])), dy=info['dy'], vacuum=g['status'], vacuum_status=g['status'],
                low_energy_status='PASS', collider=('run' if 'col' in info else 'not run'))
@@ -212,6 +222,11 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
             st_, det_ = RS.stress_status(fails, scl, logL if logL is not None else -np.inf, ml_, mh_); rec['stress'] = st_
             rec['n_distinct_variants'] = len(RS.unique_variants(ml_, mh_, list(fails)))
         except Exception as ex: rec['nominal'] = rec['stress'] = 'ERROR:' + type(ex).__name__
+    rec['stress'] = 'NOT_RUN'  # the cheap certificate does not include artificial stress variants
+    rec['matching_status'] = 'NOT_RUN'
+    rec['delta_mu_e'] = float(e['obs']['delta_mu_e'])
+    rec['sensitivity_classes'] = [k for k in (3.84, 6., 10.) if rec['delta_chi2'] <= k]
+    rec['lfv_omitted_status'] = 'UNRESOLVED'
     rec['lfv_full'] = {k_: float(e['obs'][k_]) for k_ in ('mu_3e', 'Cr_Au', 'Cr_Al', 'Cr_Ti') if k_ in e['obs']}
     return rec
 
@@ -241,7 +256,7 @@ if __name__ == '__main__':
     key = mode.split(':')[1] if mode.startswith('max:') else None
     S = starts(); si = si % len(S); x0, e0 = S[si]; zc = np.concatenate([tz(x0), e0])
     MARGIN = float(sys.argv[7]) if len(sys.argv) > 7 else 1.0       # maximiser: the walk uses logL + MARGIN as a prefilter (0 = the requested cutoff itself)
-    RESC = logL >= 0                                                 # logL < 0: low-energy baseline, nominal boundary only (no rescaled-boundary requirement)
+    RESC = False                                                 # logL < 0: low-energy baseline, nominal boundary only (no rescaled-boundary requirement)
     ok, info, why = stage_gate(x0, e0, -1.0, rescaled=RESC)
     if not ok: sys.exit('start fails the gate: %s' % why)
     walk_cut = logL + (MARGIN if key else 0.0)
@@ -261,7 +276,7 @@ if __name__ == '__main__':
             r_ = dict(recs[k_]); r_['id'] = k_; r_['dwell'] = trace.count(k_); pts.append(r_)
         tmp = fn + '.tmp'
         with open(tmp, 'w') as fh:
-            json.dump(clean(dict(mode=mode, logL=logL, seed=seed, start=si, code=CODE, manifest=MAN, cmin=CMIN, higgs=HAVE_HIGGS, complete=complete,
+            json.dump(clean(dict(ordering=ORDERING, mode=mode, logL=logL, seed=seed, start=si, code=CODE, manifest=MAN, cmin=CMIN, higgs=HAVE_HIGGS, complete=complete,
                        n_prop=n, n_acc=acc, nprop_target=NPROP, store_every_proposals=STORE_PROP, step=step, burn=BURN, acc_post=acc_post, n_post=n_post, n_enter=n_enter, climb_at_end=bool(climb),
                        n_cert=ncert, t_cert=tcert, wall=time.time()-t0, rejects=rej, points=pts, trace=trace, best=best, best_unresolved=best_unres, best_archive=bests, margin=MARGIN, rescaled=RESC,
                        measure=('uniform in z on the region R_L (cheap gate + coarse cutoff); Yukawas in arcsinh(x/1e-6); stored = the current state '

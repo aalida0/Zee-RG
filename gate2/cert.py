@@ -10,15 +10,18 @@ from zee import rgfast2 as R, bfb2, vac
 import bench, lmax2 as L
 
 N_PER_DEC = 10
-VARIANTS = ('default', 'match_x0.5', 'matchH_x0.5', 'qscale_1.1', 'sm_yt_1.02')
+VARIANTS = ('default', 'match_x0.5', 'matchH_x0.5', 'sm_yt_1.02')
 FULL = ('default', 'match_x0.5', 'match_x1', 'match_x2', 'matchH_x0.5', 'matchH_x1', 'matchH_x2', 'qscale_1.1', 'qscale_0.9',
         'sm_yt_1.02', 'sm_yt_0.98', 'sm_gs_1.03', 'sm_gs_0.97')
+NOMINAL = tuple(p for p in FULL if not p.startswith('qscale_'))
+STRESS = tuple(p for p in FULL if p.startswith('qscale_'))
 SENS = ('spec_x1.01', 'spec_x0.99', 'spec_x1.02', 'spec_x0.98')   # threshold-like sensitivity of the boundary spectrum, reported, not part of the minimum
 G0 = np.array([0.36, 0.64, 1.05, 0.88]); LOG16 = np.log(1e16)
 
 
 def _bad(c):
     if not np.all(np.isfinite(c)): return 'nonfinite'
+    if np.real(c[10]) <= 0: return 'BFB'
     if np.abs(c).max() > 4*np.pi: return 'perturbativity'
     if vac.unit_max(c) > 8*np.pi: return 'unitarity'
     v = L._bfb(c)
@@ -31,7 +34,8 @@ def reach_class(cs, variants):
     'match_failed' (the threshold-matching root was not converged), 'ceiling' (no failure up to 1e16 GeV, right-censored) or 'physical_failure' (first crossing of BFB/unitarity/perturbativity/Yukawa
     found by bisection).  Only the last two carry a scale; the sentinel -1 is never a scale."""
     fl = [str(v['fail']) if v.get('fail') is not None else None for v in variants.values()]
-    if any(f is not None and f.startswith('start') for f in fl): return 'boundary_failure'
+    if any(variant_status(f) == 'boundary_failure' for f in fl): return 'boundary_failure'
+    if any(variant_status(f) == 'unresolved' for f in fl): return 'unresolved'
     if any(f == 'match_failed' for f in fl): return 'match_failed'
     if any(f in ('integration', 'nonfinite') for f in fl) or cs is None or not np.isfinite(cs): return 'numerical_stop'
     if any(f == 'BFB?' for f in fl): return 'unresolved'
@@ -48,6 +52,7 @@ def variant_status(fail):
     'ceiling' (no failure up to 1e16 GeV) or 'physical_failure' (first crossing of BFB/unitarity/perturbativity/yukawa).  Only the last two carry a scale."""
     f = None if fail is None else str(fail)
     if f is None or f == 'None': return 'ceiling'
+    if f in ('start:BFB?', 'start:nonfinite', 'start:integration'): return 'unresolved'
     if f.startswith('start'): return 'boundary_failure'
     if f == 'match_failed': return 'match_failed'
     if f in NUMERICAL_FAILS: return 'numerical_stop'

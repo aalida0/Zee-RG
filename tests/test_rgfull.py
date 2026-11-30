@@ -10,6 +10,36 @@ def _top_only(c, r=-0.43, yt=0.88):
     return g, F.pack(g, yt, r*yt, 0, 0, Z, Z, Z, c)
 
 
+def test_complex_quartic_basis_reduces_to_real_top_limit():
+    c = np.random.default_rng(42).normal(size=11)*.1
+    _,z = _top_only(c)
+    d = F.rhs(0,z)
+    q = np.r_[z,np.zeros(4)]
+    dc = F.rhs(0,q)
+    assert np.allclose(dc[:len(z)],d,rtol=0,atol=1e-12)
+    assert np.max(np.abs(dc[-4:])) < 1e-12
+    assert F.rhs(0,q,return_resid=True)[0] < 1e-12
+
+
+def test_complex_quartic_potential_bfb_grid_and_conjugation():
+    from zee import bfb2, vac, rgeq
+    q = np.array([.3,.5,.2,.1,.02,.03,.04,.3,.2,.02,.4,.05,.01,-.02,.03])
+    c = F.quartic_c(q)
+    assert np.max(np.abs(c.imag)) > 0
+    p = np.random.default_rng(3).normal(size=10)
+    assert abs(vac.v4(c,p)-rgeq.V4(p,c)) < 1e-12
+    assert np.allclose(bfb2.vred_grid(c,True),bfb2.vred(c,bfb2._Gc))
+    assert abs(bfb2.min_vred(c)-bfb2.min_vred(c.conj())) < 1e-7
+    assert abs(vac.unit_max(c)-vac.unit_max(c.conj())) < 1e-10
+
+
+def test_yukawa_max_is_singular_value():
+    _,z = _top_only(np.zeros(11),yt=0.)
+    g,yt,rt,yb,rb,Y1,Y2,f,c=F.unpack(z)
+    Y2[:]=1.
+    assert abs(F.yukawa_max(F.pack(g,yt,rt,yb,rb,Y1,Y2,f,c))-3.) < 1e-12
+
+
 def test_top_beta_function_matches_analytic_formula():
     g, z = _top_only(np.zeros(11)); d = F.rhs(0, z); k = 1/(16*np.pi**2); r, yt = -0.43, 0.88
     assert abs(d[3] - k*yt*(4.5*yt**2*(1 + r**2) - 8*g[2]**2 - 2.25*g[1]**2 - 17/12*g[0]**2)) < 1e-12
