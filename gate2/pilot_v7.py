@@ -104,6 +104,12 @@ def prepare(run, workers):
     if order == "IO":
         seeds = [dict(p,eta=[.3,p["eta"][1],p["eta"][2],.3,p["eta"][4],.5]) for p in seeds]
     RH = RW.RH
+    if order == "IO":
+        # The archived IO seeds sit at M_33 ~ 170 GeV, inside the Drell-Yan exclusion; the polish fits chi2 only and does not see DY.
+        # Floor both charged-scalar mass parameters (log10 GeV, default 525 GeV) so the polish cannot return to the excluded window.
+        floor = float(os.environ.get("IO_MFLOOR", "2.72"))
+        RH.LO[12] = RH.LO[13] = floor
+        print(f"IO: charged-scalar mass parameters floored at 10^{floor:.2f} GeV", flush=True)
     os.environ["NFEV"] = str(CONFIG["reference_nfev"])
     jobs = []
     for i, p in enumerate((seeds if order == "IO" else old)[:CONFIG["max_reference_polishes"]]):
