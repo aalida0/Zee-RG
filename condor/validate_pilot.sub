@@ -1,0 +1,266 @@
+universe = vanilla
+executable = validate_job.sh
+arguments = $(cand)
+environment = "RUN_ID=v5pilot"
+output = $ENV(HOME)/zee_env/logs/val.out.$(Cluster).$(Process)
+error = $ENV(HOME)/zee_env/logs/val.err.$(Cluster).$(Process)
+log = $ENV(HOME)/zee_env/logs/val.log
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_input_files = validate_job.sh
++queue = "long"
+request_cpus = 1
+request_memory = 3GB
+request_disk = 2GB
+cand = cand_acc_000.json
+queue
+cand = cand_acc_001.json
+queue
+cand = cand_acc_002.json
+queue
+cand = cand_acc_003.json
+queue
+cand = cand_acc_004.json
+queue
+cand = cand_acc_005.json
+queue
+cand = cand_acc_006.json
+queue
+cand = cand_acc_007.json
+queue
+cand = cand_acc_008.json
+queue
+cand = cand_acc_009.json
+queue
+cand = cand_acc_010.json
+queue
+cand = cand_acc_011.json
+queue
+cand = cand_acc_012.json
+queue
+cand = cand_acc_013.json
+queue
+cand = cand_acc_014.json
+queue
+cand = cand_acc_015.json
+queue
+cand = cand_acc_016.json
+queue
+cand = cand_acc_017.json
+queue
+cand = cand_acc_018.json
+queue
+cand = cand_acc_019.json
+queue
+cand = cand_acc_020.json
+queue
+cand = cand_acc_021.json
+queue
+cand = cand_acc_022.json
+queue
+cand = cand_acc_023.json
+queue
+cand = cand_acc_024.json
+queue
+cand = cand_acc_025.json
+queue
+cand = cand_acc_026.json
+queue
+cand = cand_acc_027.json
+queue
+cand = cand_acc_028.json
+queue
+cand = cand_acc_029.json
+queue
+cand = cand_acc_030.json
+queue
+cand = cand_acc_031.json
+queue
+cand = cand_acc_032.json
+queue
+cand = cand_acc_033.json
+queue
+cand = cand_acc_034.json
+queue
+cand = cand_acc_035.json
+queue
+cand = cand_acc_036.json
+queue
+cand = cand_acc_037.json
+queue
+cand = cand_acc_038.json
+queue
+cand = cand_acc_039.json
+queue
+cand = cand_acc_040.json
+queue
+cand = cand_acc_041.json
+queue
+cand = cand_acc_042.json
+queue
+cand = cand_acc_043.json
+queue
+cand = cand_acc_044.json
+queue
+cand = cand_acc_045.json
+queue
+cand = cand_acc_046.json
+queue
+cand = cand_acc_047.json
+queue
+cand = cand_acc_048.json
+queue
+cand = cand_acc_049.json
+queue
+cand = cand_acc_050.json
+queue
+cand = cand_acc_051.json
+queue
+cand = cand_acc_052.json
+queue
+cand = cand_acc_053.json
+queue
+cand = cand_acc_054.json
+queue
+cand = cand_acc_055.json
+queue
+cand = cand_acc_056.json
+queue
+cand = cand_acc_057.json
+queue
+cand = cand_acc_058.json
+queue
+cand = cand_acc_059.json
+queue
+cand = cand_acc_060.json
+queue
+cand = cand_acc_061.json
+queue
+cand = cand_acc_062.json
+queue
+cand = cand_acc_063.json
+queue
+cand = cand_acc_064.json
+queue
+cand = cand_acc_065.json
+queue
+cand = cand_acc_066.json
+queue
+cand = cand_acc_067.json
+queue
+cand = cand_acc_068.json
+queue
+cand = cand_acc_069.json
+queue
+cand = cand_acc_070.json
+queue
+cand = cand_acc_071.json
+queue
+cand = cand_acc_072.json
+queue
+cand = cand_acc_073.json
+queue
+cand = cand_acc_074.json
+queue
+cand = cand_acc_075.json
+queue
+cand = cand_acc_076.json
+queue
+cand = cand_acc_077.json
+queue
+cand = cand_acc_078.json
+queue
+cand = cand_acc_079.json
+queue
+cand = cand_acc_080.json
+queue
+cand = cand_acc_081.json
+queue
+cand = cand_acc_082.json
+queue
+cand = cand_acc_083.json
+queue
+cand = cand_acc_084.json
+queue
+cand = cand_acc_085.json
+queue
+cand = cand_acc_086.json
+queue
+cand = cand_acc_087.json
+queue
+cand = cand_acc_088.json
+queue
+cand = cand_acc_089.json
+queue
+cand = cand_rej_000.json
+queue
+cand = cand_rej_001.json
+queue
+cand = cand_rej_002.json
+queue
+cand = cand_rej_003.json
+queue
+cand = cand_rej_004.json
+queue
+cand = cand_rej_005.json
+queue
+cand = cand_rej_006.json
+queue
+cand = cand_rej_007.json
+queue
+cand = cand_rej_008.json
+queue
+cand = cand_rej_009.json
+queue
+cand = cand_rej_010.json
+queue
+cand = cand_rej_011.json
+queue
+cand = cand_rej_012.json
+queue
+cand = cand_rej_013.json
+queue
+cand = cand_rej_014.json
+queue
+cand = cand_rej_015.json
+queue
+cand = cand_rej_016.json
+queue
+cand = cand_rej_017.json
+queue
+cand = cand_rej_018.json
+queue
+cand = cand_rej_019.json
+queue
+cand = cand_rej_020.json
+queue
+cand = cand_rej_021.json
+queue
+cand = cand_rej_022.json
+queue
+cand = cand_rej_023.json
+queue
+cand = cand_rej_024.json
+queue
+cand = cand_rej_025.json
+queue
+cand = cand_rej_026.json
+queue
+cand = cand_rej_027.json
+queue
+cand = cand_rej_028.json
+queue
+cand = cand_rej_029.json
+queue
+cand = cand_rej_030.json
+queue
+cand = cand_rej_031.json
+queue
+cand = cand_rej_032.json
+queue
+cand = cand_rej_033.json
+queue
+cand = cand_rej_034.json
+queue
+cand = cand_rej_035.json
+queue
