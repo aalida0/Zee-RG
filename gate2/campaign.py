@@ -82,7 +82,7 @@ def manifest():
     m['lfv'] = dict(validator='zee/lfv_full.py (dipole + photon/Z penguins + boxes)', omitted=list(H.OMITTED_LFV), limits={k: H.BOUNDS[k][0] for k in H.LFV_RECORD_KEYS if k in H.BOUNDS},
                     cheap_equals_final=True, omitted_amplitudes_bounded=False)
     m['chi2_window'] = dict(generation=AC.DCHI2_GEN, nested=list(AC.DCHI2_NESTED), higgssignals_margin=AC.HS_DCHI2, note='sensitivity classes, not confidence levels; CMIN is an upper bound (global multistart under the final gates: NOT_RUN)')
-    m['rg'] = dict(bfb_tol=1e-6, scan_margin_policy=0.02, trilinear_thresholds='NOT_FROZEN', required_labels=11, central='full-hpole-sym')
+    m['rg'] = dict(bfb_tol=1e-6, scan_margin_policy=0.02, trilinear_thresholds=__import__('zee.rgstatus',fromlist=['x']).TRILINEAR_THRESHOLDS or 'NOT_FROZEN', required_labels=11, central='full-hpole-sym')
     m['ordering'] = ORDERING
     m['reference_sha256'] = hashlib.sha256(open(CMIN_FILE, 'rb').read()).hexdigest()
     m['hw_scale'] = DF.HW_SCALE; m['higgs_init'] = HAVE_HIGGS; m['higgs_error'] = HIGGS_ERR

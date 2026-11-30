@@ -1,0 +1,143 @@
+{
+ "cand_048": {
+  "mu_3e": {
+   "included": 7.673235377345826e-16,
+   "omitted_est": 3.3102920113473295e-26,
+   "triangle_total": 7.673336175791463e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 6.568162557908379e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 5.053392004632323e-16,
+   "omitted_est": 2.882045835253994e-17,
+   "triangle_total": 7.755233460668283e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.23881354051872872,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.191007810409172e-08,
+  "status": "PASS"
+ },
+ "cand_057": {
+  "mu_3e": {
+   "included": 6.683583885054773e-16,
+   "omitted_est": 3.3850811155573744e-26,
+   "triangle_total": 6.683679015774535e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 7.116719329738699e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 4.406953849332041e-16,
+   "omitted_est": 2.9471596154196316e-17,
+   "triangle_total": 6.980967633605337e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.2586024157113427,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.24932025447424e-08,
+  "status": "PASS"
+ },
+ "cand_058": {
+  "mu_3e": {
+   "included": 6.564837658273411e-16,
+   "omitted_est": 3.377618424180887e-26,
+   "triangle_total": 6.564931836138484e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 7.172875569357019e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 4.34793280678619e-16,
+   "omitted_est": 2.940662358220671e-17,
+   "triangle_total": 6.903485486608212e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.26006455762957736,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.243530781474651e-08,
+  "status": "PASS"
+ },
+ "cand_064": {
+  "mu_3e": {
+   "included": 5.401125512816447e-16,
+   "omitted_est": 3.673036506949557e-26,
+   "triangle_total": 5.401214594115912e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 8.24651565222493e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.5771582614773807e-16,
+   "omitted_est": 3.1978627659743136e-17,
+   "triangle_total": 6.03603417737242e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.2989928712874665,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.468033313314043e-08,
+  "status": "PASS"
+ },
+ "cand_065": {
+  "mu_3e": {
+   "included": 5.094612459341006e-16,
+   "omitted_est": 3.7369353802001126e-26,
+   "triangle_total": 5.094699725372431e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 8.564504015434748e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.3861894331646794e-16,
+   "omitted_est": 3.253495163629238e-17,
+   "triangle_total": 5.810772232794017e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.3099698532377297,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.515391219027551e-08,
+  "status": "PASS"
+ },
+ "cand_072": {
+  "mu_3e": {
+   "included": 4.427396734988281e-16,
+   "omitted_est": 3.547413644617641e-26,
+   "triangle_total": 4.427475996449721e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 8.951208965814785e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.9478619515936307e-16,
+   "omitted_est": 3.08849149420877e-17,
+   "triangle_total": 5.165055573440657e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.3236828087208235,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.373712722284973e-08,
+  "status": "PASS"
+ },
+ "cand_073": {
+  "mu_3e": {
+   "included": 4.359979005762756e-16,
+   "omitted_est": 3.2699455356415084e-26,
+   "triangle_total": 4.360054522694244e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 8.660202766251596e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.8706821067359213e-16,
+   "omitted_est": 2.84691890630738e-17,
+   "triangle_total": 4.963422576765431e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.3149161962511054,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.159276325837433e-08,
+  "status": "PASS"
+ },
+ "_assumptions": "Conservative size estimates of the LFV amplitudes omitted from zee.lfv_full (Higgs penguin, S^(N) overlap).\n\nAssumptions (all stated in the output, none is a computed bound):\n A1 loop-induced scalar vertex g(mu->e S) <= m_loop_flip/(16 pi^2) * sum_{k,n} |L^k_{mu n}||L^k_{n e}| * c / M_k, c = YMAX (dimensionless\n    scalar-vertex bound, 4 pi = perturbative unitarity), loop function <= 1, chirality flip |m_n/M_k| <= 1 (so factor 1).\n A2 four-fermion scalar coefficient C_S^f = g m_f /(v m_h^2) (SM-like h coupling to f), chiralities all set to |g|.\n A3 nucleon: C_S^N = g f_N m_N/(v m_h^2), f_N <= 0.5; overlap S^(N) bounded by the vector overlap V^(N) of zee.lfv_full.NUC.\n A4 amplitudes add by the triangle inequality: sqrt(X_total) <= sqrt(X_included) + sqrt(X_omitted).\n Goldstone/gauge loops (m_l/v) and the f-channel (|f|~1e-6) are not estimated here (reported UNRESOLVED-by-estimate only as parametric)."
+}

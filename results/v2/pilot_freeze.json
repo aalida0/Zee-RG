@@ -1,0 +1,9 @@
+{
+ "frozen_from": "v7pilot_NO_01 (75 validated candidates, NO)",
+ "screen_offset_decades": 1.5,
+ "screen_rule": "admit to validation if screen scale >= tier - screen_offset_decades",
+ "screen_basis": "observed validated-minus-screen scale spans -1.15..+1.09 decades over the 44 points with a validated PASS; 1.5 is a margin over the observed maximum underestimation, a design choice and not a proof",
+ "trilinear_thresholds": {"eps_loop": 0.03, "eps_scatt": 0.1, "dlam": 0.15},
+ "trilinear_basis": "validated PASS points have eps_loop<=0.0285, eps_scatt<=0.0895, dlam<=0.128; failing points reach 0.114, 0.359, 2.07; thresholds are rounded up from the passing maxima; the passing sample is dominated by targeted probes, so this is a selection-biased calibration",
+ "frozen_on": "2026-11-30"
+}

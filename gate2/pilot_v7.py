@@ -27,8 +27,12 @@ CONFIG = dict(nprop=2000, store=60, chain_wall=7200, reference_nfev=250,
               minimum_target_chains=2, minimum_candidates=100,
               trilinear_probe_thresholds=[.01,.03,.1],
               gf_probe_threshold=1e-5,
-              screen_offset=None, trilinear_threshold=None,
+              screen_offset=1.5, trilinear_threshold=dict(eps_loop=.03, eps_scatt=.1, dlam=.15),
               production_authorized=False)
+
+
+if os.environ.get("BATCH") == "2":       # second batch: larger sample, new run directory
+    CONFIG.update(candidate_cap=1000, baseline_bin_quota=150, supplementary_quota=400, minimum_candidates=800, seed=2702)
 
 
 def dump(path, obj):
@@ -259,7 +263,7 @@ def validate(run, name):
     result=dict(ordering=scan_ordering(), candidate=c, baseline_status=a["status"], baseline=a,
                 reference_sha256=sha(run/"reference.json"), commit=commit(),
                 headline_status="UNRESOLVED", omitted_lfv_status="UNRESOLVED",
-                freeze_status="NOT_FROZEN", tiers={})
+                freeze_status="FROZEN_V1", tiers={})
     if a["status"]=="PASS":
         sc=a["sc"]
         result["trilinear"]=RS.trilinear_indicators(sc)

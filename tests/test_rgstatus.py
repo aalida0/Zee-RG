@@ -62,6 +62,7 @@ def test_ceiling_below_target_is_not_a_pass():
 def test_trilinear_indicators_and_unfrozen_thresholds():
     ind = S.trilinear_indicators(dict(mu=719.3, m1=611.9, m2=900.0))
     assert ind["eps_loop"] == pytest.approx(719.3**2/(16*np.pi**2*611.9**2)) and ind["eps_scatt"] > ind["eps_loop"]
-    assert S.trilinear_status(ind) == "NOT_FROZEN"
+    assert S.trilinear_status(ind) in ("CONTROLLED", "UNCONTROLLED")   # frozen by results/v2/pilot_freeze.json
+    assert S.trilinear_status(ind, None) == S.trilinear_status(ind)
     assert S.trilinear_status(ind, dict(eps_loop=0.1, eps_scatt=0.1, dlam=0.1)) == "CONTROLLED"
     assert S.trilinear_status(S.trilinear_indicators(dict(mu=2.3e6, m1=600.0, m2=900.0)), dict(eps_loop=0.1, eps_scatt=0.1, dlam=0.1)) == "UNCONTROLLED"

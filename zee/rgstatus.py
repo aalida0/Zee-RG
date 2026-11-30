@@ -95,7 +95,14 @@ def trilinear_indicators(sc, M=None):
     return dict(M=M, mu=mu, eps_loop=mu**2/(16*np.pi**2*M**2), eps_scatt=mu**2/(16*np.pi*M**2), dlam=mu**4/(16*np.pi**2*M**4))
 
 
-TRILINEAR_THRESHOLDS = None      # filled by the pilot freeze (results/v2/pilot_freeze.json); None = not frozen
+def _load_freeze():
+    import json, pathlib
+    f = pathlib.Path(__file__).resolve().parent.parent/"results"/"v2"/"pilot_freeze.json"
+    return json.loads(f.read_text()) if f.exists() else None
+
+
+FREEZE = _load_freeze()
+TRILINEAR_THRESHOLDS = FREEZE["trilinear_thresholds"] if FREEZE else None      # results/v2/pilot_freeze.json; None = not frozen
 
 
 def trilinear_status(ind, thr=None):
