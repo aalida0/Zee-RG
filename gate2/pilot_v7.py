@@ -111,8 +111,11 @@ def prepare(run, workers):
         eta = np.array(p["eta"])
         w = np.r_[eta[[1,2,4,0,3]], max(.02, eta[5])]
         jobs.append((i, np.clip(RH.tz(p["x"]), RH.LO, RH.HI), np.clip(w,-RH.EB,RH.EB)))
+    t0 = time.time(); polished = []
     with Pool(workers) as pool:
-        polished = pool.map(RW.run, jobs)
+        for n, res in enumerate(pool.imap_unordered(RW.run, jobs), 1):
+            polished.append(res)
+            print(f"[polish {n}/{len(jobs)}] {'#'*(20*n//len(jobs)):<20} {time.time()-t0:.0f}s", flush=True)
     tested = []
     seen = set()
     for p in seeds + polished:
@@ -131,7 +134,8 @@ def prepare(run, workers):
         except Exception as exc:
             r = dict(ordering=order, x=p["x"], eta=p["eta"], status="UNRESOLVED", error=repr(exc))
         tested.append(r)
-        print("reference candidate", len(tested), r.get("status"), r.get("chi2"), flush=True)
+        ntot = len(seeds) + len(polished)
+        print(f"[test {len(tested)}/{ntot}] {'#'*(20*len(tested)//max(ntot,1)):<20} {time.time()-t0:.0f}s", r.get("status"), r.get("chi2"), flush=True)
     feasible = sorted([p for p in tested if p["status"]=="PASS"], key=lambda p:p["chi2"])
     dump(run/"reference_candidates.json", dict(tested=tested, polishes=polished))
     if not feasible:
@@ -169,7 +173,7 @@ def write_submit(run, stage):
     # All working outputs go outside the read-only checkout.
     script = ROOT/"condor/pilot_v7_job.sh"
     if stage=="prepare":
-        args = ["prepare"]; cpus = 4
+        args = ["prepare"]; cpus = 9
     elif stage=="explore":
         check_reference(run)
         starts = load(run/"starts.json")
@@ -338,7 +342,7 @@ if __name__=="__main__":
     p.add_argument("command",choices=["prepare","submit","select","validate","summarize"])
     p.add_argument("run",type=Path)
     p.add_argument("arg",nargs="?")
-    p.add_argument("--workers",type=int,default=4)
+    p.add_argument("--workers",type=int,default=9)
     p.add_argument("--ordering",choices=["NO","IO"],default=scan_ordering())
     a=p.parse_args(); os.environ["ORD"]=a.ordering
     run=a.run.resolve(); run.mkdir(parents=True,exist_ok=True)

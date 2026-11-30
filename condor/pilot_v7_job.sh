@@ -11,7 +11,7 @@ export CAMP_NPROP=2000 CAMP_STORE=60 RUN_ID="$(basename "$R")"
 cd "$R/repo"
 PY="$Z/venv/bin/python"
 case "$1" in
- prepare) exec "$PY" -I gate2/pilot_v7.py prepare "$R" --workers 4 ;;
+ prepare) exec "$PY" -I gate2/pilot_v7.py prepare "$R" --workers 9 ;;
  chain) mkdir -p "$R/out"; exec "$PY" -I gate2/campaign.py sample "$2" "$3" 7200 "$R/out" "$4" 0 ;;
  validate) exec "$PY" -I gate2/pilot_v7.py validate "$R" "$2" ;;
  *) exit 2 ;;
