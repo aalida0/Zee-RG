@@ -187,7 +187,7 @@ def write_submit(run, stage):
     logdir = run/"logs"; logdir.mkdir(parents=True,exist_ok=True)
     path = run/(stage+".sub")
     lines = ["universe = vanilla", f"executable = {script}",
-             f'environment = "V7_RUN={run} ORD={scan_ordering()}"',
+             f'environment = "V7_RUN={run} ORD={scan_ordering()} BATCH={os.environ.get("BATCH", "")}"',
              f"output = {logdir}/{stage}.$(Cluster).$(Process).out",
              f"error = {logdir}/{stage}.$(Cluster).$(Process).err",
              f"log = {logdir}/{stage}.log", "should_transfer_files = YES",
