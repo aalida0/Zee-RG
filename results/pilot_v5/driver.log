@@ -1,0 +1,22 @@
+todo 20 of 20
+start {'mode': 'sample', 'logL': -1.0, 'seed': 1, 'start': 0, 'margin': 0}
+start {'mode': 'sample', 'logL': 0.0, 'seed': 1001, 'start': 1, 'margin': 0}
+start {'mode': 'sample', 'logL': 10.0, 'seed': 1, 'start': 0, 'margin': 0}
+start {'mode': 'sample', 'logL': 10.0, 'seed': 1001, 'start': 1, 'margin': 0}
+start {'mode': 'sample', 'logL': 10.0, 'seed': 2001, 'start': 2, 'margin': 0}
+start {'mode': 'sample', 'logL': 10.0, 'seed': 3001, 'start': 3, 'margin': 0}
+start {'mode': 'sample', 'logL': 10.0, 'seed': 4001, 'start': 4, 'margin': 0}
+start {'mode': 'sample', 'logL': 12.0, 'seed': 1, 'start': 0, 'margin': 0}
+start {'mode': 'sample', 'logL': 12.0, 'seed': 4001, 'start': 4, 'margin': 0}
+start {'mode': 'max:mu_e_g', 'logL': 10.0, 'seed': 1, 'start': 0, 'margin': 1.0}
+start {'mode': 'max:mu_e_g', 'logL': 10.0, 'seed': 3001, 'start': 3, 'margin': 0.0}
+start {'mode': 'max:mu_e_g', 'logL': 14.0, 'seed': 1, 'start': 0, 'margin': 1.0}
+start {'mode': 'max:mu_e_g', 'logL': 14.0, 'seed': 1001, 'start': 1, 'margin': 0.0}
+start {'mode': 'max:tau_mu_g', 'logL': 10.0, 'seed': 2001, 'start': 2, 'margin': 1.0}
+start {'mode': 'max:tau_mu_g', 'logL': 10.0, 'seed': 4001, 'start': 4, 'margin': 0.0}
+start {'mode': 'max:tau_mu_g', 'logL': 14.0, 'seed': 1001, 'start': 1, 'margin': 1.0}
+start {'mode': 'max:tau_mu_g', 'logL': 14.0, 'seed': 4001, 'start': 4, 'margin': 0.0}
+start {'mode': 'max:h_tau_mu', 'logL': 10.0, 'seed': 1001, 'start': 1, 'margin': 0.0}
+start {'mode': 'max:h_tau_mu', 'logL': 12.0, 'seed': 1, 'start': 0, 'margin': 0.0}
+start {'mode': 'max:h_tau_mu', 'logL': 14.0, 'seed': 1001, 'start': 1, 'margin': 0.0}
+batch end; remaining 0
