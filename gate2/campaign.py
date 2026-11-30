@@ -75,6 +75,7 @@ def _tree_hash(path):
 def manifest():
     m = dict(code=CODE, data=DATA, run_id=os.environ.get('RUN_ID', 'dev'), python=sys.version.split()[0], numpy=np.__version__)
     m['env'] = {k: os.environ.get(k) for k in ('ZEE_INPUTS', 'ZEE_SUMM_LIMIT', 'CAMP_NPROP', 'CAMP_STORE', 'ZEE_REQUIRE_HIGGS', 'ZEE_NO_CONV', 'ZEE_HB_RATIO_MAX', 'CAMP_CMIN_FILE', 'CAMP_STARTS')}
+    m['ordering'] = ORDERING
     m['reference_sha256'] = hashlib.sha256(open(CMIN_FILE, 'rb').read()).hexdigest()
     m['hw_scale'] = DF.HW_SCALE; m['higgs_init'] = HAVE_HIGGS; m['higgs_error'] = HIGGS_ERR
     m['collider_data'] = {d: _tree_hash(os.path.join(os.environ.get('ZEE_DATA', ''), d)) for d in ('hbdataset', 'hsdataset')} if os.environ.get('ZEE_DATA') else {}
@@ -104,11 +105,15 @@ def clean(o):
 
 
 KEEP = ('mu_e_g', 'tau_mu_g', 'tau_e_g', 'h_tau_mu', 'd_e', 'sum_m', 'mu_3e')
+from scan_order import ordering as scan_ordering, check_order
+ORDERING = scan_ordering()
 CMIN_FILE = os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'v2', 'ref_polish.json'))    # V2 reference: an UPPER bound on the minimum of chi2_acc over the hard-cut region (not a certified minimum)
 _reference = json.load(open(CMIN_FILE))
 CMIN = float(_reference['best']['chi2'])
 if os.environ.get('ZEE_V7_PILOT') and _reference.get('status') != 'FEASIBLE_REFERENCE':
     raise RuntimeError('V7 pilot requires a freshly validated reference file')
+if os.environ.get('ZEE_V7_PILOT') or ORDERING == 'IO':
+    check_order(_reference, ORDERING)
 
 
 def coarse_reach(info):
@@ -125,7 +130,7 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     rescaled=True records optional artificial stress diagnostics without using them as cuts."""
     if AC.in_domain(x, eta): return False, dict(), 'domain'
     H.LFV_FULL = False                                    # the complete LFV validator (0.1 s) runs only after the cheap tests (chi2) have passed
-    try: e = H.evaluate(list(x), 'NO', eta=eta)
+    try: e = H.evaluate(list(x), ORDERING, eta=eta)
     finally: H.LFV_FULL = True
     sc = e['sc']; o = e['obs']; info = dict(e=e)
     # every test is written so that NaN fails it (a comparison with NaN is False)
@@ -146,11 +151,11 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     for sgn in (0.0, -1.0):
         DF.HW_SCALE = sgn
         try:
-            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']
+            o2 = H.evaluate(list(x), ORDERING, eta=eta)['obs']
             if not all(o2[k] <= lim for k, lim in HARD.items()): return False, info, 'hw'
         finally: DF.HW_SCALE = 1.0
     if HAVE_HIGGS:
-        try: col, _ = hcoll.run(x, eta)
+        try: col, _ = hcoll.run(x, eta, ordering=ORDERING)
         except Exception as ex:                          # a numerical corner rejects the proposal and is counted, it does not abort the chain
             info['hcoll_exc'] = type(ex).__name__; return False, info, 'hcoll_error:' + type(ex).__name__
         info['col'] = col
@@ -185,7 +190,7 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
     e = info['e']; sc = e['sc']; c = AC.quartics(sc, eta)
     g = vac.global_search(c, sc, nstart=80, rng=np.random.default_rng(seed))
     obs = {k: float(e['obs'][k]) for k in KEEP}
-    rec = dict(x=[float(v) for v in x], eta=[float(v) for v in eta], chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), delta_chi2=float(e['chi2_acc'] - CMIN), Lf=info['Lf'], Lf_status=info['Lf_status'], Lmin=info.get('Lmin'), obs=obs,
+    rec = dict(ordering=ORDERING, x=[float(v) for v in x], eta=[float(v) for v in eta], chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), delta_chi2=float(e['chi2_acc'] - CMIN), Lf=info['Lf'], Lf_status=info['Lf_status'], Lmin=info.get('Lmin'), obs=obs,
                masses=dict(m1=float(sc['m1']), m2=float(sc['m2']), mA=float(sc['mA']), mH=float(sc['mH']),
                tb=float(sc['tb']), cba=float(sc['cba']), phi=float(sc['phi'])), dy=info['dy'], vacuum=g['status'], vacuum_status=g['status'],
                low_energy_status='PASS', collider=('run' if 'col' in info else 'not run'))
@@ -261,7 +266,7 @@ if __name__ == '__main__':
             r_ = dict(recs[k_]); r_['id'] = k_; r_['dwell'] = trace.count(k_); pts.append(r_)
         tmp = fn + '.tmp'
         with open(tmp, 'w') as fh:
-            json.dump(clean(dict(mode=mode, logL=logL, seed=seed, start=si, code=CODE, manifest=MAN, cmin=CMIN, higgs=HAVE_HIGGS, complete=complete,
+            json.dump(clean(dict(ordering=ORDERING, mode=mode, logL=logL, seed=seed, start=si, code=CODE, manifest=MAN, cmin=CMIN, higgs=HAVE_HIGGS, complete=complete,
                        n_prop=n, n_acc=acc, nprop_target=NPROP, store_every_proposals=STORE_PROP, step=step, burn=BURN, acc_post=acc_post, n_post=n_post, n_enter=n_enter, climb_at_end=bool(climb),
                        n_cert=ncert, t_cert=tcert, wall=time.time()-t0, rejects=rej, points=pts, trace=trace, best=best, best_unresolved=best_unres, best_archive=bests, margin=MARGIN, rescaled=RESC,
                        measure=('uniform in z on the region R_L (cheap gate + coarse cutoff); Yukawas in arcsinh(x/1e-6); stored = the current state '

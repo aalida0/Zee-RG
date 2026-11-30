@@ -16,6 +16,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "gate1"), str(ROOT / "gate2")]
 os.environ.setdefault("ZEE_INPUTS", "modern2026")
+from scan_order import ordering as scan_ordering, check_order
 from v7_policy import CENTRAL, NOMINAL, STRESS, TIERS, matching_assessment, screen_counts
 
 CONFIG = dict(nprop=2000, store=60, chain_wall=7200, reference_nfev=250,
@@ -67,6 +68,10 @@ def require_inputs():
         raise RuntimeError("Unexpected diagnostic acceptance override")
     H.LFV_FULL = True
     import hcoll
+    # Fail before the expensive reference search if this ordering's data are missing.
+    if 'osc' not in H.ING: raise RuntimeError('NuFIT inputs required')
+    order = scan_ordering()
+    if order not in H._NF: H._NF[order] = H._nf.NuFit(order)
     return H
 
 
@@ -79,14 +84,25 @@ def prepare(run, workers):
     config_path = run / "pilot_config.json"
     if (run/"reference.json").exists():
         raise RuntimeError("Reference already exists: use a new run directory to change it")
-    dump(config_path, dict(CONFIG, commit=commit()))
-    old = load(ROOT/"results/v2/ref_polish.json")["all"]
-    seeds = [load(ROOT/"results/v2/witness_gate_record.json")] + load(ROOT/"results/v2/pilot_starts.json")
+    order = scan_ordering()
+    dump(config_path, dict(CONFIG, commit=commit(), ordering=order))
+    if order == "NO":
+        old = load(ROOT/"results/v2/ref_polish.json")["all"]
+        seeds = [load(ROOT/"results/v2/witness_gate_record.json")] + load(ROOT/"results/v2/pilot_starts.json")
+    else:
+        # Archived IO fits are seeds ONLY, not current feasible witnesses.
+        old = []
+        for source in ("refit_hw_cT_primary_IO.json","refit_hw_IO.json","refit_hw_ref_IO.json"):
+            old.extend(load(ROOT/"results"/source)["all"][:3])
+        seeds = []
     seeds += [p for p in old if "x" in p and "eta" in p]
+    # Historical IO fits used zero spectator quartics; try positive interior starts.
+    if order == "IO":
+        seeds = [dict(p,eta=[.3,p["eta"][1],p["eta"][2],.3,p["eta"][4],.5]) for p in seeds]
     RH = RW.RH
     os.environ["NFEV"] = str(CONFIG["reference_nfev"])
     jobs = []
-    for i, p in enumerate(old[:CONFIG["max_reference_polishes"]]):
+    for i, p in enumerate((seeds if order == "IO" else old)[:CONFIG["max_reference_polishes"]]):
         if "x" not in p or "eta" not in p: continue
         eta = np.array(p["eta"])
         w = np.r_[eta[[1,2,4,0,3]], max(.02, eta[5])]
@@ -103,13 +119,13 @@ def prepare(run, workers):
         try:
             # The reference search must not apply a delta-chi2 cut based on a stale reference.
             a = AC.accept(p["x"], p["eta"], float("inf"), collider=True,
-                          n_vac=CONFIG["reference_vacuum_starts"], stop_early=True)
-            r = dict(x=p["x"], eta=p["eta"], chi2=a["chi2"], status=a["status"],
+                          n_vac=CONFIG["reference_vacuum_starts"], stop_early=True, ordering=order)
+            r = dict(ordering=order, x=p["x"], eta=p["eta"], chi2=a["chi2"], status=a["status"],
                      cuts=a["cuts"], Lf=a.get("Lf"), obs=a.get("obs"),
                      vacuum=a.get("vacuum"), unresolved=a.get("unresolved"))
             if not math.isfinite(r["chi2"]): r["status"] = "UNRESOLVED"
         except Exception as exc:
-            r = dict(x=p["x"], eta=p["eta"], status="UNRESOLVED", error=repr(exc))
+            r = dict(ordering=order, x=p["x"], eta=p["eta"], status="UNRESOLVED", error=repr(exc))
         tested.append(r)
         print("reference candidate", len(tested), r.get("status"), r.get("chi2"), flush=True)
     feasible = sorted([p for p in tested if p["status"]=="PASS"], key=lambda p:p["chi2"])
@@ -127,7 +143,7 @@ def prepare(run, workers):
         p = max(starts, key=distance)
         selected.append(p)
         starts = [q for q in starts if q is not p]
-    dump(run/"reference.json", dict(status="FEASIBLE_REFERENCE", best=best,
+    dump(run/"reference.json", dict(status="FEASIBLE_REFERENCE", ordering=order, best=best,
          note="Upper bound on baseline minimum for included amplitudes; bounded multistart, not global certificate",
          commit=commit(), config_sha256=sha(config_path), inputs=H.provenance()))
     dump(run/"starts.json", selected)
@@ -136,6 +152,8 @@ def prepare(run, workers):
 
 def check_reference(run):
     ref = load(run/"reference.json")
+    check_order(ref, scan_ordering())
+    check_order(load(run/"pilot_config.json"), scan_ordering())
     if ref["status"]!="FEASIBLE_REFERENCE" or ref["commit"]!=commit():
         raise RuntimeError("Reference missing or from another checkout")
     if ref["config_sha256"]!=sha(run/"pilot_config.json"):
@@ -165,7 +183,7 @@ def write_submit(run, stage):
     logdir = run/"logs"; logdir.mkdir(parents=True,exist_ok=True)
     path = run/(stage+".sub")
     lines = ["universe = vanilla", f"executable = {script}",
-             f'environment = "V7_RUN={run}"',
+             f'environment = "V7_RUN={run} ORD={scan_ordering()}"',
              f"output = {logdir}/{stage}.$(Cluster).$(Process).out",
              f"error = {logdir}/{stage}.$(Cluster).$(Process).err",
              f"log = {logdir}/{stage}.log", "should_transfer_files = YES",
@@ -186,6 +204,8 @@ def select(run):
     frame, extra = {}, {}
     for p in sorted((run/"out").glob("camp_*.json")):
         d=load(p)
+        check_order(d, scan_ordering())
+        if d["manifest"].get("reference_sha256") != sha(run/"reference.json"): raise RuntimeError("Mixed reference hash")
         if d["cmin"] != ref["best"]["chi2"] or d["manifest"].get("commit") != commit():
             raise RuntimeError("Mixed pilot reference or checkout: "+str(p))
         for r in d["points"]:
@@ -193,7 +213,7 @@ def select(run):
                 continue
             key = tuple(r["x"])+tuple(r["eta"])
             if not math.isfinite(r["Lf"]): continue
-            c = dict(x=r["x"], eta=r["eta"], screen=r["Lf"], src=p.name,
+            c = dict(ordering=scan_ordering(), x=r["x"], eta=r["eta"], screen=r["Lf"], src=p.name,
                      obs=r["obs"], dwell=r.get("dwell"), delta_mu_e=r.get("delta_mu_e"))
             (frame if d["logL"]<0 else extra).setdefault(key,c)
     chosen = []
@@ -230,12 +250,13 @@ def validate(run, name):
     from zee import rgstatus as RS, lfv_full as LF
     H = require_inputs()
     ref=check_reference(run); c=load(run/"candidates"/name)
+    check_order(c, scan_ordering())
     x,eta=c["x"],c["eta"]
     path=run/"validation"/name
     if path.exists(): raise RuntimeError("Validation already exists: "+str(path))
     a=AC.accept(x,eta,ref["best"]["chi2"],collider=True,
-                n_vac=CONFIG["validation_vacuum_starts"],stop_early=True)
-    result=dict(candidate=c, baseline_status=a["status"], baseline=a,
+                n_vac=CONFIG["validation_vacuum_starts"],stop_early=True,ordering=scan_ordering())
+    result=dict(ordering=scan_ordering(), candidate=c, baseline_status=a["status"], baseline=a,
                 reference_sha256=sha(run/"reference.json"), commit=commit(),
                 headline_status="UNRESOLVED", omitted_lfv_status="UNRESOLVED",
                 freeze_status="NOT_FROZEN", tiers={})
@@ -276,9 +297,13 @@ def summarize(run):
     ref=check_reference(run)
     rr=[load(p) for p in sorted((run/"validation").glob("cand_*.json"))]
     for r in rr:
+        check_order(r, scan_ordering())
         if r["reference_sha256"]!=sha(run/"reference.json") or r["commit"]!=commit():
             raise RuntimeError("Mixed validation versions")
     chains=[load(p) for p in sorted((run/"out").glob("camp_*.json"))]
+    for c in chains:
+        check_order(c, scan_ordering())
+        if c["manifest"].get("reference_sha256") != sha(run/"reference.json"): raise RuntimeError("Mixed reference hash")
     jobs=load(run/"explore_jobs.json")
     chain_stats={}
     for t in (-1.,)+TIERS:
@@ -296,7 +321,7 @@ def summarize(run):
             [r for r in rr if r["candidate"]["frame_bin"]=="supplement"],t)
     feasible=[r["baseline"]["chi2"] for r in rr if r["baseline_status"]=="PASS"]
     best=min(feasible+[ref["best"]["chi2"]])
-    dump(run/"pilot_summary.json",dict(chains=chain_stats, calibration=calibration,
+    dump(run/"pilot_summary.json",dict(ordering=scan_ordering(), commit=commit(), chains=chain_stats, calibration=calibration,
          n_validated=len(rr), n_baseline_pass=len(feasible), reference_chi2=ref["best"]["chi2"],
          lower_reference_found=best<ref["best"]["chi2"]-1e-6,
          new_candidate_min=best, status="PILOT_REVIEW_REQUIRED",
@@ -310,7 +335,9 @@ if __name__=="__main__":
     p.add_argument("run",type=Path)
     p.add_argument("arg",nargs="?")
     p.add_argument("--workers",type=int,default=4)
-    a=p.parse_args(); run=a.run.resolve(); run.mkdir(parents=True,exist_ok=True)
+    p.add_argument("--ordering",choices=["NO","IO"],default=scan_ordering())
+    a=p.parse_args(); os.environ["ORD"]=a.ordering
+    run=a.run.resolve(); run.mkdir(parents=True,exist_ok=True)
     if a.command=="prepare": prepare(run,a.workers)
     elif a.command=="submit": write_submit(run,a.arg)
     elif a.command=="select": select(run)

@@ -13,13 +13,15 @@ mpmath installed. From a working clone of this branch:
     export ZEE_INPUTS=modern2026 ZEE_DATA=$HOME/zee_env/zee_data
     export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
     PY=$HOME/zee_env/venv/bin/python
-    "$PY" -m pytest -q tests/test_v7_policy.py tests/test_rgfull.py tests/test_bfb2.py tests/test_vac_failclosed.py tests/test_bmixing.py tests/test_btaunu.py tests/test_lfv_full.py tests/test_universality.py tests/test_stat_v2.py
+    "$PY" -m pytest -q tests/test_scan_order.py tests/test_v7_policy.py tests/test_rgfull.py tests/test_bfb2.py tests/test_vac_failclosed.py tests/test_bmixing.py tests/test_btaunu.py tests/test_lfv_full.py tests/test_universality.py tests/test_stat_v2.py
 
 Do not submit on regression failure. The new complex-quartic tests must pass.
 Use an allocated worker for expensive tests rather than the login node.
 Then from the working clone:
 
-    RUN=v7pilot_01
+    # Use separate immutable run directories. Repeat with ORD=IO.
+    export ORD=NO
+    RUN=v7pilot_${ORD}_01
     (cd condor && bash make_run.sh "$RUN" "$(git rev-parse HEAD)")
     R=$HOME/zee_env/runs/$RUN
     "$PY" "$R/repo/gate2/pilot_v7.py" submit "$R" prepare
@@ -90,3 +92,23 @@ no missing run or absent upper-tier witness is a physical exclusion.
 
 Important: the branch contains source changes and regression tests, not
 executed results. Do not describe the pilot as passed until the evidence exists.
+
+## NO and IO comparison
+
+Run the same sequence separately with `export ORD=NO` and `export ORD=IO`.
+Every Condor job receives ORD from the submit file. The CLI also accepts
+`--ordering NO|IO`; use the same choice at every stage. Both NuFIT TByes
+caches must be available before make_run.sh. Each ordering has its own freshly
+validated reference and independent chains. The 0.12 eV generation cut and
+0.0642/0.072 eV diagnostic classes are identical in both. The IO seeds are
+historical fits with new spectator starting values, not accepted witnesses.
+If the bounded IO reference search finds no feasible point, report unresolved
+search, not exclusion of IO. No extra physics modules are required.
+
+    "$PY" "$R/repo/gate2/compare_orderings.py" "$HOME/zee_env/runs/v7pilot_NO_01" "$HOME/zee_env/runs/v7pilot_IO_01" "$HOME/zee_env/ordering_comparison.json"
+
+The comparison retains the NuFIT ordering offset in the raw objective and
+reports both within-ordering and common-reference differences, without claiming
+ordering significance from an approximate objective or a finite search.
+Re-anchor globally if either run yields a lower feasible objective. Maximum
+pilot budget is 24 chains and 120 validation candidates **per ordering**.

@@ -16,6 +16,7 @@ _R = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os'
 sys.path.insert(0, _R); sys.path.insert(0, _R + '/gate1'); sys.path.insert(0, _R + '/gate2')
 from zee import hgmodel as H, vac, flavour as FL, chargedbr as CB, dy as DY, dipfull as DF
 import lmax2 as L
+from scan_order import ordering as scan_ordering
 
 _HSREF = {125.5: 153.72, 125.13: 152.05}     # SM-like HiggsSignals chi2 (gate2/hsref.py reproduces them); the table avoids importing the Higgs module here
 if round(H.MH, 2) in _HSREF: HSREF = _HSREF[round(H.MH, 2)]
@@ -49,13 +50,14 @@ def quartics(sc, eta):
     return c
 
 
-def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early=False):
+def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early=False, ordering=None):
+    ordering = scan_ordering(ordering)
     x = np.asarray(x, float); eta = np.asarray(eta, float)
     unresolved = []; dom = in_domain(x, eta)
     cuts = {'domain': not dom}
     if dom:
         return dict(status='FAIL', accepted=False, chi2=float('nan'), cuts=cuts, domain_violations=dom, unresolved=unresolved)
-    e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; o = e['obs']
+    e = H.evaluate(list(x), ordering, eta=eta); sc = e['sc']; o = e['obs']
     cuts.update({'chi2': bool(np.isfinite(e['chi2_acc']) and e['chi2_acc'] <= cmin + DCHI2), 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
     if H.STAT_V2 and not o.get('lfv_complete'): H.complete_lfv(o, list(x), eta)
     HARD = H.hard_limits()
@@ -67,14 +69,14 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     for sgn in (0.0, -1.0):
         DF.HW_SCALE = sgn
         try:
-            o2 = H.evaluate(list(x), 'NO', eta=eta)['obs']
+            o2 = H.evaluate(list(x), ordering, eta=eta)['obs']
             if H.STAT_V2 and not o2.get('lfv_complete'): H.complete_lfv(o2, list(x), eta)
             hw_ok &= all(o2[k] <= lim for k, lim in HARD.items())
         finally: DF.HW_SCALE = 1.0
     cuts['hw_variants'] = bool(hw_ok)
     cuts['yukawa_perturbative'] = bool(H.yukawa_max(x, sc) < H.YUK_MAX)
     bpull = FL.bsg_pull(sc); cuts['bsgamma'] = bool(abs(bpull) <= FL.BSG_NSIGMA)
-    rec = dict(chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), classes=H.classify(o), naturalness=e['nat'], chi2_parts=dict(osc=e['chi_osc'], univ=e['chi_univ'], stu=e['chi_stu'], higgs=e['chi_higgs'],
+    rec = dict(ordering=ordering, chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), classes=H.classify(o), naturalness=e['nat'], chi2_parts=dict(osc=e['chi_osc'], univ=e['chi_univ'], stu=e['chi_stu'], higgs=e['chi_higgs'],
                **{k: float(v) for k, v in e['chi_bounds'].items()}), obs={k: float(v) for k, v in o.items()}, sc=sc, cuts=cuts,
                bsgamma_e4=float(FL.bsg_e4(sc)), unresolved=unresolved, validity='not certified (no cutoff requested)' if logL is None else 'cutoff requested')
     def fin(status_override=None):
@@ -95,7 +97,7 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
         except Exception as ex:
             unresolved.append('collider module unavailable: %s' % type(ex).__name__); hcoll = None
         if hcoll is not None:
-            col, _ = hcoll.run(x, eta); rec['collider'] = col
+            col, _ = hcoll.run(x, eta, ordering=ordering); rec['collider'] = col
             if os.environ.get('ZEE_HB_RATIO_MAX'):   # scan configuration: demand headroom against a common rate change of the heavy neutral gluon-fusion predictions (ratio 0.8 = 25% headroom)
                 cuts['HB_headroom'] = bool(col.get('HB_max_obsRatio_HA', 0.0) <= float(os.environ['ZEE_HB_RATIO_MAX']))
             cuts.update(HB=bool(col['HB_allowed']), HS=bool(col['HS_chi2'] - HSREF <= HS_DCHI2),

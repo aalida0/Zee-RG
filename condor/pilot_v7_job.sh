@@ -2,6 +2,7 @@
 set -euo pipefail
 Z=$HOME/zee_env
 R=${V7_RUN:?V7_RUN missing}
+case "${ORD:-NO}" in NO|IO) export ORD="${ORD:-NO}" ;; *) echo "Invalid ORD" >&2; exit 2 ;; esac
 export PYTHONDONTWRITEBYTECODE=1 ZEE_INPUTS=modern2026 ZEE_STAT_V2=1 ZEE_LFV_FULL=1
 export ZEE_DATA="$Z/zee_data" ZEE_REQUIRE_HIGGS=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
