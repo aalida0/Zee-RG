@@ -19,7 +19,7 @@ ME_, MMU, MTAU = M_LEP
 SQ4PI = np.sqrt(4 * np.pi)
 import os as _os0
 # Quark-sector domain: the charged scalars couple to t b with strength sqrt(2) m_t tan(beta)/v (type-I-like quark sector, tb = cot(beta_2HDM)); tb <= TB_MAX = sqrt(4 pi) v/(sqrt(2) m_t) = 3.58
-# keeps this Yukawa perturbative and, with the b->s gamma cut, replaces explicit B_s-mixing and B->tau nu cuts (flagged as a class, see classify); the legacy box (tb <= 50) is kept with ZEE_STAT_V2=0.
+# keeps this Yukawa perturbative; B_s mixing and B->tau nu are independent cuts in the V2 gate; the legacy box (tb <= 50) is kept with ZEE_STAT_V2=0.
 TB_MAX = float(np.sqrt(4 * np.pi) * 246.21965 / (np.sqrt(2) * 172.5)) if _os0.environ.get("ZEE_STAT_V2", "1" if _os0.environ.get("ZEE_INPUTS", "hg") == "modern2026" else "0") == "1" else 50.0
 NAMES = ["f_et", "f_mt", "Y_et", "Y_tt_re", "Y_tt_im", "Y_tm_re", "Y_tm_im", "Y_te_re", "Y_te_im",
          "Y_mt_re", "Y_mt_im", "ln_tb", "lMHp", "lM33", "u", "lam3", "lam5", "lam6"]
@@ -104,9 +104,14 @@ if STAT_V2:
 def hard_limits():
     """observable -> upper limit imposed as a hard cut (classified observables excluded; the cosmological sum at its loose generation limit)"""
     d = {k: v[0] for k, v in BOUNDS.items() if k not in CLASSIFY}
-    if STAT_V2 and "Cr_Au" in d: d["Cr_Au_lo"] = d.pop("Cr_Au")   # conversion screen at the permissive end of the interference envelope; the robust end is a class
     if "sum_m" in CLASSIFY: d["sum_m"] = GEN_SUMM
     return d
+
+
+def flavour_cuts(ob):
+    """The same two flavour windows in the reference and both acceptance gates."""
+    from . import bmixing as BM, btaunu_rule as BR
+    return {"Bs_mixing": BM.dF2_ok(ob["dF2_ratio"]), "Btaunu": BR.btaunu_ok(ob["Btaunu_ratio"])} if STAT_V2 else {}
 
 
 def classify(ob):
@@ -119,7 +124,7 @@ def classify(ob):
         c["btaunu_ok"] = _BR.btaunu_ok(ob.get("Btaunu_ratio", 1.0))   # frozen 2 sigma rule: measured (1.09+-0.24)e-4 vs the SM envelope over V_ub in [3.42, 4.06]e-3 and f_B = 190.0+-1.3 MeV; not a chi2 term
         from . import bmixing as _BM
         c["dF2_ok"] = _BM.dF2_ok(ob["dF2_ratio"])   # frozen 2 sigma window [0.897, 1.110] on Delta m_Bs/SM (exp 17.765 vs SM 18.4 +0.7 -1.2 ps^-1); computed for every point, any mass
-    if STAT_V2 and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
+    if STAT_V2 and not ob.get("lfv_complete") and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
     return c
 
 
@@ -320,7 +325,7 @@ def rgg_general(sc, trilin, mt=172.5, mw=80.379):
 
 
 def complete_lfv(ob, x, eta):
-    """V5 P0.4: replace the dipole-only mu->3e and the interference-envelope conversion screen in the observable dict by the complete one-loop validator
+    """V5 P0.4: replace the dipole-only mu->3e and the interference-envelope conversion screen in the observable dict by the evaluator of the included one-loop amplitudes
     (dipole + photon/Z penguins + boxes, zee/lfv_full.py); the superseded estimates are kept as *_old.  Called by evaluate unless LFV_FULL is off (then by the caller, after the cheap tests)."""
     from . import lfv_full as _LF
     ob["Cr_Au_old_lo"], ob["Cr_Au_old_hi"], ob["mu_3e_old"], ob["Cr_Al_old"] = ob["Cr_Au_lo"], ob["Cr_Au_hi"], ob["mu_3e"], ob["Cr_Al"]
@@ -481,6 +486,8 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
         if with_stu: res_acc += list(np.linalg.solve(np.linalg.cholesky(STU_COV), np.array(stu_v) - STU_C))
         res_acc.append(np.sqrt(1e3 * sc["pen"]))
         res_acc += [30.0 * max(0.0, ob[k] / lim - 1.0) for k, lim in hl.items()]
+        from . import bmixing as BM, btaunu_rule as BR
+        res_acc += [30.0 * max(0.0, lo - ob[k], ob[k] - hi) for k, lo, hi in (("dF2_ratio", BM.R_MIN, BM.R_MAX), ("Btaunu_ratio", BR.R_MIN, BR.R_MAX))]
     else: res_acc = res
     return dict(chi2=total, chi2_acc=chi_acc, res_acc=np.array(res_acc, float), nat=nat, chi_osc=chi_osc, chi_bounds=chi_b, chi_univ=chi_u, chi_stu=chi_stu, chi_higgs=chi_h,
                 pen=sc["pen"], res=np.array(res, float), obs=ob, sc=sc, osc=osc, stu=stu_v, mus=mus, rgg=rgg)
