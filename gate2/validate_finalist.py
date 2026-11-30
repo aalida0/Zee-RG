@@ -27,6 +27,7 @@ os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 MODES = ('ep', 'full-sym', 'full-min', 'full-max', 'full-hpole-sym', 'full-hpole-min', 'full-hpole-max')
 HPOLE = ('full-hpole-sym', 'full-hpole-min', 'full-hpole-max')
 N_VARIANTS = 13          # len(cert.FULL)
+MS_CENTRAL = 'full-hpole-sym'   # central prescription (Sec. 4.3)
 CLEAN_MIN = 10.0         # log10(Lambda/GeV) used for the 'EP-clean' label of the finalist screen (a screening convention, not a physical bound)
 
 
@@ -52,7 +53,7 @@ def task(a):
         res = dict(min=min(el) if el else None, complete=len(el) == len(out), n_variants=len(out), n_per_dec=100,
                    source='gate2/benchmarks.piece (bench.trajectory, 100 scales/decade)', variants=out)
     elif kind == 'match':
-        v = {p: MS.piece_matched(x, eta, p, 1.0, mode=arg) for p in CE.FULL}; S = MS.summarize(v)
+        v = MS.piece_matched_all(x, eta, 1.0, arg); S = MS.summarize(v)
         S['bfb_margin_min'] = min((r['bfb_margin'] for r in v.values() if 'bfb_margin' in r), default=None); S['variants'] = v; res = S
     elif kind == 'yukawa':
         m, out = YR.cert_full(x, eta, 'all', match=None if arg == 'tree' else arg, n_per_dec=100)
@@ -100,6 +101,22 @@ def assess(rec):
     if a['robust_scale'] is not None and a['robust_scale'] >= CLEAN_MIN: a['classification'] = 'robust over all seven prescriptions'
     elif a['ep_clean']: a['classification'] = 'EP-clean only (not all prescriptions complete or run)'
     else: a['classification'] = 'not clean'
+    # V6 P0.4: NOMINAL assessment from the central prescription and ep only, over the 11 required labels; the other prescriptions and the stress labels are diagnostics and never invalidate it
+    cen, epm = sel.get(MS_CENTRAL), sel.get('ep')
+    nom = dict(central_present=cen is not None, ep_present=epm is not None)
+    nom['central_complete'] = bool(cen and cen.get('required_complete')); nom['ep_complete'] = bool(epm and epm.get('required_complete'))
+    nom['central_min'] = cen.get('min_required') if cen else None; nom['ep_min'] = epm.get('min_required') if epm else None      # kept separate, never merged
+    nom['complete'] = bool(nom['central_complete'] and nom['ep_complete'])
+    nom['spread_central_minus_ep'] = (nom['central_min'] - nom['ep_min']) if (nom['central_min'] is not None and nom['ep_min'] is not None) else None
+    nom['stress_min_central'] = cen.get('min_stress') if cen else None
+    nom['diagnostic_prescriptions_min'] = {k: v.get('min_required') for k, v in sel.items() if k not in (MS_CENTRAL, 'ep')}
+    nom['tier_agreement'] = dict(zip(('CLEAN_MIN',), (bool(nom['complete'] and nom['central_min'] is not None and nom['ep_min'] is not None and min(nom['central_min'], nom['ep_min']) >= CLEAN_MIN),)))
+    # full-Yukawa validation is mandatory for a final witness (the top-only production RGEs are a cheap screen); minima kept separate for the central prescription and ep
+    def _yk(m): v = y.get(m); return bool(v and v.get('complete') is True and v.get('min') is not None)
+    nom['full_yukawa_central_complete'] = _yk(MS_CENTRAL); nom['full_yukawa_ep_complete'] = _yk('ep')
+    nom['full_yukawa_central_min'] = y.get(MS_CENTRAL, {}).get('min') if _yk(MS_CENTRAL) else None; nom['full_yukawa_ep_min'] = y.get('ep', {}).get('min') if _yk('ep') else None
+    nom['witness_eligible'] = bool(nom['complete'] and nom['full_yukawa_central_complete'] and nom['full_yukawa_ep_complete'])
+    a['nominal'] = nom
     t = rec.get('tree')
     if t: a['tree_complete'] = bool(t.get('complete')) and t.get('n_variants') == N_VARIANTS; a['tree_min'] = t.get('min')
     mg = rec.get('margins')

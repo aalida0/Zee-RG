@@ -72,6 +72,23 @@ def piece_matched(x, eta, p, kappa=1.0, cache=None, mode='ep'):
     return rec
 
 
+REQUIRED = tuple(p for p in CE.FULL if not p.startswith('qscale'))      # V6 P0.4: the 11 independently re-matched labels decide nominal completeness; the two qscale labels are stress
+CENTRAL = 'full-hpole-sym'
+
+
+def piece_matched_all(x, eta, kappa=1.0, mode='ep', labels=None, cache=None):
+    """records for all labels, computing each DISTINCT boundary problem once (labels that coincide after the clamping of the matching scale at m_t, rgstatus.boundary_signature,
+    are copied, with 'duplicate_of' recording the provenance); matching results are additionally cached by do_match"""
+    import rgstatus as RS
+    labels = list(CE.FULL if labels is None else labels); sc, c = bench.coup(x, eta); ml = min(sc['m1'], sc['mA'], sc['mH']); mh = max(sc['mH'], sc['mA'], sc['m2'])
+    out = {}; seen = {}
+    for p in labels:
+        sig = RS.boundary_signature(p, ml, mh)
+        if sig in seen: out[p] = dict(out[seen[sig]], duplicate_of=seen[sig]); continue
+        seen[sig] = p; out[p] = piece_matched(x, eta, p, kappa, cache=cache, mode=mode)
+    return out
+
+
 def summarize(res):
     """fail-closed summary: only variants whose result is a physical first failure or a ceiling (cert.variant_status) carry a scale.  Start failures, failed matchings, numerical stops
     (integration/nonfinite) and borderline BFB are counted separately; the finite prefix of a numerical stop is reported as numerical_prefix_min and never enters min_rematched/min_stress/complete."""
@@ -79,8 +96,12 @@ def summarize(res):
     ok = {p: v['log10Lambda'] for p, v in res.items() if CE.eligible(st[p]) and v['log10Lambda'] is not None}
     rem = [v for p, v in ok.items() if not res[p]['stress']]
     num = [res[p]['log10Lambda'] for p in res if st[p] in ('numerical_stop', 'unresolved') and res[p]['log10Lambda'] is not None]
-    return dict(min_rematched=min(rem) if rem else None, min_stress=min(ok.values()) if ok else None,
-                complete=len(ok) == len(res), n_defined=len(ok), n_variants=len(res),
+    req = [p for p in res if not res[p].get('stress')]; req_ok = {p: ok[p] for p in req if p in ok}
+    # V6: nominal completeness = every required (re-matched) label carries a scale from a physical first failure or a ceiling; the stress (qscale) labels cannot invalidate it
+    # min_required = minimum over the required labels; min_stress additionally includes the qscale stress labels; a numerical failure (match_failed, integration, borderline BFB) is not a physical boundary failure
+    return dict(min_rematched=min(rem) if rem else None, min_stress=min(ok.values()) if ok else None, min_required=min(req_ok.values()) if req_ok else None,
+                required_complete=bool(req) and len(req_ok) == len(req), n_required=len(req), n_distinct=len({r.get('duplicate_of', p) for p, r in res.items()}),
+                stress_complete=len(ok) == len(res), complete=bool(req) and len(req_ok) == len(req), n_defined=len(ok), n_variants=len(res),
                 n_match_failed=sum(s == 'match_failed' for s in st.values()), n_start_fail=sum(s == 'boundary_failure' for s in st.values()),
                 n_numerical=sum(s in ('numerical_stop', 'unresolved') for s in st.values()), numerical_prefix_min=min(num) if num else None, variant_status=st)
 
@@ -90,7 +111,7 @@ if __name__ == '__main__':
     inp = json.load(open(os.path.join(ROOT, 'results', 'benchmarks_input.json')))
     st = {('S%d' % i): d for i, d in enumerate(json.load(open(os.path.join(ROOT, 'results', 'campaign_starts.json'))))}
     d = inp[name] if name in inp else st[name]; x, eta = np.array(d['x'], float), np.array(d['eta'], float)
-    res = {p: piece_matched(x, eta, p, kappa, mode=mode) for p in CE.FULL}
+    res = piece_matched_all(x, eta, kappa, mode)
     S = summarize(res); S['min'] = S['min_stress']         # 'min' kept for older readers: minimum over the variants with a defined scale (see 'complete')
     sc, c = bench.coup(x, eta); tree = bench.margins(c)[0]
     outdir = os.environ.get('ZEE_OUT', os.path.join(ROOT, 'results', 'matching'))

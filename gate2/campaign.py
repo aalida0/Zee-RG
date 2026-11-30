@@ -75,6 +75,14 @@ def _tree_hash(path):
 def manifest():
     m = dict(code=CODE, data=DATA, run_id=os.environ.get('RUN_ID', 'dev'), python=sys.version.split()[0], numpy=np.__version__)
     m['env'] = {k: os.environ.get(k) for k in ('ZEE_INPUTS', 'ZEE_SUMM_LIMIT', 'CAMP_NPROP', 'CAMP_STORE', 'ZEE_REQUIRE_HIGGS', 'ZEE_NO_CONV', 'ZEE_HB_RATIO_MAX', 'CAMP_CMIN_FILE', 'CAMP_STARTS')}
+    from zee import bmixing as _BM, btaunu_rule as _BR, lfv_full as _LF
+    m['flavour_windows'] = dict(dF2_ratio=[_BM.R_MIN, _BM.R_MAX], Btaunu_ratio=[_BR.R_MIN, _BR.R_MAX], enforced=H.FLAVOUR_CUTS,
+                                dMs=dict(exp=_BM.DMS_EXP, sm=_BM.DMS_SM, sm_up=_BM.DMS_SM_UP, sm_dn=_BM.DMS_SM_DN, nsig=_BM.NSIG, mt=_BM.MT, mw=_BM.MW, note='leading-order boxes; SM CKM/f_Bs/bag in the quoted SM prediction'),
+                                Btaunu=dict(br_exp=_BR.BR_EXP, sig_exp=_BR.SIG_EXP, nsig=_BR.NSIG, fB=_BR.FB, dfB=_BR.DFB, vub=[_BR.VUB_LO, _BR.VUB_HI], tauB_ps=1.638, note='envelope over V_ub and f_B, not a calibrated combined CL'))
+    m['lfv'] = dict(validator='zee/lfv_full.py (dipole + photon/Z penguins + boxes)', omitted=list(H.OMITTED_LFV), limits={k: H.BOUNDS[k][0] for k in H.LFV_RECORD_KEYS if k in H.BOUNDS},
+                    cheap_equals_final=True, omitted_amplitudes_bounded=False)
+    m['chi2_window'] = dict(generation=AC.DCHI2_GEN, nested=list(AC.DCHI2_NESTED), higgssignals_margin=AC.DCHI2, note='sensitivity classes, not confidence levels; CMIN is an upper bound (global multistart under the final gates: NOT_RUN)')
+    m['rg'] = dict(bfb_tol=1e-6, scan_margin_policy=0.02, trilinear_thresholds='NOT_FROZEN', required_labels=11, central='full-hpole-sym')
     m['hw_scale'] = DF.HW_SCALE; m['higgs_init'] = HAVE_HIGGS; m['higgs_error'] = HIGGS_ERR
     m['collider_data'] = {d: _tree_hash(os.path.join(os.environ.get('ZEE_DATA', ''), d)) for d in ('hbdataset', 'hsdataset')} if os.environ.get('ZEE_DATA') else {}
     try:
@@ -128,8 +136,9 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     sc = e['sc']; o = e['obs']; info = dict(e=e)
     # every test is written so that NaN fails it (a comparison with NaN is False)
     if not (np.isfinite(e['chi2_acc']) and all(np.isfinite(v) for v in o.values())): return False, info, 'nonfinite'
-    if not (e['chi2_acc'] <= CMIN + AC.DCHI2) or e['pen'] != 0: return False, info, 'chi2'     # V2: measured quantities only; upper limits are the hard cuts below
+    if not (e['chi2_acc'] <= CMIN + AC.DCHI2_GEN) or e['pen'] != 0: return False, info, 'chi2'     # V2: measured quantities only; upper limits are the hard cuts below
     if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items() if k not in ('mu_3e', 'Cr_Au')): return False, info, 'limit'
+    if not all(H.window_ok(o).values()): return False, info, 'flavour'              # Delta m_Bs and B->tau nu windows (analytic, cheap)
     H.complete_lfv(o, list(x), eta)
     if not all(o[k] <= lim for k, (lim, z) in H.BOUNDS.items() if k in ('mu_3e', 'Cr_Au')): return False, info, 'limit_lfv'
     if not (H.yukawa_max(x, sc) < H.YUK_MAX): return False, info, 'yukawa'
@@ -183,6 +192,8 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
                masses=dict(m1=float(sc['m1']), m2=float(sc['m2']), mA=float(sc['mA']), mH=float(sc['mH']),
                tb=float(sc['tb']), cba=float(sc['cba']), phi=float(sc['phi'])), dy=info['dy'], vacuum=g['status'], vacuum_status=g['status'],
                low_energy_status='PASS', collider=('run' if 'col' in info else 'not run'))
+    rec['chi2_acc'] = float(e['chi2_acc']); rec['dchi2'] = float(e['chi2_acc'] - CMIN); rec['chi2_class'] = AC.chi2_class(float(e['chi2_acc']), CMIN)    # sensitivity class relative to the reference UPPER bound CMIN
+    rec['lfv'] = H.lfv_record(e['obs'])                               # V6 P0.2: per-limit value/limit/status; the omitted amplitudes keep conversion and mu->3e at PASS_INCLUDED/UNRESOLVED
     obs['h_tau_mu_fit'] = obs['h_tau_mu']                                # approximate fit-model value, kept for reference
     if 'col' in info:
         rec['col'] = dict(HB=bool(info['col']['HB_allowed']), HS=float(info['col']['HS_chi2']), h_tau_mu=float(info['col']['BR_h_tau_mu']))

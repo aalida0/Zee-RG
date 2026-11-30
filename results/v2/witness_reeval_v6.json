@@ -1,0 +1,169 @@
+{
+ "note": "V6 P0.6: the historical 5.62 witness re-evaluated with the frozen V6 gates (flavour windows as hard cuts, complete LFV validator, corrected two-ratio universality, vacuum search with quartic-scaled and charge-breaking starts, DY, HiggsTools); every gate result archived",
+ "x": [
+  5.972703190113446e-07,
+  -1.5351151768418247e-06,
+  -3.608340148076956e-06,
+  0.0015611222372986357,
+  -0.0010865844339120207,
+  0.0003764227539919761,
+  0.001397640908426414,
+  1.1118781524767356e-05,
+  0.000388212572460207,
+  -0.026216901217095582,
+  1.3736031253315828e-06,
+  -0.8394504071934015,
+  2.6974409691048384,
+  2.8946566728959664,
+  0.23351424493098633,
+  0.8238583490487428,
+  0.11331518939377795,
+  -0.07408491526521264,
+  -0.41519623063968086
+ ],
+ "eta": [
+  0.2,
+  0.10143175757569782,
+  -0.24155470093070955,
+  0.2,
+  0.027978609647755157,
+  0.3
+ ],
+ "cmin_reference": 5.61784033604182,
+ "status": "PASS",
+ "accepted": true,
+ "chi2": 5.6178401312592605,
+ "dchi2": -2.0478255979838877e-07,
+ "chi2_class": "D3.84",
+ "cuts": {
+  "domain": true,
+  "chi2": 1.0,
+  "penalty": true,
+  "lim_tau_mu_g": true,
+  "lim_tau_e_g": true,
+  "lim_mu_e_g": true,
+  "lim_tau_3mu": true,
+  "lim_tau_mumue": true,
+  "lim_da_e": true,
+  "lim_d_mu": true,
+  "lim_d_e": true,
+  "lim_h_tau_mu": true,
+  "lim_h_tau_e": true,
+  "lim_mu_3e": true,
+  "lim_m_beta": true,
+  "lim_Cr_Au_lo": true,
+  "lim_sum_m": true,
+  "win_dF2_ratio": true,
+  "win_Btaunu_ratio": true,
+  "hw_variants": true,
+  "yukawa_perturbative": true,
+  "bsgamma": true,
+  "DY": true,
+  "HB": true,
+  "HS": true,
+  "h_tau_mu": true,
+  "h_tau_e": true,
+  "rg_start": true,
+  "vacuum": true
+ },
+ "failed_cuts": [],
+ "lfv": {
+  "items": {
+   "mu_e_g": {
+    "value": 2.85482160474892e-14,
+    "limit": 1.5e-13,
+    "ratio": 0.19032144031659468,
+    "status": "PASS"
+   },
+   "tau_mu_g": {
+    "value": 1.705654913494081e-08,
+    "limit": 4.2e-08,
+    "ratio": 0.40610831273668596,
+    "status": "PASS"
+   },
+   "tau_e_g": {
+    "value": 3.8227127609176895e-12,
+    "limit": 3.3e-08,
+    "ratio": 0.00011583978063386938,
+    "status": "PASS"
+   },
+   "mu_3e": {
+    "value": 1.7588593028113117e-16,
+    "limit": 1e-12,
+    "ratio": 0.00017588593028113118,
+    "status": "PASS_INCLUDED"
+   },
+   "tau_3mu": {
+    "value": 5.196441290049416e-15,
+    "limit": 1.9e-08,
+    "ratio": 2.7349691000260084e-07,
+    "status": "PASS"
+   },
+   "tau_mumue": {
+    "value": 1.2641210258494548e-18,
+    "limit": 2.7e-08,
+    "ratio": 4.681929725368351e-11,
+    "status": "PASS"
+   },
+   "Cr_Au": {
+    "value": 1.2115554573692355e-16,
+    "limit": 7e-13,
+    "ratio": 0.00017307935105274793,
+    "status": "PASS_INCLUDED"
+   },
+   "h_tau_mu": {
+    "value": 0.00020204716624769604,
+    "limit": 0.0015,
+    "ratio": 0.13469811083179736,
+    "status": "PASS"
+   },
+   "h_tau_e": {
+    "value": 4.420801751716194e-08,
+    "limit": 0.002,
+    "ratio": 2.2104008758580968e-05,
+    "status": "PASS"
+   }
+  },
+  "omitted": [
+   "Higgs penguins (h, H, A scalar mu-e-S couplings x light-quark Yukawas)",
+   "scalar-quark overlaps S^(N) in mu-e conversion",
+   "Goldstone/gauge-loop pieces beyond the W-photon set",
+   "f-channel (|f| ~ 1e-6)"
+  ],
+  "complete_validator": true,
+  "overall": "UNRESOLVED"
+ },
+ "windows": {
+  "dF2_ratio": {
+   "value": 1.0394490507672367,
+   "window": [
+    0.8972222222222224,
+    1.1103125000000003
+   ]
+  },
+  "Btaunu_ratio": {
+   "value": 0.9999727821296446,
+   "window": [
+    0.5727956435237627,
+    2.1352833733810543
+   ]
+  }
+ },
+ "DY": "NOT_TESTED",
+ "vacuum": {
+  "status": "ok",
+  "n": 281,
+  "n_conv": 281,
+  "n_fail": 0,
+  "deepest": -0.03247015883127321,
+  "V_EW": -0.032470158831273195,
+  "ew_grad": 2.7755575615628914e-17
+ },
+ "unresolved": [],
+ "collider": {
+  "HB_allowed": true,
+  "HS_chi2": 151.28852588148033,
+  "BR_h_tau_mu": 0.00020291046799673917,
+  "BR_h_tau_e": 4.439690835662814e-08
+ }
+}

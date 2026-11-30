@@ -70,3 +70,34 @@ def test_offdiagonal_D_reaches_0p526_and_correction_size():
     z = np.zeros((3, 3), complex); D = z.copy(); D[1, 2] = D[2, 1] = 0.526                         # largest off-diagonal entries of the box
     R = UF.rate_ratio(2, 1, z, D, dict(phi=0.0, m1=100., m2=1e5, tb=1.0)); assert R > 1.0
     for M, lim in ((100., 0.2), (300., 5e-3), (500., 1e-3)): assert UF.rate_ratio(2, 1, z, D, dict(phi=0.0, m1=M, m2=1e5, tb=1.0)) - 1 < lim
+
+
+# ---------- V6 P0.3 ----------
+def test_sm_limit_all_ratios_and_gF_shift_cancels():
+    z = np.zeros((3, 3), complex); sc = dict(phi=0.3, m1=200., m2=900., tb=2.0)
+    R = UF.universality_full(z, z, sc); assert all(abs(v - 1.0) < 1e-14 for v in R.values())      # SM limit: every rate ratio is one
+    uni, dme = H.universality(z, sc, None); assert all(abs(v - 1.0) < 1e-14 for v in uni.values()) and abs(dme) < 1e-14
+    f = np.zeros((3, 3), complex); f[0, 2], f[2, 0] = 1e-3, -1e-3; D = np.zeros((3, 3), complex); D[1, 2] = D[2, 1] = 0.3
+    base, _ = H.universality(f, sc, D)
+    R = UF.universality_full(f, D, sc); lam = 1.0 + 3e-3                                           # a common shift of G_F (all three rates scale alike)
+    g = {k: np.sqrt(lam * v) for k, v in R.items()}
+    shifted = {"tm": g["te"] / g["me"], "te": g["tm"] / g["me"], "me": g["tm"] / g["te"]}
+    for k in ("tm", "te"): assert shifted[k] == pytest.approx(base[k], rel=1e-12)                  # the two independent ratios do not depend on the G_F extracted from mu decay
+
+
+def test_coherent_same_flavour_singlet_interference():
+    # singlet only, tau -> mu: the channel nu_tau nubar_mu is coherent with V-A, v = 1 - kappa y_ij y*_ji = 1 + kappa |y|^2 because y_ji = -y_ij (constructive, HG eqs. 3.28-3.33)
+    sc = dict(phi=0.0, m1=1e5, m2=150., tb=1.0); f = np.zeros((3, 3), complex); f[1, 2] = 0.05; f[2, 1] = -0.05; y = 2 * f
+    kap = (1 / sc['m2']**2) * np.sqrt(2) / (8 * UF.GF)                                                   # S_f at phi = 0
+    R = UF.rate_ratio(2, 1, f, np.zeros((3, 3), complex), sc)
+    coh = (1 + kap * abs(y[1, 2])**2)**2                                                          # the (a,b) = (j,i) channel
+    assert R == pytest.approx(coh, rel=1e-12) and R > 1.0
+
+
+def test_D_bound_complex_entries_real_and_imaginary_parts():
+    # |D_ij| <= 0.526 bounds the complex entry; the real and imaginary parts are each bounded by it, and the rate depends on |D|^2 only (for a single entry), so a phase does not change it
+    z = np.zeros((3, 3), complex); sc = dict(phi=0.0, m1=150., m2=1e5, tb=1.0)
+    r = []
+    for ph in (0.0, 0.7, np.pi / 2):
+        D = z.copy(); D[1, 2] = D[2, 1] = 0.526 * np.exp(1j * ph); r.append(UF.rate_ratio(2, 1, z, D, sc))
+    assert max(r) - min(r) < 1e-12 * max(r)

@@ -81,9 +81,12 @@ def global_search(c, sc, V=246.22, nstart=40, rng=None, gtol=1e-7, mass_scaled=T
     pew = np.zeros(10); pew[2] = 1.0
     _, gew = vgrad(pew, *args)
     out = dict(V_EW=float(vew), n=0, n_conv=0, n_fail=0, deepest=np.inf, p_deepest=None, ew_grad=float(np.abs(gew).max()), res_max=0.0, values=[])
-    scales = ((sc['MHp']/V, sc['M33']/V, abs(sc['mu'])/V) if mass_scaled else ())
+    qs = float(np.sqrt(max(np.abs(c).max(), 1e-3)))               # V6 P0.5: field excursions of order M/sqrt(lambda) and mu/sqrt(lambda) (units of v) are probed besides M/v and mu/v; radii are clipped to [0.3, 30] v
+    # (the clip is a search convention, not a bound: 30 v is not an upper limit on field excursions and 'ok' only means that no deeper minimum was found by this search)
+    scales = ((sc['MHp']/V, sc['M33']/V, abs(sc['mu'])/V, sc['MHp']/V/qs, sc['M33']/V/qs, abs(sc['mu'])/V/qs) if mass_scaled else ())
     for p0 in _starts(rng, nstart, scales):
         out['n'] += 1
+        out['n_charge_breaking'] = out.get('n_charge_breaking', 0) + int(abs(p0[8]) + abs(p0[9]) + abs(p0[0]) + abs(p0[1]) + abs(p0[4]) + abs(p0[5]) > 1e-12)   # starts with a charge-breaking component (h+, upper H1 and lower H2 components)
         with np.errstate(all='ignore'):
             r = minimize(vgrad, p0, args=args, jac=True, method='L-BFGS-B', options={'maxiter': 3000, 'gtol': gtol, 'ftol': 1e-15})
         if not np.isfinite(r.fun) or not np.all(np.isfinite(r.x)):

@@ -185,3 +185,15 @@ def test_mu3e_gram_matches_direct_dalitz_integration():
     # partial sets (missing keys) and a pure dipole
     a, b = M.width({("L", "L"): 3e-12}, {}), M.width_direct({("L", "L"): 3e-12}, {})
     assert abs(a - b) <= 1e-9*abs(b)
+
+
+def test_lfv_record_statuses():
+    import os, json
+    from zee import hgmodel as H
+    d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'results', 'v2', 'witness_gate_record.json')))
+    ob = H.evaluate(list(d['x']), 'NO', eta=np.array(d['eta']))['obs']
+    r = H.lfv_record(ob)
+    assert r['complete_validator'] and r['items']['mu_3e']['limit'] == 1.0e-12 and r['items']['Cr_Au']['limit'] == 7e-13
+    assert r['items']['mu_3e']['status'] == 'PASS_INCLUDED' and r['overall'] == 'UNRESOLVED'          # omitted amplitudes not bounded: never a full PASS
+    ob2 = dict(ob, mu_e_g=10 * H.BOUNDS['mu_e_g'][0]); assert H.lfv_record(ob2)['overall'] == 'FAIL'
+    ob3 = dict(ob, lfv_omitted_bounded=1.0); assert H.lfv_record(ob3)['overall'] == 'PASS'

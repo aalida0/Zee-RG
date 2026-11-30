@@ -220,3 +220,19 @@ def test_hw_set4_matches_gm2calc():
     finally:
         D.HW_SCALE = 1.0
         import importlib; importlib.reload(D)
+
+
+def test_texture_barr_zee_and_HW_classes_vanish_for_mu_e():
+    """V6 P1: in the HG texture Lambda_{e mu} = D_{e mu} = 0, so the Barr-Zee classes (fermion, W, charged-scalar loops) and the H+- W-+ gamma set return zero for mu <-> e; the one-loop
+    neutral and charged-scalar terms are the whole mu -> e gamma amplitude, while the same classes are nonzero for the tau transitions."""
+    import os, json
+    from zee import hgmodel as H
+    d = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'results', 'v2', 'witness_gate_record.json')))
+    x = list(d['x']); eta = np.array(d['eta']); sc = H.scalar_sector(x); f, Y = H.unpack(x); Lam, Dd = H.lepton_couplings(Y, sc)
+    mass = {"h": H.MH, "H": sc["mH"], "A": sc["mA"]}; l7, l8, l10 = eta[1], eta[2], eta[4]
+    from zee import dipfull as DF
+    AL, AR, P = DF.amplitudes(Lam, mass, f, Dd, sc, DF.charged_trilinears(sc, l7, l8, l10), parts=True)
+    for cls in ("bzf", "bzW", "bzC", "bzHW"):
+        for ij in ((0, 1), (1, 0)):
+            assert abs(P[cls][0][ij]) < 1e-30 and abs(P[cls][1][ij]) < 1e-30
+    assert any(abs(P[cls][1][0, 2]) > 0 or abs(P[cls][0][0, 2]) > 0 for cls in ("bzf", "bzW", "bzC", "bzHW"))      # nonzero for tau -> e

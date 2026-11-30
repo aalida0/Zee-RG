@@ -44,3 +44,24 @@ def test_numerical_and_borderline_stops_have_no_scale():
 def test_no_mutable_default_cache():
     import inspect
     assert inspect.signature(MS.piece_matched).parameters['cache'].default is None
+
+
+def test_v6_required_labels_decide_nominal_completeness_and_duplicates_counted_once():
+    assert len(MS.REQUIRED) == 11 and all(not p.startswith('qscale') for p in MS.REQUIRED)
+    res = {p: dict(log10Lambda=12.0, fail='unitarity', stress=p.startswith('qscale')) for p in MS.CE.FULL}
+    res['qscale_0.9'] = dict(log10Lambda=None, fail='match_failed', stress=True)              # a failed stress label
+    S = MS.summarize(res)
+    assert S['required_complete'] and S['complete'] and not S['stress_complete'] and S['min_required'] == 12.0 and S['n_required'] == 11   # stress cannot invalidate the nominal result
+    res['match_x2'] = dict(log10Lambda=None, fail='match_failed', stress=False)                # a failed required label does
+    S2 = MS.summarize(res); assert not S2['required_complete'] and S2['n_match_failed'] == 2
+    dup = {p: dict(log10Lambda=12.0, fail='unitarity', stress=False) for p in ('default', 'match_x0.5', 'match_x1')}; dup['match_x1']['duplicate_of'] = 'match_x0.5'
+    assert MS.summarize(dup)['n_distinct'] == 2
+
+
+def test_v6_witness_requires_full_yukawa():
+    import validate_finalist as VF
+    mk = lambda m: {p: dict(log10Lambda=m, fail='unitarity', stress=p.startswith('qscale')) for p in MS.CE.FULL}
+    rec = {'matching': {k: dict(MS.summarize(mk(11.0)), bfb_margin_min=0.05) for k in VF.MODES}}
+    assert VF.assess(rec)['nominal']['complete'] and not VF.assess(rec)['nominal']['witness_eligible']
+    rec['yukawa'] = {k: dict(min=11.0, complete=True, n_variants=13, variants={}) for k in ('ep', VF.MS_CENTRAL)}
+    assert VF.assess(rec)['nominal']['witness_eligible']

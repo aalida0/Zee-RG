@@ -109,10 +109,26 @@ def hard_limits():
     return d
 
 
+M_EE_CLASS = 0.122   # eV: upper end of the KamLAND-Zen 800 range 28-122 meV (arXiv:2406.11438); classification only (nuclear-matrix-element dependent); BOUNDS['m_ee'] is the older value used only by the smooth guide surrogate
+FLAVOUR_CUTS = _os.environ.get("ZEE_FLAVOUR_CUTS", "1") == "1"   # V6: the Delta m_Bs and B->tau nu windows are requirements (hard cuts), not classes
+
+
+def window_limits():
+    """two-sided analytic windows imposed as hard cuts: observable -> (low, high).  Delta m_Bs/SM in [0.897, 1.110] (2 sigma of the stated asymmetric SM uncertainty, not a calibrated combined CL);
+    B -> tau nu / SM in the frozen 2 sigma rule of zee/btaunu_rule.py (measured vs the SM envelope over V_ub and f_B)"""
+    from . import bmixing as _BM, btaunu_rule as _BR
+    return {"dF2_ratio": (_BM.R_MIN, _BM.R_MAX), "Btaunu_ratio": (_BR.R_MIN, _BR.R_MAX)} if FLAVOUR_CUTS else {}
+
+
+def window_ok(ob):
+    """{name: bool}; NaN fails"""
+    return {k: bool(lo <= ob[k] <= hi) for k, (lo, hi) in window_limits().items() if k in ob}
+
+
 def classify(ob):
     """classification flags of a point (not cuts): cosmology and 0nubb"""
     c = {"sum_m_le_%g" % s: bool(ob["sum_m"] <= s) for s in SUMM_CLASSES}
-    c["m_ee_le_limit"] = bool(ob["m_ee"] <= BOUNDS["m_ee"][0])
+    c["m_ee_le_limit"] = bool(ob["m_ee"] <= M_EE_CLASS)
     if STAT_V2 and "dF2_ratio" in ob:
         c["bsg_linear_ok"] = bool(ob.get("bsg_linear_ok", True))   # linearised B->X_s gamma formula controlled (|DC7|,|DC8| <= 0.1); the cut is still applied, the class flags uncontrolled LO
         from . import btaunu_rule as _BR
@@ -331,6 +347,27 @@ def complete_lfv(ob, x, eta):
     return ob
 
 
+LFV_RECORD_KEYS = ("mu_e_g", "tau_mu_g", "tau_e_g", "mu_3e", "tau_3mu", "tau_mumue", "Cr_Au", "h_tau_mu", "h_tau_e")
+OMITTED_LFV = ("Higgs penguins (h, H, A scalar mu-e-S couplings x light-quark Yukawas)", "scalar-quark overlaps S^(N) in mu-e conversion", "Goldstone/gauge-loop pieces beyond the W-photon set", "f-channel (|f| ~ 1e-6)")
+
+
+def lfv_record(ob):
+    """V6 P0.2: per-candidate LFV record.  Every limit (BOUNDS) with the value, ratio and status of the INCLUDED amplitudes (PASS/FAIL).  mu->3e and conversion are further
+    marked UNRESOLVED_OMITTED while the omitted amplitudes (OMITTED_LFV) are neither computed nor bounded: 'included amplitudes pass' is not the full constraint.
+    overall: FAIL if any included limit fails; UNRESOLVED if none fails but a omitted-amplitude control is open; PASS only if the control is done (ob['lfv_omitted_bounded'] == 1)."""
+    rec = {}; fail = False
+    for k in LFV_RECORD_KEYS:
+        if k not in ob: continue
+        lim = BOUNDS[k][0]; v = float(ob[k]); st = "PASS" if (np.isfinite(v) and v <= lim) else "FAIL"
+        fail |= st == "FAIL"
+        rec[k] = dict(value=v, limit=lim, ratio=v / lim, status=st)
+    for k in ("mu_3e", "Cr_Au"):
+        if k in rec and rec[k]["status"] == "PASS": rec[k]["status"] = "PASS_INCLUDED" if ob.get("lfv_omitted_bounded", 0.0) != 1.0 else "PASS"
+    open_ = ob.get("lfv_omitted_bounded", 0.0) != 1.0
+    return dict(items=rec, omitted=list(OMITTED_LFV), complete_validator=bool(ob.get("lfv_complete", 0.0) == 1.0),
+                overall="FAIL" if fail else ("UNRESOLVED" if open_ else "PASS"))
+
+
 def evaluate(x, ordering="NO", with_stu=True, eta=None):
     """eta = (l2, l7, l8, l9, l10, lh): free quartics entering R_gamma_gamma and the charged-scalar Barr-Zee loops
     (None = HG slice, l7 = l8 = l10 = 0). The same chi2 is used for search, acceptance and reporting."""
@@ -481,6 +518,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
         if with_stu: res_acc += list(np.linalg.solve(np.linalg.cholesky(STU_COV), np.array(stu_v) - STU_C))
         res_acc.append(np.sqrt(1e3 * sc["pen"]))
         res_acc += [30.0 * max(0.0, ob[k] / lim - 1.0) for k, lim in hl.items()]
+        res_acc += [30.0 * max(0.0, lo / ob[k] - 1.0, ob[k] / hi - 1.0) for k, (lo, hi) in window_limits().items()]
     else: res_acc = res
     return dict(chi2=total, chi2_acc=chi_acc, res_acc=np.array(res_acc, float), nat=nat, chi_osc=chi_osc, chi_bounds=chi_b, chi_univ=chi_u, chi_stu=chi_stu, chi_higgs=chi_h,
                 pen=sc["pen"], res=np.array(res, float), obs=ob, sc=sc, osc=osc, stu=stu_v, mus=mus, rgg=rgg)

@@ -268,7 +268,7 @@ def main():
             import bench as _B
             try: _c = _B.coup(x, eta)[1]; _vb = float(_B.margins(_c)[0]); _lh = float(_c[10])
             except Exception: _vb = _lh = -1.0                       # margin not computable: ranked last (never a robust witness)
-            cache[k] = dict(margin=min(_vb, _lh), vred_margin=_vb, lam_h=_lh, status=r['status'], failed=r.get('failed_cuts'), nominal_pass=(r['status'] == 'PASS'), reach_class=rc, chi2=r['chi2'],
+            cache[k] = dict(margin=min(_vb, _lh), vred_margin=_vb, lam_h=_lh, status=r['status'], failed=r.get('failed_cuts'), nominal_pass=(r['status'] == 'PASS'), reach_class=rc, chi2=r['chi2'], chi2_class=r.get('chi2_class'), lfv_overall=(r.get('lfv') or {}).get('overall'),
                             reach_valid=bool(np.isfinite(cs) and cs > 0 and rc in ('physical_failure', 'ceiling')), cs=float(cs), x=list(map(float, x)), eta=list(map(float, eta)),
                             numerical_stops=sorted({v['fail'] for v in cd.values() if v['fail'] in ('integration', 'nonfinite')}),
                             obs={**{kk: r['obs'][kk] for kk in ('mu_e_g', 'tau_mu_g', 'tau_e_g')}, 'h_tau_mu': r.get('collider', {}).get('BR_h_tau_mu', r['obs']['h_tau_mu'])})
@@ -280,7 +280,7 @@ def main():
         ok = raw['nominal_pass'] and (True if logL < -0.5 else (raw['reach_valid'] and (logL < 0.5 or raw['cs'] >= logL)))
         return dict(group=group, logL=logL, status=raw['status'], failed=raw['failed'], screen13=(raw['cs'] if raw['reach_valid'] else None), prefix_screen13=(raw['cs'] if raw['reach_class'] == 'numerical_stop' and raw['cs'] > 0 else None),
                     reach_class=raw['reach_class'], nominal_pass=raw['nominal_pass'], reach_valid=raw['reach_valid'], start_fail=(raw['reach_class'] == 'boundary_failure'), numerical_stops=raw['numerical_stops'],
-                    meets_cutoff=bool(ok), chi2=raw['chi2'], provenance=prov, obs=raw['obs'], x=raw['x'], eta=raw['eta'])
+                    meets_cutoff=bool(ok), chi2=raw['chi2'], chi2_class=raw.get('chi2_class'), lfv_overall=raw.get('lfv_overall'), provenance=prov, obs=raw['obs'], x=raw['x'], eta=raw['eta'])
     members = collections.defaultdict(list)               # group -> [(point, logL, provenance)]; the same input may belong to several groups
     for j in J:                                           # best AND the archive of the last accepted improvements: a candidate whose final revalidation fails is replaced by its predecessors
         grp = '%s|%g' % (j['mode'], j['logL'])
@@ -295,10 +295,11 @@ def main():
         for n_, (b, lg, pvs) in enumerate(dedup_group(L_, key)):       # distinct full vectors only; keep verifying beyond TOPK until TOPK distinct passing witnesses are found or the (capped) list is exhausted
             if n_ >= TOPK*6 or (n_ >= TOPK*3 and npass >= TOPK): break
             m_ = member(raw_verify(b), k, lg, pvs[0]); m_['all_provenance'] = pvs; res['verified'].append(m_); npass += bool(m_['meets_cutoff'])
+    dwell = {}
     pool = {}; pool_src = {}                              # distinct visited states of the sample chains: all memberships (logL of every chain that visited them) are retained
     for j in J:
         if j['mode'] != 'sample': continue
-        for p in j['series']: pool.setdefault(key_of(p), (p, set()))[1].add(j['logL']); pool_src.setdefault(key_of(p), set()).add((j['start'], j['seed']))
+        for p in j['series']: pool.setdefault(key_of(p), (p, set()))[1].add(j['logL']); pool_src.setdefault(key_of(p), set()).add((j['start'], j['seed'])); dwell[key_of(p)] = dwell.get(key_of(p), 0) + 1   # V6: expensive validation is done once per exact key; the dwell count (stored visits) is retained
     states = list(pool.values())
     chosen = {}                                           # purposeful extremes: best rate per observable among gate-passing stored states, highest screening reach, plus random representatives
     for obs_ in ('mu_e_g', 'tau_mu_g', 'tau_e_g', 'h_tau_mu'):
@@ -309,8 +310,8 @@ def main():
     for p, ls in sorted([t for t in states if t[0].get('cert')], key=lambda t: -t[0]['cert']['min'])[:5]: chosen.setdefault(key_of(p), (p, ls, 'sample-extreme:reach'))
     for i in (rng.choice(len(states), size=min(NS, len(states)), replace=False) if states else []): chosen.setdefault(key_of(states[i][0]), (states[i][0], states[i][1], 'sample-random'))
     for p, ls, why in chosen.values():
-        for lg in sorted(ls): res['verified'].append(member(raw_verify(p), 'sample', lg, dict(kind=why, starts=sorted({a for a, b in pool_src.get(key_of(p), ())}), seeds=sorted({b for a, b in pool_src.get(key_of(p), ())}))))
-    res['n_verified_distinct'] = len(cache); res['n_verified'] = len(res['verified']); res['n_pass'] = sum(v['meets_cutoff'] for v in res['verified'])
+        for lg in sorted(ls): res['verified'].append(member(raw_verify(p), 'sample', lg, dict(kind=why, dwell=dwell.get(key_of(p)), starts=sorted({a for a, b in pool_src.get(key_of(p), ())}), seeds=sorted({b for a, b in pool_src.get(key_of(p), ())}))))
+    res['dwell_counts_total'] = int(sum(dwell.values())); res['n_verified_distinct'] = len(cache); res['n_verified'] = len(res['verified']); res['n_pass'] = sum(v['meets_cutoff'] for v in res['verified'])
     # finalists: eligibility is judged on the verified scale of each DISTINCT point (valid for every cutoff it reaches), not on the cutoff of the job that produced it
     good = {}
     for k_, raw in cache.items():

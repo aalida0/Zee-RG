@@ -21,7 +21,20 @@ _HSREF = {125.5: 153.72, 125.13: 152.05}     # SM-like HiggsSignals chi2 (gate2/
 if round(H.MH, 2) in _HSREF: HSREF = _HSREF[round(H.MH, 2)]
 else:
     import hsref as _hsref; HSREF = round(_hsref.sm_like_chi2(H.MH), 2)
-DCHI2 = 3.84; H_TAU_E = 0.0020; H_TAU_MU = H.H_TAU_MU_LIMIT
+DCHI2 = 3.84                      # HiggsSignals margin of the gate (unchanged) and the tightest nested class
+DCHI2_GEN = 10.0                  # V6 P0.6: generation window of chi2_acc above the reference; nested classes below are SENSITIVITY classes (not confidence levels), assigned after final validation
+DCHI2_NESTED = (3.84, 6.0, 10.0)
+
+
+def chi2_class(chi2, cmin):
+    """tightest nested class of Delta chi2 = chi2 - cmin: 'D3.84', 'D6', 'D10' or None (outside the generation window)"""
+    d = chi2 - cmin
+    for lim, nm in ((3.84, 'D3.84'), (6.0, 'D6'), (10.0, 'D10')):
+        if d <= lim: return nm
+    return None
+
+
+H_TAU_E = 0.0020; H_TAU_MU = H.H_TAU_MU_LIMIT
 # HiggsSignals reference: the SM-like value of the same dataset and tool (159 observables; 153.72 at 125.5 GeV, 152.05 at the PDG 2026 mass 125.13 GeV); a point passes if it is not worse than the SM-like value by more than 3.84
 SQ4PI = np.sqrt(4*np.pi)
 FMAX = 0.1                                   # |f|, |Y2| components (declared domain of the paper)
@@ -55,9 +68,10 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     if dom:
         return dict(status='FAIL', accepted=False, chi2=float('nan'), cuts=cuts, domain_violations=dom, unresolved=unresolved)
     e = H.evaluate(list(x), 'NO', eta=eta); sc = e['sc']; o = e['obs']
-    cuts.update({'chi2': e['chi2_acc'] <= cmin + DCHI2, 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
+    cuts.update({'chi2': e['chi2_acc'] <= cmin + DCHI2_GEN, 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
     HARD = H.hard_limits()
     cuts.update({'lim_' + k: bool(o[k] <= lim) for k, lim in HARD.items()})
+    cuts.update({'win_' + k: v for k, v in H.window_ok(o).items()})        # V6: Delta m_Bs and B->tau nu windows are requirements
     # robustness against the H+-W-+ gamma set (transcription not independently verified): all hard limits must also hold with the set
     # switched off and with its overall sign reversed
     hw_ok = True
@@ -76,6 +90,7 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
         failed = [k for k, v in cuts.items() if not v]
         rec['status'] = 'FAIL' if failed else ('UNRESOLVED' if unresolved else 'PASS')
         rec['accepted'] = rec['status'] == 'PASS'; rec['failed_cuts'] = failed
+        rec['chi2_class'] = chi2_class(rec['chi2'], cmin); rec['dchi2'] = rec['chi2'] - cmin; rec['lfv'] = H.lfv_record(o)      # V6: nested sensitivity class (not a CL) and the per-limit LFV record
         return rec
     # Drell-Yan screen: needs only the charged-scalar branching ratios (zee/chargedbr.py), so it runs without HiggsTools
     cbr = CB.widths_and_brs(x, eta); br = cbr['BR']

@@ -24,7 +24,7 @@ def test_chain_gate_rejects_chi2_outside_window():
     import campaign as C
     x, eta = _w(); y = x.copy(); y[0] = 0.09 if abs(x[0]) < 0.05 else 0.0
     ok, info, why = C.stage_gate(y, eta, 6.0)
-    assert not ok and why in ('chi2', 'limit', 'limit_lfv', 'higgs', 'yukawa', 'dy', 'bsg', 'hw', 'domain', 'nonfinite')
+    assert not ok and why in ('chi2', 'limit', 'limit_lfv', 'higgs', 'yukawa', 'dy', 'bsg', 'hw', 'domain', 'nonfinite', 'flavour')
 
 
 def test_chain_gate_includes_vacuum_test():
@@ -32,3 +32,12 @@ def test_chain_gate_includes_vacuum_test():
     x, eta = _w()
     ok, info, why = C.stage_gate(x, eta, 6.0)
     assert ok and info.get('vac_gate') == 'ok'
+
+
+def test_vacuum_search_probes_charge_breaking_and_quartic_scaled_radii():
+    from zee import hgmodel as H, vac
+    import accept as AC
+    x, eta = _w(); e = H.evaluate(list(x), 'NO', eta=eta); c = AC.quartics(e['sc'], eta)
+    g = vac.global_search(c, e['sc'], nstart=20, rng=np.random.default_rng(3))
+    assert g['n_charge_breaking'] >= 10 and g['status'] == 'ok'
+    r1 = vac._starts(np.random.default_rng(0), 20, scales=(5.0,)); r2 = vac._starts(np.random.default_rng(0), 20, scales=(5.0, 1.7)); assert len(r2) > len(r1)
