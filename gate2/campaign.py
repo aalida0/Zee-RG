@@ -104,7 +104,10 @@ def clean(o):
 
 KEEP = ('mu_e_g', 'tau_mu_g', 'tau_e_g', 'h_tau_mu', 'd_e', 'sum_m', 'mu_3e')
 CMIN_FILE = os.environ.get('CAMP_CMIN_FILE', os.path.join(ROOT, 'results', 'v2', 'ref_polish.json'))    # V2 reference: an UPPER bound on the minimum of chi2_acc over the hard-cut region (not a certified minimum)
-CMIN = float(json.load(open(CMIN_FILE))['best']['chi2'])
+_reference = json.load(open(CMIN_FILE))
+CMIN = float(_reference['best']['chi2'])
+if os.environ.get('ZEE_V7_PILOT') and _reference.get('status') != 'FEASIBLE_REFERENCE':
+    raise RuntimeError('V7 pilot requires a freshly validated reference file')
 
 
 def coarse_reach(info):
@@ -156,7 +159,7 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     c = AC.quartics(sc, eta); t0 = np.log(min(sc['m1'], sc['mA'], sc['mH']))
     Lf, why = L.lam_valid(c, t0, -sc['tb'], status=True); info['Lf'] = float(Lf); info['Lf_status'] = why
     if why in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') or not (c[10] > 0 and L._bfb(c) > 1e-6): return False, info, 'rg_start'
-    if logL >= 0 and (why == 'integration' or not (Lf >= logL)): return False, info, 'cutoff'
+    screen_reject = logL >= 0 and (why == 'integration' or not (Lf >= logL))
     # prefilter against the certification variants that move the reach most: boundary quartics x1.1 and x0.9 (coarse grid, ~0.05 s each)
     for kq in ((1.1, 0.9) if rescaled else ()):
         Lk, whyk = L.lam_valid(c * kq, t0, -sc['tb'], status=True)
@@ -166,6 +169,7 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     g = vac.global_search(c, sc, nstart=80, rng=np.random.default_rng(11))       # tree-level vacuum test in the gate (pilot 1: 11 of 119 stored states had a deeper minimum, the chain had walked through them); cheap, run last
     info['vac_gate'] = g['status']
     if g['status'] != 'ok': return False, info, 'vacuum'
+    if screen_reject: return False, info, 'cutoff'
     return True, info, 'ok'
 
 
@@ -202,6 +206,10 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
             st_, det_ = RS.stress_status(fails, scl, logL if logL is not None else -np.inf, ml_, mh_); rec['stress'] = st_
             rec['n_distinct_variants'] = len(RS.unique_variants(ml_, mh_, list(fails)))
         except Exception as ex: rec['nominal'] = rec['stress'] = 'ERROR:' + type(ex).__name__
+    rec['stress'] = 'NOT_RUN'  # the cheap certificate does not include artificial stress variants
+    rec['matching_status'] = 'NOT_RUN'
+    rec['delta_mu_e'] = float(e['obs']['delta_mu_e'])
+    rec['sensitivity_classes'] = [k for k in (3.84, 6., 10.) if rec['delta_chi2'] <= k]
     rec['lfv_omitted_status'] = 'UNRESOLVED'
     rec['lfv_full'] = {k_: float(e['obs'][k_]) for k_ in ('mu_3e', 'Cr_Au', 'Cr_Al', 'Cr_Ti') if k_ in e['obs']}
     return rec

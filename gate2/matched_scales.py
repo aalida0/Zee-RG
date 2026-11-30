@@ -48,7 +48,7 @@ def match_valid(m):
 
 
 def piece_matched(x, eta, p, kappa=1.0, cache=None, mode='ep'):
-    sc, c = bench.coup(x, eta); r = -sc['tb']; ml = min(sc['m1'], sc['mA'], sc['mH']); mu0, g0, scale = ml, G0, 1.0
+    sc, c = bench.coup(x, eta); r = -sc['tb']; ml = min(sc['m1'], sc['mA'], sc['mH']); mu0, scale = max(172.5, ml), 1.0; g0 = bench.sm_run(mu0)
     if p.startswith('match_'): mu0 = max(172.5, ml*float(p.split('_x')[1])); g0 = bench.sm_run(mu0)
     elif p.startswith('matchH'): mu0 = max(172.5, max(sc['mH'], sc['mA'], sc['m2'])*float(p.split('_x')[1])); g0 = bench.sm_run(mu0)
     elif p.startswith('qscale'): scale = float(p.split('_')[1])

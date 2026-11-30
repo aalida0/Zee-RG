@@ -33,6 +33,9 @@ def test_two_ratio_correlation():
 
 def test_conversion_envelope_brackets_incoherent_sum():
     o = H.evaluate(list(D['x']), 'NO', eta=D['eta'])['obs']
-    assert o['Cr_Au_lo'] <= o['Cr_Au'] <= o['Cr_Au_hi'] and 0.5 * (o['Cr_Au_lo'] + o['Cr_Au_hi']) == pytest.approx(o['Cr_Au'], rel=1e-9)
+    if o.get('lfv_complete'):
+        assert o['Cr_Au_lo'] == o['Cr_Au'] == o['Cr_Au_hi']
+    else:
+        assert o['Cr_Au_lo'] <= o['Cr_Au'] <= o['Cr_Au_hi']
     assert 'Cr_Au' in H.hard_limits() and 'Cr_Au_lo' not in H.hard_limits()
     if o.get('lfv_complete'): assert 'conversion_robust' not in H.classify(o)

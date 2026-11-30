@@ -10,6 +10,7 @@ _A = np.linspace(0, 1, 81); _R = np.linspace(0, 1, 41); _P = np.linspace(0, 2*np
 _G = np.meshgrid(_A, _R, _P, indexing='ij'); _G = np.stack([g.ravel() for g in _G], -1)
 def vred(c, q):
     l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, lh = c
+    l1, l2, l3, l4, l8, l9, lh = (float(np.real(a)) for a in (l1, l2, l3, l4, l8, l9, lh))
     a, r, ph = q[..., 0], q[..., 1], q[..., 2]; x = a; y = 1 - a
     z = np.sqrt(np.clip(a*(1-a), 0, None)) * r * np.exp(1j*ph)
     v2 = 0.5*l1*x**2 + 0.5*l2*y**2 + l3*x*y + l4*abs(z)**2 + (l5*z**2).real + 2*((l6*x + l7*y)*z).real
@@ -29,6 +30,8 @@ def _basis(q):
 _TB = {}
 def vred_grid(c, coarse):
     """vred on the fixed grid via precomputed basis arrays (identical values, ~10x faster)"""
+    if np.iscomplexobj(c) and np.any(np.imag(c) != 0): return vred(c, _Gc if coarse else _G)
+    c = np.real(c)
     if coarse not in _TB: _TB[coarse] = _basis(_Gc if coarse else _G)
     T, U = _TB[coarse]; l = np.asarray(c, float); lh = l[10]
     v2 = T @ l[:7]; B = U @ l[7:10]

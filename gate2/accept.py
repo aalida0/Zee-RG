@@ -31,6 +31,7 @@ ETA_MAX = 3.0                                # |free quartics|
 def in_domain(x, eta):
     """Declared parameter domain; returns list of violated items (empty = inside)."""
     x = np.asarray(x, float); eta = np.asarray(eta, float); bad = []
+    if x.shape != (19,) or eta.shape != (6,): return ['shape']
     if not np.all(np.isfinite(x)) or not np.all(np.isfinite(eta)): return ['nonfinite']
     if np.abs(x[:11]).max() > FMAX*(1 + 1e-9): bad.append('yukawa>%g' % FMAX)
     if not (np.log(0.3) - 1e-9 <= x[11] <= np.log(H.TB_MAX) + 1e-9): bad.append('tanb')

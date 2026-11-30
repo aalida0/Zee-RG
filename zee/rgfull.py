@@ -9,16 +9,26 @@ from . import rge, rgeq
 NU, E, EC, TL, BL, TC, BC = 0, 3, 6, 9, 12, 15, 18
 NF = 21
 NC = 11
-_Ts = None
+_Ts = {}
+IMAG_IDX = np.array([4, 5, 6, 9])  # Im(lambda5,6,7,10)
 
 
-def _quartic_basis():
-    global _Ts
-    if _Ts is None:
+def quartic_c(q):
+    q = np.asarray(q)
+    if len(q) == 11: return q
+    if len(q) != 15: raise ValueError('quartic state length')
+    c = q[:11].astype(complex); c[IMAG_IDX] += 1j*q[11:]
+    return c
+
+
+def _quartic_basis(complex_flow=False):
+    if complex_flow not in _Ts:
         Ts = [rgeq.tensor_from(np.eye(NC)[i]) for i in range(NC)]
+        if complex_flow:
+            Ts += [rgeq.tensor_from(1j*np.eye(NC)[i]) for i in IMAG_IDX]
         M = np.array([t.ravel() for t in Ts]).T
-        _Ts = (Ts, M, np.linalg.pinv(M))
-    return _Ts
+        _Ts[complex_flow] = (Ts, M, np.linalg.pinv(M))
+    return _Ts[complex_flow]
 
 
 def build_Y(Y1, Y2, f, yt, rt, yb, rb):
@@ -81,7 +91,7 @@ def rhs(t, z, return_resid=False):
     df = (G - G.T)/4           # the tensor entry is y^{nu_i e_j} = f_ij - f_ji = 2 f_ij (antisymmetric f): beta_f = antisymmetric part of G / 2 (report v11 fix; was G)
     dyt = Tk[1][TC, TL].real; drt = Tk[3][TC, TL].real
     dyb = Tck[1][BC, BL].real; drb = Tck[3][BC, BL].real
-    Ts, M, pinv = _quartic_basis()
+    Ts, M, pinv = _quartic_basis(len(c) == 15)
     lam = sum(ci*Ti for ci, Ti in zip(c, Ts))
     dq = rgeq.quartic_beta(lam, Y, g)
     dc = pinv @ dq.ravel()
@@ -92,4 +102,4 @@ def rhs(t, z, return_resid=False):
 
 def yukawa_max(z):
     g, yt, rt, yb, rb, Y1, Y2, f, c = unpack(z)
-    return max(abs(yt), abs(rt), abs(yb), abs(rb), np.abs(Y1).max(), np.abs(Y2).max(), 2*np.abs(f).max())
+    return max(abs(yt), abs(rt), abs(yb), abs(rb), np.linalg.norm(Y1, 2), np.linalg.norm(Y2, 2), 2*np.linalg.norm(f, 2))

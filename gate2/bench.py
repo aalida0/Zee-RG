@@ -28,7 +28,7 @@ def fails(c, with_margins=False):
     (unresolved) and counts as a failure for the cutoff (fail closed)."""
     if not np.all(np.isfinite(c)): return ('nonfinite', None) if with_margins else 'nonfinite'
     vb, u, mx = margins(c)
-    why = ('BFB' if vb < -BFB_TOL else None) or ('BFB?' if vb < BFB_TOL else None) or ('unitarity' if u > 8*np.pi else None) or ('perturbativity' if mx > CM else None)
+    why = ('BFB' if c[10] <= 0 or vb < -BFB_TOL else None) or ('BFB?' if vb < BFB_TOL else None) or ('unitarity' if u > 8*np.pi else None) or ('perturbativity' if mx > CM else None)
     return (why, (vb, u, mx)) if with_margins else why
 def trajectory(c0, t0, r, g, n_per_dec=100, rtol=1e-8):
     z0 = np.concatenate([g, c0]); grid = np.append(np.arange(t0, LOG16, np.log(10)/n_per_dec), LOG16)   # endpoint included

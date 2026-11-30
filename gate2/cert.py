@@ -21,6 +21,7 @@ G0 = np.array([0.36, 0.64, 1.05, 0.88]); LOG16 = np.log(1e16)
 
 def _bad(c):
     if not np.all(np.isfinite(c)): return 'nonfinite'
+    if np.real(c[10]) <= 0: return 'BFB'
     if np.abs(c).max() > 4*np.pi: return 'perturbativity'
     if vac.unit_max(c) > 8*np.pi: return 'unitarity'
     v = L._bfb(c)

@@ -27,14 +27,14 @@ def yinit(x, sc, mode):
     raise ValueError(mode)
 
 
-def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100):
+def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100, complex_flow=False):
     yb, Y1, Y2, f = y0; yt = g0[3]; g = np.asarray(g0[:3], float)
-    z0 = F.pack(g, yt, r*yt, yb, r*yb, Y1, Y2, f, c)
+    z0 = F.pack(g, yt, r*yt, yb, r*yb, Y1, Y2, f, np.r_[c, np.zeros(4)] if complex_flow else c)
     ev = lambda t, z: 50.0 - np.abs(z[61:]).max(); ev.terminal = True    # stop at a quartic Landau pole (|c| = 50 >> 4 pi): the first failure is bracketed before it, nothing beyond is needed
     s = solve_ivp(F.rhs, (t0, LOG16), z0, dense_output=True, rtol=rtol, atol=rtol*1e-2, events=ev)
     def bad(z):
         if not np.all(np.isfinite(z)): return 'nonfinite'
-        why = CE._bad(z[61:])
+        why = CE._bad(F.quartic_c(z[61:]))
         if why is None and F.yukawa_max(z) > YMAX: why = 'yukawa'
         return why
     grid = np.append(np.arange(t0, LOG16, np.log(10)/n_per_dec), LOG16); prev = t0
@@ -58,11 +58,11 @@ def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100):
     return LOG16/np.log(10), None, s
 
 
-def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None):
-    sc, c = bench.coup(x, eta); r = -sc['tb']; ml = min(sc['m1'], sc['mA'], sc['mH']); t0 = np.log(ml); out = {}
+def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None, complex_flow=False):
+    sc, c = bench.coup(x, eta); r = -sc['tb']; ml = min(sc['m1'], sc['mA'], sc['mH']); t0 = np.log(max(172.5, ml)); out = {}
     y0 = yinit(x, sc, mode)
     for p in variants:
-        g0 = CE.G0
+        g0 = bench.sm_run(np.exp(t0))
         if p == 'default': tt, cc = t0, c
         elif p.startswith('match_'): mu0 = max(172.5, ml*float(p.split('_x')[1])); tt, cc, g0 = np.log(mu0), c, np.append(bench.sm_run(mu0)[:3], bench.sm_run(mu0)[3])
         elif p.startswith('matchH'): mu0 = max(172.5, max(sc['mH'], sc['mA'], sc['m2'])*float(p.split('_x')[1])); tt, cc, g0 = np.log(mu0), c, bench.sm_run(mu0)
@@ -78,8 +78,12 @@ def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None):
             if why is not None:
                 out[p] = dict(log10=None, fail='match_failed', match_error=why, match_resid=float(mres['resid']), status='match_failed'); continue
             cc = mres['c']*scl
-        v = run_full(cc, tt, r, np.asarray(g0, float), y0, n_per_dec=n_per_dec)      # n_per_dec is passed explicitly
-        out[p] = dict(log10=float(v[0]), fail=v[1], proj_resid=float(run_full.proj), proj_accum=run_full.accum)
+        v = run_full(cc, tt, r, np.asarray(g0, float), y0, n_per_dec=n_per_dec, complex_flow=complex_flow)      # n_per_dec is passed explicitly
+        tend = max(tt, min(v[2].t[-1], v[0]*np.log(10)))
+        zs = v[2].sol(np.linspace(tt, tend, 100)).T
+        out[p] = dict(log10=float(v[0]), fail=v[1], proj_resid=float(run_full.proj), proj_accum=run_full.accum,
+                      complex_flow=complex_flow, max_yukawa=float(max(F.yukawa_max(z) for z in zs)),
+                      max_imag_quartic=float(np.abs(zs[:, 72:]).max()) if complex_flow else None)
         if mres is not None: out[p].update(match_resid=float(mres['resid']), delta=[float(u) for u in mres['delta']])
     for o in out.values(): o['status'] = CE.variant_status(o['fail'])
     # fail-closed minimum: only physical first failures and ceilings carry a scale; a start failure (-1 sentinel), a failed matching, a numerical stop or a borderline BFB never enter it
