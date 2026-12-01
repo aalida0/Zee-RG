@@ -253,7 +253,7 @@ def select(run):
         subset=points[:CONFIG["baseline_bin_quota"]]
         counts[str(i)]=dict(population=len(points),sample=len(subset))
         for k,c in subset:
-            chosen.append(dict(c, frame_bin=str(i), sampling="baseline_archive"))
+            chosen.append(dict(c, frame_bin=str(i), sampling="baseline_archive", weight=len(points)/len(subset)))
             seen.add(k)
     # Supplement the baseline frame with tier probes, prioritising high LFV and distinct spectra.
     probes = [(k,c) for k,c in extra.items() if k not in seen]
@@ -347,6 +347,16 @@ def summarize(run):
             [r for r in rr if r["candidate"]["frame_bin"]!="supplement"],t,CONFIG["screen_offset"])
         calibration[str(t)]["supplement"]=screen_counts(
             [r for r in rr if r["candidate"]["frame_bin"]=="supplement"],t,CONFIG["screen_offset"])
+    # Stratified estimate of the confirmed-pass fraction of the deduplicated baseline archive (no probes), with finite-population correction.
+    for t in TIERS:
+        N=n_pass=0; var=0.; est=0.
+        for k,v in strata.items():
+            sub=[r for r in rr if r["candidate"]["frame_bin"]==k]
+            if not sub: continue
+            n=len(sub); Nh=v["population"]; ph=sum(r["tiers"].get(str(t),{}).get("cross_checked_tier")=="PASS" for r in sub)/n
+            est+=Nh*ph; N+=Nh
+            if n>1: var+=Nh**2*(1-n/Nh)*ph*(1-ph)/(n-1)
+        calibration[str(t)]["archive_pass_fraction"]=dict(estimate=est/N if N else None, se=math.sqrt(var)/N if N else None, N=N)
     feasible=[r["baseline"]["chi2"] for r in rr if r["baseline_status"]=="PASS"]
     best=min(feasible+[ref["best"]["chi2"]])
     dump(run/"pilot_summary.json",dict(ordering=scan_ordering(), commit=commit(), chains=chain_stats, calibration=calibration,
