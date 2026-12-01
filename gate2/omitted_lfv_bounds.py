@@ -67,4 +67,4 @@ def main(vdir, ids, outp):
                   "tot3e=%.2e totCR=%.2e" % (v["mu_3e"]["triangle_total"], v["CR_Au"]["triangle_total"]))
 
 if __name__ == "__main__":
-    main(sys.argv[1], [48, 57, 58, 64, 65, 72, 73], sys.argv[2])
+    main(sys.argv[1], [int(a) for a in sys.argv[3:]] if len(sys.argv) > 3 else [48, 57, 58, 64, 65, 72, 73], sys.argv[2])

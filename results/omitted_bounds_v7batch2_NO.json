@@ -1,0 +1,823 @@
+{
+ "cand_079": {
+  "mu_3e": {
+   "included": 2.7778963349842884e-18,
+   "omitted_est": 2.760909829478306e-26,
+   "triangle_total": 2.7784502406051018e-18,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 9.969378711858636e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.948630299411474e-18,
+   "omitted_est": 2.403736180458938e-17,
+   "triangle_total": 4.382372275096493e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 2.8551783264122275,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.740723660805205e-08,
+  "status": "PASS"
+ },
+ "cand_094": {
+  "mu_3e": {
+   "included": 2.3056921750338215e-16,
+   "omitted_est": 3.0331243341443623e-26,
+   "triangle_total": 2.3057450656048327e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.1469498893120681e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.51903445606622e-16,
+   "omitted_est": 2.640734812839174e-17,
+   "triangle_total": 3.0498150337281883e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.4169448202177026,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.968938665179561e-08,
+  "status": "PASS"
+ },
+ "cand_095": {
+  "mu_3e": {
+   "included": 2.1782542058023056e-16,
+   "omitted_est": 3.5264679512086e-26,
+   "triangle_total": 2.1783096373506687e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.2723766484335635e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.4426631688582958e-16,
+   "omitted_est": 3.070255505284194e-17,
+   "triangle_total": 3.080755139436132e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.46132265964161423,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.357824699402066e-08,
+  "status": "PASS"
+ },
+ "cand_097": {
+  "mu_3e": {
+   "included": 1.7795309566997087e-18,
+   "omitted_est": 2.710884002864918e-26,
+   "triangle_total": 1.7799702605779376e-18,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 0.00012342487432858175,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.2748134337469172e-18,
+   "omitted_est": 2.3601820998062244e-17,
+   "triangle_total": 3.584712548175215e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 4.30278296397405,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.6975779647236763e-08,
+  "status": "PASS"
+ },
+ "cand_099": {
+  "mu_3e": {
+   "included": 2.1060153073682883e-16,
+   "omitted_est": 3.5047863085539697e-26,
+   "triangle_total": 2.1060696442023295e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.2900305940912493e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.3983151004434544e-16,
+   "omitted_est": 3.0513787754669954e-17,
+   "triangle_total": 3.0098662386252643e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.46713836538731573,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.3413286545569516e-08,
+  "status": "PASS"
+ },
+ "cand_111": {
+  "mu_3e": {
+   "included": 8.309410246141829e-16,
+   "omitted_est": 3.4544137201063526e-26,
+   "triangle_total": 8.309517398978161e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 6.44765920304427e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 5.439098052938981e-16,
+   "omitted_est": 3.007522792898457e-17,
+   "triangle_total": 8.297834801847327e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.2351478539935781,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.302805576198016e-08,
+  "status": "PASS"
+ },
+ "cand_118": {
+  "mu_3e": {
+   "included": 7.848170587543625e-16,
+   "omitted_est": 4.858010537588498e-26,
+   "triangle_total": 7.848294081341658e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 7.867649591358932e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 5.200534954217444e-16,
+   "omitted_est": 4.2295389619655814e-17,
+   "triangle_total": 8.589689464797766e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.2851822591806911,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 6.288509996016756e-08,
+  "status": "PASS"
+ },
+ "cand_123": {
+  "mu_3e": {
+   "included": 7.494026276882743e-16,
+   "omitted_est": 3.2946436002457124e-26,
+   "triangle_total": 7.494125655571449e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 6.630505122913504e-06,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 4.910068223804918e-16,
+   "omitted_est": 2.868421829308548e-17,
+   "triangle_total": 7.570443374828382e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.2417006098393178,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.178723810936902e-08,
+  "status": "PASS"
+ },
+ "cand_167": {
+  "mu_3e": {
+   "included": 1.8913195863300818e-16,
+   "omitted_est": 4.4557549932780213e-26,
+   "triangle_total": 1.8913776462509931e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.53489330294707e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.310999272662783e-16,
+   "omitted_est": 3.87932245169585e-17,
+   "triangle_total": 3.1252258650970083e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.5439722115053809,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 6.022532891959908e-08,
+  "status": "PASS"
+ },
+ "cand_192": {
+  "mu_3e": {
+   "included": 4.0687553084591486e-17,
+   "omitted_est": 3.880208659777673e-26,
+   "triangle_total": 4.0690066099285414e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 3.0881383879408544e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.1643854733282477e-17,
+   "omitted_est": 3.3782334517603874e-17,
+   "triangle_total": 1.3081742065162417e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.033237447711458,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.620126224151151e-08,
+  "status": "PASS"
+ },
+ "cand_201": {
+  "mu_3e": {
+   "included": 3.6538575326866945e-16,
+   "omitted_est": 4.026961415408974e-26,
+   "triangle_total": 3.653934250605778e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.0498153759533312e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.46859050094336e-16,
+   "omitted_est": 3.506001082751678e-17,
+   "triangle_total": 4.67982286403708e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.3768612603239624,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.725418850370304e-08,
+  "status": "PASS"
+ },
+ "cand_217": {
+  "mu_3e": {
+   "included": 4.120832726411618e-18,
+   "omitted_est": 4.5881760652963625e-26,
+   "triangle_total": 4.121702418338259e-18,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 0.00010551824141110903,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.5298877600965885e-18,
+   "omitted_est": 3.994612461701643e-17,
+   "triangle_total": 6.722514594858458e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 3.364006901287664,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 6.111369843808356e-08,
+  "status": "PASS"
+ },
+ "cand_219": {
+  "mu_3e": {
+   "included": 4.3451166680511103e-17,
+   "omitted_est": 3.992484702570754e-26,
+   "triangle_total": 4.345380094228144e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 3.0312440916192477e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.302458397678649e-17,
+   "omitted_est": 3.4759845566240623e-17,
+   "triangle_total": 1.3554664435105836e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.0259359339040035,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.7008571629791684e-08,
+  "status": "PASS"
+ },
+ "cand_224": {
+  "mu_3e": {
+   "included": 2.524179294016758e-16,
+   "omitted_est": 4.4781629857181866e-26,
+   "triangle_total": 2.5242465363749687e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.3319559064993751e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.707781195716708e-16,
+   "omitted_est": 3.8988315648094976e-17,
+   "triangle_total": 3.7296387676403024e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.4778054763501922,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 6.03765755966635e-08,
+  "status": "PASS"
+ },
+ "cand_227": {
+  "mu_3e": {
+   "included": 1.509332936733059e-17,
+   "omitted_est": 4.772821111124696e-26,
+   "triangle_total": 1.509502691629346e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 5.623349207270541e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.4053829255005455e-17,
+   "omitted_est": 4.155370329438284e-17,
+   "triangle_total": 1.039392468170372e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.719521184962274,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 6.23312889597721e-08,
+  "status": "PASS"
+ },
+ "cand_238": {
+  "mu_3e": {
+   "included": 1.9772404185334533e-17,
+   "omitted_est": 4.186556491958755e-26,
+   "triangle_total": 1.9774223878673354e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 4.6014927072275207e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.2358094329885045e-17,
+   "omitted_est": 3.6449496480506424e-17,
+   "triangle_total": 9.125503199512775e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.7173942863539837,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.837770360942732e-08,
+  "status": "PASS"
+ },
+ "cand_255": {
+  "mu_3e": {
+   "included": 4.5908020141322295e-17,
+   "omitted_est": 3.857020327043481e-26,
+   "triangle_total": 4.5910681519155795e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.8985559114793436e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.7633637537899528e-17,
+   "omitted_est": 3.358044949491109e-17,
+   "triangle_total": 1.2213862953259848e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.102361974897982,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.6033079736227576e-08,
+  "status": "PASS"
+ },
+ "cand_274": {
+  "mu_3e": {
+   "included": 2.5880375964030886e-16,
+   "omitted_est": 3.345303045398693e-26,
+   "triangle_total": 2.5880964449153406e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.1369266389964735e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.7087720396378295e-16,
+   "omitted_est": 2.912527558476532e-17,
+   "triangle_total": 3.410960039442388e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.41285063520115595,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.218386743871697e-08,
+  "status": "PASS"
+ },
+ "cand_278": {
+  "mu_3e": {
+   "included": 8.111106356132996e-17,
+   "omitted_est": 3.9294955805847376e-26,
+   "triangle_total": 8.111463417797767e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.2010421242094623e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 4.922111934136853e-17,
+   "omitted_est": 3.421144217444373e-17,
+   "triangle_total": 1.6550388362307752e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.8337002815607181,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.6557073828425375e-08,
+  "status": "PASS"
+ },
+ "cand_284": {
+  "mu_3e": {
+   "included": 2.376166269183862e-16,
+   "omitted_est": 3.632118584006846e-26,
+   "triangle_total": 2.3762250250324858e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.2363504644849353e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.4767135270205192e-16,
+   "omitted_est": 3.162238316832052e-17,
+   "triangle_total": 3.1596443643385804e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.4627529241884793,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.4374908476326654e-08,
+  "status": "PASS"
+ },
+ "cand_296": {
+  "mu_3e": {
+   "included": 1.2585393146962536e-16,
+   "omitted_est": 3.4960828423938287e-26,
+   "triangle_total": 1.2585812671981524e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.6667001102377072e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 7.798891564460275e-17,
+   "omitted_est": 3.043801260156224e-17,
+   "triangle_total": 2.0587081152618605e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.6247290558832428,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.334692448230855e-08,
+  "status": "PASS"
+ },
+ "cand_309": {
+  "mu_3e": {
+   "included": 1.4715353167034433e-16,
+   "omitted_est": 3.2446736475396476e-26,
+   "triangle_total": 1.4715790189814759e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.484910116295267e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 9.173547883804356e-17,
+   "omitted_est": 2.8249163942621294e-17,
+   "triangle_total": 2.2179722709224705e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.5549247990045896,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.13930083215231e-08,
+  "status": "PASS"
+ },
+ "cand_311": {
+  "mu_3e": {
+   "included": 2.6108162115160166e-17,
+   "omitted_est": 3.38490681242542e-26,
+   "triangle_total": 2.6110042294703626e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 3.600685651672492e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.5958288641372807e-17,
+   "omitted_est": 2.947007861552057e-17,
+   "triangle_total": 8.880080185908863e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.3589312606412454,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.2491851048709655e-08,
+  "status": "PASS"
+ },
+ "cand_313": {
+  "mu_3e": {
+   "included": 6.290956900523134e-17,
+   "omitted_est": 3.5922970546905705e-26,
+   "triangle_total": 6.291257563297529e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.3896140670812092e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.888623893803403e-17,
+   "omitted_est": 3.127568422959848e-17,
+   "triangle_total": 1.3990986162899978e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.8968203195545853,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.407601134035419e-08,
+  "status": "PASS"
+ },
+ "cand_334": {
+  "mu_3e": {
+   "included": 1.7722918180142072e-16,
+   "omitted_est": 3.2469073444525266e-26,
+   "triangle_total": 1.7723397952805284e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.3535282717652691e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.1082468750393261e-16,
+   "omitted_est": 2.8268611220574156e-17,
+   "triangle_total": 2.510372133369643e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.5050495387522982,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.141069525498288e-08,
+  "status": "PASS"
+ },
+ "cand_337": {
+  "mu_3e": {
+   "included": 1.2692429403620955e-16,
+   "omitted_est": 3.1103207605206224e-26,
+   "triangle_total": 1.2692826785777908e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.5654175965657135e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 7.906838340233429e-17,
+   "omitted_est": 2.7079444844849212e-17,
+   "triangle_total": 1.9869247536012896e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.5852190416113487,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.031773909667272e-08,
+  "status": "PASS"
+ },
+ "cand_341": {
+  "mu_3e": {
+   "included": 5.661665788898925e-17,
+   "omitted_est": 3.2744921800327946e-26,
+   "triangle_total": 5.661938108756472e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.404915736894057e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.497837648483286e-17,
+   "omitted_est": 2.8508773599686806e-17,
+   "triangle_total": 1.2664380028355122e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.9027956204087578,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.162861897246307e-08,
+  "status": "PASS"
+ },
+ "cand_348": {
+  "mu_3e": {
+   "included": 4.027097590258588e-17,
+   "omitted_est": 3.373550228010099e-26,
+   "triangle_total": 4.0273307083334666e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.894326448558287e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.4748216487845833e-17,
+   "omitted_est": 2.937120456844348e-17,
+   "triangle_total": 1.0804102819734719e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.0894039004293394,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.240372026351886e-08,
+  "status": "PASS"
+ },
+ "cand_352": {
+  "mu_3e": {
+   "included": 1.1702133858887243e-16,
+   "omitted_est": 2.8079238676327956e-26,
+   "triangle_total": 1.170249640107766e-16,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 1.5490310864017263e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 7.295332216982747e-17,
+   "omitted_est": 2.4446681019924922e-17,
+   "triangle_total": 1.818622218778638e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.5788784950155695,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.780916883737435e-08,
+  "status": "PASS"
+ },
+ "cand_353": {
+  "mu_3e": {
+   "included": 3.040127737695012e-17,
+   "omitted_est": 2.7863519969669556e-26,
+   "triangle_total": 3.040311815096593e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 3.027415804721149e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.865638776198884e-17,
+   "omitted_est": 2.425886943170852e-17,
+   "triangle_total": 8.546324773545676e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.140306234105193,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.762516782720855e-08,
+  "status": "PASS"
+ },
+ "cand_358": {
+  "mu_3e": {
+   "included": 6.503257694791031e-17,
+   "omitted_est": 2.9115510250171976e-26,
+   "triangle_total": 6.50353290356449e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.1159077098319294e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 4.0350462100716175e-17,
+   "omitted_est": 2.534889211288941e-17,
+   "triangle_total": 1.2966307863600884e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.7926021300914419,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.8683381032943135e-08,
+  "status": "PASS"
+ },
+ "cand_371": {
+  "mu_3e": {
+   "included": 3.5041394617987864e-17,
+   "omitted_est": 2.9080247484897106e-26,
+   "triangle_total": 3.50434135699767e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.8807684890961473e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 2.1577859522003433e-17,
+   "omitted_est": 2.531819122443256e-17,
+   "triangle_total": 9.364270297275166e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.0832087440982514,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.865389106814814e-08,
+  "status": "PASS"
+ },
+ "cand_376": {
+  "mu_3e": {
+   "included": 1.0586240033510508e-17,
+   "omitted_est": 2.7220013625865604e-26,
+   "triangle_total": 1.0587313666986014e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 5.0707628586509274e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 6.463304329603641e-18,
+   "omitted_est": 2.3698612278634924e-17,
+   "triangle_total": 5.4914398774364775e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.914847336891852,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.70720051405725e-08,
+  "status": "PASS"
+ },
+ "cand_378": {
+  "mu_3e": {
+   "included": 1.8385392221083872e-17,
+   "omitted_est": 2.9586389686592646e-26,
+   "triangle_total": 1.8386867319995813e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 4.0115253126265924e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.1274986226976806e-17,
+   "omitted_est": 2.5758854772978307e-17,
+   "triangle_total": 7.111789784699292e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.5114899548829364,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.90754754610406e-08,
+  "status": "PASS"
+ },
+ "cand_392": {
+  "mu_3e": {
+   "included": 7.14467209670261e-17,
+   "omitted_est": 4.406075355401316e-26,
+   "triangle_total": 7.145026952985657e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.483332140156213e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 4.8876552145147583e-17,
+   "omitted_est": 3.836069774001956e-17,
+   "triangle_total": 1.7383837328236816e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.8859168619343655,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.988864533423819e-08,
+  "status": "PASS"
+ },
+ "cand_396": {
+  "mu_3e": {
+   "included": 5.5200109575261734e-18,
+   "omitted_est": 2.736248558288479e-26,
+   "triangle_total": 5.520788265327736e-18,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 7.040569711338766e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.3594837486386236e-18,
+   "omitted_est": 2.3822652909781696e-17,
+   "triangle_total": 4.5074237183497886e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 2.6629241073614436,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.719503388241136e-08,
+  "status": "PASS"
+ },
+ "cand_398": {
+  "mu_3e": {
+   "included": 5.445152304021171e-17,
+   "omitted_est": 4.3194978674167444e-26,
+   "triangle_total": 5.445459035083977e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 2.8165120659784632e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.7634492733963584e-17,
+   "omitted_est": 3.760692650830539e-17,
+   "triangle_total": 1.504828334348138e-16,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 0.9996336967316495,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.929733308806886e-08,
+  "status": "PASS"
+ },
+ "cand_401": {
+  "mu_3e": {
+   "included": 2.5482435383329187e-19,
+   "omitted_est": 3.801079978429207e-26,
+   "triangle_total": 2.5502122758773302e-19,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 0.00038621846907576827,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 3.2225679318558377e-19,
+   "omitted_est": 3.3093414972899824e-17,
+   "triangle_total": 3.9947004795330356e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 10.133739873535617,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.562525734047903e-08,
+  "status": "PASS"
+ },
+ "cand_404": {
+  "mu_3e": {
+   "included": 2.0931125073483052e-17,
+   "omitted_est": 2.8295654465155236e-26,
+   "triangle_total": 2.093266427023296e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 3.6767456332496654e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.2927188859427511e-17,
+   "omitted_est": 2.463509951011697e-17,
+   "triangle_total": 7.325332836212931e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.3804640893196256,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 4.799305557487664e-08,
+  "status": "PASS"
+ },
+ "cand_419": {
+  "mu_3e": {
+   "included": 1.5491448056083186e-18,
+   "omitted_est": 3.4425731192825463e-26,
+   "triangle_total": 1.5496067077322349e-18,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 0.000149071828699527,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 9.924900588183565e-19,
+   "omitted_est": 2.997213988063664e-17,
+   "triangle_total": 4.187280134864088e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 5.495355501179016,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.293709633137026e-08,
+  "status": "PASS"
+ },
+ "cand_461": {
+  "mu_3e": {
+   "included": 1.6885462231796462e-17,
+   "omitted_est": 3.268792868963715e-26,
+   "triangle_total": 1.6886948132291866e-17,
+   "limit": 1e-12,
+   "ratio_omitted_to_included": 4.399843448406007e-05,
+   "status": "PASS"
+  },
+  "CR_Au": {
+   "included": 1.163767104385301e-17,
+   "omitted_est": 2.845915357923498e-17,
+   "triangle_total": 7.649453155864253e-17,
+   "limit": 7e-13,
+   "ratio_omitted_to_included": 1.5637882699382415,
+   "status": "PASS"
+  },
+  "g_scalar_vertex_bound": 5.158366914654942e-08,
+  "status": "PASS"
+ },
+ "_assumptions": "Conservative size estimates of the LFV amplitudes omitted from zee.lfv_full (Higgs penguin, S^(N) overlap).\n\nAssumptions (all stated in the output, none is a computed bound):\n A1 loop-induced scalar vertex g(mu->e S) <= m_loop_flip/(16 pi^2) * sum_{k,n} |L^k_{mu n}||L^k_{n e}| * c / M_k, c = YMAX (dimensionless\n    scalar-vertex bound, 4 pi = perturbative unitarity), loop function <= 1, chirality flip |m_n/M_k| <= 1 (so factor 1).\n A2 four-fermion scalar coefficient C_S^f = g m_f /(v m_h^2) (SM-like h coupling to f), chiralities all set to |g|.\n A3 nucleon: C_S^N = g f_N m_N/(v m_h^2), f_N <= 0.5; overlap S^(N) bounded by the vector overlap V^(N) of zee.lfv_full.NUC.\n A4 amplitudes add by the triangle inequality: sqrt(X_total) <= sqrt(X_included) + sqrt(X_omitted).\n Goldstone/gauge loops (m_l/v) and the f-channel (|f|~1e-6) are not estimated here (reported UNRESOLVED-by-estimate only as parametric)."
+}
