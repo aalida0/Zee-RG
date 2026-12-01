@@ -1,0 +1,4 @@
+numpy
+scipy
+mpmath
+HiggsTools @ git+https://gitlab.com/higgsbounds/higgstools.git@8732eafee86597c696fca959df52c771bb29bcf2
