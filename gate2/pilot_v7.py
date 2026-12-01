@@ -102,15 +102,18 @@ def prepare(run, workers):
         for source in ("refit_hw_cT_primary_IO.json","refit_hw_IO.json","refit_hw_ref_IO.json"):
             old.extend(load(ROOT/"results"/source)["all"][:3])
         seeds = []
+        if os.environ.get("IO_SEEDS_FILE"):             # starts built by inversion (gate2/inverse_starts.py); replaces the archived IO seeds
+            seeds = load(Path(os.environ["IO_SEEDS_FILE"]))
+            print(f"IO: {len(seeds)} inversion seeds from {os.environ['IO_SEEDS_FILE']}", flush=True)
     seeds += [p for p in old if "x" in p and "eta" in p]
     # Historical IO fits used zero spectator quartics; try positive interior starts.
     if order == "IO":
         seeds = [dict(p,eta=[.3,p["eta"][1],p["eta"][2],.3,p["eta"][4],.5]) for p in seeds]
     RH = RW.RH
-    if order == "IO":
+    if order == "IO" and os.environ.get("IO_MFLOOR"):
         # The archived IO seeds sit at M_33 ~ 170 GeV, inside the Drell-Yan exclusion; the polish fits chi2 only and does not see DY.
-        # Floor both charged-scalar mass parameters (log10 GeV, default 525 GeV) so the polish cannot return to the excluded window.
-        floor = float(os.environ.get("IO_MFLOOR", "2.72"))
+        # Floor both charged-scalar mass parameters (log10 GeV, default 525 GeV) so the polish cannot return to the excluded window. Applied only when IO_MFLOOR is set (off by default).
+        floor = float(os.environ["IO_MFLOOR"])
         RH.LO[12] = RH.LO[13] = floor
         print(f"IO: charged-scalar mass parameters floored at 10^{floor:.2f} GeV", flush=True)
     os.environ["NFEV"] = str(CONFIG["reference_nfev"])
