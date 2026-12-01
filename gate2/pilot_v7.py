@@ -33,6 +33,9 @@ CONFIG = dict(nprop=2000, store=60, chain_wall=7200, reference_nfev=250,
 
 if os.environ.get("BATCH") == "2":       # second batch: larger sample, new run directory
     CONFIG.update(candidate_cap=1000, baseline_bin_quota=150, supplementary_quota=400, minimum_candidates=800, seed=2702)
+if os.environ.get("BATCH") == "3":       # third batch: more chains per start and tier (more stored points), larger validation sample
+    CONFIG.update(candidate_cap=3000, baseline_bin_quota=500, supplementary_quota=2000, minimum_candidates=2000, seed=2703, chains_per_start=8)
+CONFIG.setdefault("chains_per_start", 1)
 
 
 def dump(path, obj):
@@ -186,7 +189,8 @@ def write_submit(run, stage):
         args = []
         for i in range(len(starts)):
             for j,t in enumerate((-1.,)+TIERS):
-                args.append(f"chain {t} {CONFIG['seed']+100*i+j} {i}")
+                for r in range(CONFIG["chains_per_start"]):
+                    args.append(f"chain {t} {CONFIG['seed']+100*i+j+10000*r} {i}")
         cpus = 1
     elif stage=="validate":
         check_reference(run)
