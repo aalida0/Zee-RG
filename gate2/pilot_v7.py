@@ -15,9 +15,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "gate2")]
-os.environ.setdefault("ZEE_INPUTS", "modern2026")
 from scan_order import ordering as scan_ordering, check_order
-from v7_policy import CENTRAL, NOMINAL, STRESS, TIERS, matching_assessment, screen_counts
+from v7_policy import CENTRAL, NOMINAL, STRESS, TIERS, TRILINEAR_THRESHOLDS, matching_assessment, screen_counts
 
 CONFIG = dict(nprop=2000, store=60, chain_wall=7200, reference_nfev=250,
               max_starts=4, max_reference_polishes=9, baseline_bin_quota=15,
@@ -27,7 +26,7 @@ CONFIG = dict(nprop=2000, store=60, chain_wall=7200, reference_nfev=250,
               minimum_target_chains=2, minimum_candidates=100,
               trilinear_probe_thresholds=[.01,.03,.1],
               gf_probe_threshold=1e-5,
-              screen_offset=1.5, trilinear_threshold=dict(eps_loop=.03, eps_scatt=.1, dlam=.15),
+              screen_offset=1.5, trilinear_threshold=TRILINEAR_THRESHOLDS,
               production_authorized=False)
 
 
@@ -69,14 +68,11 @@ def commit():
 
 def require_inputs():
     from zee import hgmodel as H
-    if not H.STAT_V2 or os.environ.get("ZEE_INPUTS") != "modern2026":
-        raise RuntimeError("V7 requires modern2026 and the acceptance statistic")
-    if os.environ.get("ZEE_NO_CONV") == "1" or os.environ.get("ZEE_HB_RATIO_MAX"):
+    if os.environ.get("ZEE_HB_RATIO_MAX"):
         raise RuntimeError("Unexpected diagnostic acceptance override")
     H.LFV_FULL = True
     import hcoll
     # Fail before the expensive reference search if this ordering's data are missing.
-    if 'osc' not in H.ING: raise RuntimeError('NuFIT inputs required')
     order = scan_ordering()
     if order not in H._NF: H._NF[order] = H._nf.NuFit(order)
     return H
@@ -98,14 +94,13 @@ def prepare(run, workers):
         raise ValueError("No starts. Increase the independent inversion draws before preparing a reference.")
     for point in seeds:
         check_order(point, order)
-    RH = RW.RH
     os.environ["NFEV"] = str(CONFIG["reference_nfev"])
     jobs = []
     for i, p in enumerate(seeds[:CONFIG["max_reference_polishes"]]):
         if "x" not in p or "eta" not in p: continue
         eta = np.array(p["eta"])
         w = np.r_[eta[[1,2,4,0,3]], max(.02, eta[5])]
-        jobs.append((i, np.clip(RH.tz(p["x"]), RH.LO, RH.HI), np.clip(w,-RH.EB,RH.EB)))
+        jobs.append((i, np.clip(AC.tz(p["x"]), RW.LO, RW.HI), np.clip(w,-RW.EB,RW.EB)))
     t0 = time.time(); polished = []
     with Pool(workers) as pool:
         for n, res in enumerate(pool.imap_unordered(RW.run, jobs), 1):
@@ -236,8 +231,10 @@ def select(run):
     # Supplement the baseline frame with tier probes, prioritising high LFV and distinct spectra.
     probes = [(k,c) for k,c in extra.items() if k not in seen]
     rng.shuffle(probes)
-    probes.sort(key=lambda t: max(t[1]["obs"].get("mu_e_g",0)/1.5e-13,
-                                  t[1]["obs"].get("tau_mu_g",0)/4.2e-8),reverse=True)
+    from zee import EXPERIMENT
+    bounds = EXPERIMENT["bounds"]
+    probes.sort(key=lambda t: max(t[1]["obs"].get(k, 0) / bounds[k][0]
+                                  for k in ("mu_e_g", "tau_mu_g")), reverse=True)
     for k,c in probes[:min(CONFIG["supplementary_quota"],CONFIG["candidate_cap"]-len(chosen))]:
         chosen.append(dict(c, frame_bin="supplement", sampling="targeted_probe"))
     if not chosen: raise RuntimeError("No candidates; inspect chain outputs")
@@ -251,7 +248,8 @@ def select(run):
 def validate(run, name):
     import numpy as np
     import accept as AC, yukawa_run as YR, hw_envelope as HE
-    from zee import rgstatus as RS, lfv_full as LF
+    from zee import lfv_full as LF
+    import cert as CE
     H = require_inputs()
     ref=check_reference(run); c=load(run/"candidates"/name)
     check_order(c, scan_ordering())
@@ -266,7 +264,7 @@ def validate(run, name):
                 freeze_status="FROZEN_V1", tiers={})
     if a["status"]=="PASS":
         sc=a["sc"]
-        result["trilinear"]=RS.trilinear_indicators(sc)
+        result["trilinear"]=CE.trilinear_indicators(sc)
         f,Y=H.unpack(x); D=H.lepton_couplings(Y,sc)[1]
         result["max_couplings"]=dict(f=float(np.abs(f).max()), D=float(np.abs(D).max()),
                                      D_singular=float(np.linalg.norm(D,2)))

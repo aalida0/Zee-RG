@@ -105,3 +105,14 @@ def run(x, eta=None, ordering=None):
         out['HB_max_obsRatio_HA'] = max([v['obsRatio'] for k, v in out['HB_limits'].items() if k in ('H', 'A')] or [0.0])
     except Exception: pass
     return out, e
+
+
+def sm_like_chi2(mh):
+    p = HP.Predictions(); h = p.addParticle(HP.NeutralScalar('h', 'even')); h.setMass(float(mh))
+    cc = HP.NeutralEffectiveCouplings(); cc.tt = cc.bb = cc.cc = cc.ss = cc.ZZ = cc.WW = cc.tautau = cc.mumu = cc.gg = cc.gamgam = cc.Zgam = 1.0
+    HP.effectiveCouplingInput(h, cc, reference=HP.ReferenceModel.SMHiggsEW)
+    return float(_s(p))
+
+
+if __name__ == "__main__":
+    print(f"SM-like HiggsSignals chi2 at {H.MH} GeV: {sm_like_chi2(H.MH):.4f}")

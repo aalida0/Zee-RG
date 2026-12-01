@@ -1,8 +1,6 @@
 """One-loop quartic RGEs (Machacek-Vaughn, real scalars, 2-comp. fermions) for the general Zee scalar sector.
 Real scalars: (H1+,H10,H2+,H20,eta+) each as (Re,Im). V4 = 1/4! lam_abcd phi^4."""
 import itertools, numpy as np
-from scipy.integrate import solve_ivp
-from . import rge
 NS = 10; KAP = 0.5
 PERMS = list(itertools.permutations(range(4)))
 def _real(t):
@@ -45,12 +43,6 @@ def quartic_beta(lam, Y, g):
             M = anti[i][j]
             A += np.einsum('ab,cd->abcd', M, M) + np.einsum('ac,bd->abcd', M, M) + np.einsum('ad,bc->abcd', M, M)
     return (L2 - 8 * KAP * H.real + 2 * KAP * LY - 3 * LS + 3 * A) / (16 * np.pi**2)
-def rhs(t, z):
-    zy = z[:58]; lam = z[58:].reshape((NS,) * 4)
-    Y1, Y2, f, yt, g = rge.unpack(zy)
-    Y = rge.full_Y(Y1, Y2, f, yt)
-    dq = quartic_beta(lam, Y, g)
-    return np.concatenate([rge.rhs(t, zy), dq.ravel()])
 # ---- potential tensor from HG-basis couplings (real) ----
 def V4(phi, c):
     """HG quartic potential, c=(l1..l10, lh), real couplings; phi real vector of 10: (H1+,H10,H2+,H20,eta+)xRe,Im."""
@@ -77,12 +69,3 @@ def tensor_from(c, cache={}):
         val = tot                                   # = d^4V/(da db dc dd) up to symmetric factor
         for p in set(itertools.permutations(idx)): lam[p] = val
     return lam
-def min_quartic(lam, n=300, seed=0):
-    """min of V4/|phi|^4 over the sphere (negative => unbounded below)."""
-    from scipy.optimize import minimize
-    rng = np.random.default_rng(seed); best = 1e9
-    f = lambda p: np.einsum('abcd,a,b,c,d', lam, p, p, p, p) / 24 / (p @ p)**2
-    for _ in range(n):
-        r = minimize(f, rng.normal(size=NS), method='BFGS', options={'gtol': 1e-9})
-        best = min(best, r.fun)
-    return best

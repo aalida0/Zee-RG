@@ -2,13 +2,12 @@
 import numpy as np
 
 from . import V_EW as V
-from . import neutrino as N, scalars as S, observables as O, stu as T, bz as B, dipfull as DF
+from . import neutrino as N, scalars as S, observables as O, stu as T, dipfull as DF
 from .observables import M_LEP, GF, ALPHA, BR_TAU_LNUNU
 
 from . import M_HIGGS as MH
 ME_, MMU, MTAU = M_LEP
 SQ4PI = np.sqrt(4 * np.pi)
-import os as _os
 from . import EXPERIMENT, nufit as _nf
 TB_MAX = float(np.sqrt(4*np.pi) * V / (np.sqrt(2)*172.5))
 NAMES = ["f_et", "f_mt", "Y_et", "Y_tt_re", "Y_tt_im", "Y_tm_re", "Y_tm_im", "Y_te_re", "Y_te_im",
@@ -16,7 +15,6 @@ NAMES = ["f_et", "f_mt", "Y_et", "Y_tt_re", "Y_tt_im", "Y_tm_re", "Y_tm_im", "Y_
 LO = np.array([-.1, -.1, -.1] + [-.1] * 8 + [np.log(.3), 2.0, 2.0, 0.0, -SQ4PI, -SQ4PI, -SQ4PI])
 HI = np.array([.1, .1, .1] + [.1] * 8 + [np.log(TB_MAX), 4.3, 4.3, 0.999, SQ4PI, SQ4PI, SQ4PI])
 
-STU_HG_LEGACY = False
 STU_C, STU_S = T.STU_CENTRAL, T.STU_SIGMA
 STU_COV = np.array([[1, T.RHO["ST"], T.RHO["SU"]], [T.RHO["ST"], 1, T.RHO["TU"]], [T.RHO["SU"], T.RHO["TU"], 1]]) * np.outer(STU_S, STU_S)
 UNIV = EXPERIMENT["universality"]
@@ -32,8 +30,7 @@ SUMM_CLASSES = tuple(EXPERIMENT["sum_m_classes_eV"])
 AMU, AMU_SIGMA = EXPERIMENT["delta_a_mu"]
 CLASSIFY = ("sum_m", "m_ee")
 KAPPA, KAPPA3 = 1.0, 0.25
-LFV_FULL = STAT_V2 = True
-ING = set("osc lfv cr cosmo amu univ".split())
+LFV_FULL = True
 _NF = {}
 
 
@@ -45,36 +42,25 @@ def hard_limits():
 
 
 M_EE_CLASS = EXPERIMENT["m_ee_class_eV"]   # eV: upper end of the KamLAND-Zen 800 range 28-122 meV (arXiv:2406.11438); classification only (nuclear-matrix-element dependent); BOUNDS['m_ee'] is the older value used only by the smooth guide surrogate
-FLAVOUR_CUTS = True   # V6: the Delta m_Bs and B->tau nu windows are requirements (hard cuts), not classes
 
 
-def window_limits():
-    """two-sided analytic windows imposed as hard cuts: observable -> (low, high).  Delta m_Bs/SM in [0.897, 1.110] (2 sigma of the stated asymmetric SM uncertainty, not a calibrated combined CL);
-    B -> tau nu / SM in the frozen 2 sigma rule of zee/btaunu_rule.py (measured vs the SM envelope over V_ub and f_B)"""
-    from . import bmixing as _BM, btaunu_rule as _BR
-    return {"dF2_ratio": (_BM.R_MIN, _BM.R_MAX), "Btaunu_ratio": (_BR.R_MIN, _BR.R_MAX)} if FLAVOUR_CUTS else {}
-
-
-def window_ok(ob):
-    """{name: bool}; NaN fails"""
-    return {k: bool(lo <= ob[k] <= hi) for k, (lo, hi) in window_limits().items() if k in ob}
 def flavour_cuts(ob):
     """The same two flavour windows in the reference and both acceptance gates."""
     from . import bmixing as BM, btaunu_rule as BR
-    return {"Bs_mixing": BM.dF2_ok(ob["dF2_ratio"]), "Btaunu": BR.btaunu_ok(ob["Btaunu_ratio"])} if STAT_V2 else {}
+    return {"Bs_mixing": BM.dF2_ok(ob["dF2_ratio"]), "Btaunu": BR.btaunu_ok(ob["Btaunu_ratio"])}
 
 
 def classify(ob):
     """classification flags of a point (not cuts): cosmology and 0nubb"""
     c = {"sum_m_le_%g" % s: bool(ob["sum_m"] <= s) for s in SUMM_CLASSES}
     c["m_ee_le_limit"] = bool(ob["m_ee"] <= M_EE_CLASS)
-    if STAT_V2 and "dF2_ratio" in ob:
+    if "dF2_ratio" in ob:
         c["bsg_linear_ok"] = bool(ob.get("bsg_linear_ok", True))   # linearised B->X_s gamma formula controlled (|DC7|,|DC8| <= 0.1); the cut is still applied, the class flags uncontrolled LO
         from . import btaunu_rule as _BR
         c["btaunu_ok"] = _BR.btaunu_ok(ob.get("Btaunu_ratio", 1.0))   # frozen 2 sigma rule: measured (1.09+-0.24)e-4 vs the SM envelope over V_ub in [3.42, 4.06]e-3 and f_B = 190.0+-1.3 MeV; not a chi2 term
         from . import bmixing as _BM
         c["dF2_ok"] = _BM.dF2_ok(ob["dF2_ratio"])   # frozen 2 sigma window [0.897, 1.110] on Delta m_Bs/SM (exp 17.765 vs SM 18.4 +0.7 -1.2 ps^-1); computed for every point, any mass
-    if STAT_V2 and not ob.get("lfv_complete") and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
+    if not ob.get("lfv_complete") and "Cr_Au_hi" in ob: c["conversion_robust"] = bool(ob["Cr_Au_hi"] <= BOUNDS["Cr_Au"][0])
     return c
 
 
@@ -87,15 +73,6 @@ def unpack(x):
         f[0, 1] = x[19]; f[1, 0] = -x[19]
         Y[0, 0] = x[20] + 1j * x[21]; Y[0, 1] = x[22] + 1j * x[23]; Y[1, 0] = x[24] + 1j * x[25]; Y[1, 1] = x[26] + 1j * x[27]
     return f, Y
-
-
-def rescale_fixed_nu(x, tbv):
-    """Carry a point to tan(beta)=tbv with the leading neutrino mass matrix unchanged (scalar masses and mixing fixed): M_nu depends on
-    f*tan(beta) and Y2/sin(beta) only (Eq. mnu_hg_leading), so f -> f tb0/tb (indices 0,1 = the two singlet couplings) and
-    Y2 -> Y2 sin(beta)/sin(beta0) (indices 2..10 = the doublet couplings, real and imaginary parts); ln tan(beta) is index 11."""
-    x1 = np.array(x, float); tb0 = np.exp(x1[11]); sb = lambda t: t / np.sqrt(1 + t * t)
-    x1[:2] *= tb0 / tbv; x1[2:11] *= sb(tbv) / sb(tb0); x1[11] = np.log(tbv)
-    return x1
 
 
 def scalar_sector(x):
@@ -192,70 +169,6 @@ def universality(f, sc, Dd=None):
     D = np.zeros((3, 3), complex) if Dd is None else Dd
     R = UF.universality_full(f, D, sc); g = {k: np.sqrt(v) for k, v in R.items()}
     return {"tm": g["te"] / g["me"], "te": g["tm"] / g["me"], "me": g["tm"] / g["te"]}, g["me"] - 1
-
-
-def dipoles(i, j, Lam, mass, bz_c):
-    """LEGACY (HG eq. 3.13-3.19 leading terms): kept only as a regression approximation; production uses zee.dipfull."""
-    """(C_L, C_R) for decay j -> i, HG normalisation (|C|^2 form of eq. 3.12). One-loop neutral (tau inside) + BZ."""
-    mj = M_LEP[j]
-    cl = cr = 0j
-    for p, L in Lam.items():
-        m2 = mass[p] ** 2
-        lg = np.log(m2 / MTAU**2) - 1.5
-        Ld = L.conj().T
-        cr += (MTAU / mj) * L[i, 2] * L[2, j] / m2 * lg
-        cl += (MTAU / mj) * Ld[i, 2] * Ld[2, j] / m2 * lg
-        if j == 2:
-            cl += (1.0 / 6.0) * Ld[i, 2] * L[2, j] / m2
-    cl, cr = cl / (16 * np.pi**2), cr / (16 * np.pi**2)
-    cr += 2 * bz_c[i, j] / mj
-    cl += 2 * np.conj(bz_c[j, i]) / mj
-    return cl, cr
-
-
-def charged_c(i, j, f, Dd, sc):
-    s2, c2 = np.sin(sc["phi"]) ** 2, np.cos(sc["phi"]) ** 2
-    m1, m2 = sc["m1"], sc["m2"]
-    Kf = s2 / m1**2 + c2 / m2**2; KH = c2 / m1**2 + s2 / m2**2
-    y = 2 * f
-    Sf = np.sum(np.conj(y[:, i]) * y[:, j])
-    D = Dd.conj().T
-    SH = (D @ D.conj().T)[i, j]
-    k = -1 / (192 * np.pi**2)
-    return k * KH * SH, k * Kf * Sf
-
-
-def bz_matrix(Lam, mass, sc):
-    tb, sba, cba = sc["tb"], sc["sba"], sc["cba"]
-    kh = sba - tb * cba; kH = cba + tb * sba
-    out = {}
-    def top(mf, sgn, nq2):
-        return (mf, nq2, {"h": (mf / V * kh, 0.0), "H": (mf / V * kH, 0.0), "A": (0.0, sgn * tb * mf / V)})
-    tau = (MTAU, 1.0, {p: (Lam[p][2, 2].real, Lam[p][2, 2].imag) for p in Lam})
-    return B.cR_bz(Lam, mass, [top(172.5, +1, 3 * 4 / 9), top(4.18, -1, 3 / 9), tau])
-
-
-def htogg(sc, mt=172.5, mw=80.379):
-    """R_gamma_gamma, HG eq. (3.42)-(3.46) (lam7=lam8=lam10=0)."""
-    mh2 = MH**2
-    def fx(x):
-        return np.arcsin(np.sqrt(x)) ** 2 if x <= 1 else -0.25 * (np.log((1 + np.sqrt(1 - 1 / x + 0j)) / (1 - np.sqrt(1 - 1 / x + 0j))) - 1j * np.pi) ** 2
-    # loop functions in terms of tau = 4 m^2 / m_h^2, x = tau
-    def A12(t): return 2 * t + 2 * t * (1 - t) * fx(1 / t)
-    def A1(t): return -2 - 3 * t - 3 * t * (2 - t) * fx(1 / t)
-    def A00(t): return -t + t**2 * fx(1 / t)
-    sba, cba, tb = sc["sba"], sc["cba"], sc["tb"]
-    kt = sba - tb * cba
-    s2, c2 = np.sin(sc["phi"]) ** 2, np.cos(sc["phi"]) ** 2
-    s2phi = 2 * np.sin(sc["phi"]) * np.cos(sc["phi"])
-    lam = (sba * sc["lam3"] * c2 - sba * sc["mu"] * s2phi / (np.sqrt(2) * V),
-           sba * sc["lam3"] * s2 + sba * sc["mu"] * s2phi / (np.sqrt(2) * V))
-    tW, tt = 4 * mw**2 / mh2, 4 * mt**2 / mh2
-    num = sba * A1(tW) + (4 / 3) * kt * A12(tt)
-    for l, m in zip(lam, (sc["m1"], sc["m2"])):
-        num += l * V**2 / (2 * m**2) * A00(4 * m**2 / mh2)
-    den = A1(tW) + (4 / 3) * A12(tt)
-    return float(abs(num / den) ** 2)
 
 
 def rgg_general(sc, trilin, mt=172.5, mw=80.379):
@@ -370,7 +283,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     ob["Cr_Au_HG"] = cr_au_hg
     # Matching with Kitano-Koike-Okada: contact C (e gamma P mu)(p gamma p) gives omega = 4 |C|^2 V_p^2 with C = 4 pi alpha A,
     # which reproduces HG (3.24)-(3.25) exactly (an earlier version used omega = |C|^2 V^2/4, a factor 16 too small).
-    ob["Cr_Au"] = cr_au_hg + 3.9e-3 * ob["mu_e_g"] if "cr" in ING else cr_au_hg   # "cr": add the dipole term
+    ob["Cr_Au"] = cr_au_hg + 3.9e-3 * ob["mu_e_g"]   # "cr": add the dipole term
     # Al: V_p=0.0161, Gamma_capt=0.7054e6/s -> Cr_Al = 0.51 Cr_Au(monopole); dipole ratio 2.67e-3
     ob["Cr_Al"] = 0.51 * cr_au_hg + 2.67e-3 * ob["mu_e_g"]
     # tree-level scalar exchange (relaxed texture only: needs Y2^{e mu}, Y2^{mu e}); coherent N-bar N coupling kappa_p m_N f_N / v,
@@ -380,7 +293,7 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
         gS += np.array([Lam[p][0, 1], np.conj(Lam[p][1, 0])]) * kq * 0.939 * 0.30 / (V * mass[p] ** 2) * np.sqrt(2) / GF
     wS = 2 * GF**2 * MMU**5 * np.sum(abs(gS) ** 2)
     ob["Cr_Al_S"] = wS * 0.0322**2 / 4.643e-19; ob["Cr_Au_S"] = wS * 0.1532**2 / 8.6e-18
-    if "cr" in ING: ob["Cr_Au"] += ob["Cr_Au_S"]
+    ob["Cr_Au"] += ob["Cr_Au_S"]
     ob["Cr_Al"] += ob["Cr_Al_S"]
     # interference envelope (dipole x non-dipole): Cr = |A_nd + s A_dip|^2 with a relative sign s = +-1 that is not computed; Cr_Au_lo/hi are the two extremes (A_nd^2 = monopole + scalar-exchange terms, A_dip^2 = 3.9e-3 B(mu->e gamma))
     a_nd = np.sqrt(cr_au_hg + ob["Cr_Au_S"]); a_dp = np.sqrt(3.9e-3 * ob["mu_e_g"])
@@ -411,12 +324,12 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
     # tree-level h1+, h2+ exchange in l_I -> l_J nu nu (HG eqs. 3.28-3.33; Crivellin et al. 2012.09845 eq. 2):
     # |A/A_SM|^2 = 1 + eps |f_IJ|^2, eps = sqrt2/(G_F Mt2^2), 1/Mt2^2 = s^2/m1^2 + c^2/m2^2
     uni, ob["delta_mu_e"] = universality(f, sc, Dd)   # delta_mu_e: G_F shift from muon decay (CKM unitarity), off-slice only
-    chi_am = ((ob["das_mu"] - AMU) / AMU_SIGMA) ** 2 if "amu" in ING else 0.0   # a_mu^exp - a_mu^SM(WP25)
+    chi_am = ((ob["das_mu"] - AMU) / AMU_SIGMA) ** 2   # a_mu^exp - a_mu^SM(WP25)
     chi_b["amu"] = chi_am
     chi_u = float(np.sum(univ_resid(uni) ** 2))
     chi_stu = 0.0; stu_v = (np.nan,) * 3
     if with_stu:
-        stu_v = T.stu(sc["m1"], sc["m2"], sc["phi"], sc["mH"], sc["mA"], sc["cba"], mh=MH, hg_factor=STU_HG_LEGACY)
+        stu_v = T.stu(sc["m1"], sc["m2"], sc["phi"], sc["mH"], sc["mA"], sc["cba"], mh=MH)
         d = np.array(stu_v) - STU_C
         chi_stu = float(d @ np.linalg.solve(STU_COV, d))
     # Higgs signals (approximate)
@@ -435,25 +348,23 @@ def evaluate(x, ordering="NO", with_stu=True, eta=None):
         res.append(ob[k] / (lim / nrm))
     res.append(np.sqrt(chi_b["nat_mu"])); res.append(np.sqrt(chi_b["nat_e"]))
     res.append(np.sqrt(chi_b["nat_mu_trilinear"]))
-    res.append((ob["das_mu"] - AMU) / AMU_SIGMA if "amu" in ING else 0.0)
+    res.append((ob["das_mu"] - AMU) / AMU_SIGMA)
     res.extend(univ_resid(uni))
     if with_stu:
         res.extend(np.linalg.solve(np.linalg.cholesky(STU_COV), np.array(stu_v) - STU_C))
     res.extend([(mus[k] - HIGGS[k][0]) / HIGGS[k][1] for k in mus])
     res.append(np.sqrt(1e3 * sc["pen"]))   # same weight as in chi2
     total = chi_osc + sum(chi_b.values()) + chi_u + chi_stu + chi_h + 1e3 * sc["pen"]
-    chi_acc = chi_osc + chi_u + chi_stu + chi_am + 1e3 * sc["pen"] if STAT_V2 else total
+    chi_acc = chi_osc + chi_u + chi_stu + chi_am + 1e3 * sc["pen"]
     nat = {k: float(v) for k, v in chi_b.items() if k.startswith("nat")}
     # constrained residual of V2 (reference minimisation of chi2_acc on the hard-cut region): measured quantities + exact-penalty hinges of the hard limits
-    if STAT_V2:
-        hl = hard_limits()
-        res_acc = list(osc) + list(univ_resid(uni)) + ([(ob["das_mu"] - AMU) / AMU_SIGMA] if "amu" in ING else [0.0])
-        if with_stu: res_acc += list(np.linalg.solve(np.linalg.cholesky(STU_COV), np.array(stu_v) - STU_C))
-        res_acc.append(np.sqrt(1e3 * sc["pen"]))
-        res_acc += [30.0 * max(0.0, ob[k] / lim - 1.0) for k, lim in hl.items()]
-        from . import bmixing as BM, btaunu_rule as BR
-        res_acc += [30.0 * max(0.0, lo - ob[k], ob[k] - hi) for k, lo, hi in (("dF2_ratio", BM.R_MIN, BM.R_MAX), ("Btaunu_ratio", BR.R_MIN, BR.R_MAX))]
-    else: res_acc = res
+    hl = hard_limits()
+    res_acc = list(osc) + list(univ_resid(uni)) + [(ob["das_mu"] - AMU) / AMU_SIGMA]
+    if with_stu: res_acc += list(np.linalg.solve(np.linalg.cholesky(STU_COV), np.array(stu_v) - STU_C))
+    res_acc.append(np.sqrt(1e3 * sc["pen"]))
+    res_acc += [30.0 * max(0.0, ob[k] / lim - 1.0) for k, lim in hl.items()]
+    from . import bmixing as BM, btaunu_rule as BR
+    res_acc += [30.0 * max(0.0, lo - ob[k], ob[k] - hi) for k, lo, hi in (("dF2_ratio", BM.R_MIN, BM.R_MAX), ("Btaunu_ratio", BR.R_MIN, BR.R_MAX))]
     return dict(chi2=total, chi2_acc=chi_acc, res_acc=np.array(res_acc, float), nat=nat, chi_osc=chi_osc, chi_bounds=chi_b, chi_univ=chi_u, chi_stu=chi_stu, chi_higgs=chi_h,
                 pen=sc["pen"], res=np.array(res, float), obs=ob, sc=sc, osc=osc, stu=stu_v, mus=mus, rgg=rgg)
 

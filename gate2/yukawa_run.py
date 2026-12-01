@@ -1,15 +1,15 @@
 """Scalar-consistency scale of a benchmark with ALL fermion Yukawa couplings evolved (zee/rgfull.py): top and bottom with both doublets, diagonal lepton Yukawas
 of H1, the 3x3 lepton matrix Y2 = Dd of H2, and f.  Modes: 'top' (the production RGEs re-run with the full code: consistency check), 'btau' (b and the
-diagonal lepton Yukawas, Y2 only through its -tan(beta) m/v part), 'all' (full Dd and f).  The prescribed 13 boundary variants of gate2/cert.FULL are re-run;
+diagonal lepton Yukawas, Y2 only through its -tan(beta) m/v part), 'all' (full Dd and f).  The prescribed 13 boundary variants of gate2/v7_policy.py are re-run;
 the failure criteria are those of gate2/cert.run (perturbativity, unitarity, boundedness) plus |all Yukawas| <= sqrt(4 pi).
 """
-import sys, os, json, numpy as np
+import sys, os, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate2')]
-os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from scipy.integrate import solve_ivp
 import bench, cert as CE, matched_scales as MS
-from zee import rgfull as F, hgmodel as H, matching as MA, matching_full as MF
+from zee import rgfull as F, hgmodel as H
+from v7_policy import NOMINAL, STRESS
 from zee.observables import M_LEP
 V = 246.22; YMAX = np.sqrt(4*np.pi); LOG16 = np.log(1e16); YB = np.sqrt(2)*2.7/V
 
@@ -58,13 +58,13 @@ def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100, complex_flow=False):
     return LOG16/np.log(10), None, s
 
 
-def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None, complex_flow=False):
+def cert_full(x, eta, mode, variants=NOMINAL + STRESS, n_per_dec=100, match=None, complex_flow=False):
     sc, c = bench.coup(x, eta); r = -sc['tb']; ml = min(sc['m1'], sc['mA'], sc['mH']); t0 = np.log(max(172.5, ml)); out = {}
     y0 = yinit(x, sc, mode)
     for p in variants:
         g0 = bench.sm_run(np.exp(t0))
         if p == 'default': tt, cc = t0, c
-        elif p.startswith('match_'): mu0 = max(172.5, ml*float(p.split('_x')[1])); tt, cc, g0 = np.log(mu0), c, np.append(bench.sm_run(mu0)[:3], bench.sm_run(mu0)[3])
+        elif p.startswith('match_'): mu0 = max(172.5, ml*float(p.split('_x')[1])); tt, cc, g0 = np.log(mu0), c, bench.sm_run(mu0)
         elif p.startswith('matchH'): mu0 = max(172.5, max(sc['mH'], sc['mA'], sc['m2'])*float(p.split('_x')[1])); tt, cc, g0 = np.log(mu0), c, bench.sm_run(mu0)
         elif p.startswith('qscale'): tt, cc = t0, c*float(p.split('_')[1])
         elif p.startswith('sm_'):

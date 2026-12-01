@@ -1,6 +1,6 @@
 """Starting points for the reference search built by inversion (zee.inverse): a spectrum is drawn first, an oscillation target (angles in the
 3 sigma boxes, Majorana phases free) is turned into f and the lepton Yukawas exactly, and points that pass the cheap screens are kept.
-Usage:  ZEE_INPUTS=modern2026 ZEE_STAT_V2=1 python3 -I gate2/inverse_starts.py ORDERING NDRAWS OUT.json [--workers W] [--keep K] [--seed S]
+Usage:  python3 -I gate2/inverse_starts.py ORDERING NDRAWS OUT.json [--workers W] [--keep K] [--seed S]
 The output is a list of dicts {x (19), eta (6), chi2_acc, DY, root, ...}, usable as reference seeds (save as RUN/seeds.json for pilot_v7.py).
 These are starting points and not witnesses: the full gate (accept.accept) is applied by the reference search that follows."""
 import sys, os, json, argparse, warnings

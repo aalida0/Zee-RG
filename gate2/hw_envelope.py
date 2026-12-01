@@ -2,9 +2,8 @@
 The amplitude vector is A + s B (A: everything else, B: the H+-W-+gamma set) and each rate is |A + s B|^2 = a + b s + c s^2 with c = |B|^2 >= 0, so the range over [-1, 1] is
 [Br(s*), max(Br(-1), Br(1))] with s* = clip(-b/(2c), -1, 1) = clip(-Re(A^dagger B)/||B||^2, -1, 1); a, b, c follow from s = 0, +1, -1 (verified to be exactly quadratic with s = 0.5).
 """
-import os, sys, json, numpy as np
+import os, sys, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0] = [ROOT, ROOT + '/gate2']
-os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from zee import hgmodel as H, dipfull as DF
 KEYS = ('mu_e_g', 'tau_mu_g', 'tau_e_g')
 

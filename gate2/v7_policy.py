@@ -5,6 +5,7 @@ NOMINAL = ("default", "match_x0.5", "match_x1", "match_x2",
            "matchH_x0.5", "matchH_x1", "matchH_x2",
            "sm_yt_1.02", "sm_yt_0.98", "sm_gs_1.03", "sm_gs_0.97")
 STRESS = ("qscale_1.1", "qscale_0.9")
+TRILINEAR_THRESHOLDS = dict(eps_loop=.03, eps_scatt=.1, dlam=.15)
 TIERS = (6., 8., 10., 11., 12.)
 CENTRAL = "full-hpole-sym"
 ELIGIBLE = ("physical_failure", "ceiling")

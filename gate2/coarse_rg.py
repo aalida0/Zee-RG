@@ -1,6 +1,7 @@
 """Coarse scalar consistency scale used by the chain."""
 import numpy as np
 from zee import rgfast2, bfb2, vac
+BFB_TOL = 1e-6  # A margin this close to zero is numerically unresolved.
 SC = np.log(10.0**np.arange(3, 16.01, 1.0)); CM = 4*np.pi
 def _bfb(c):
     """scan-level BFB margin: coarse grid, refined on the fine grid only when the coarse margin is small"""
@@ -11,7 +12,7 @@ def lam_valid(c, t0, r, status=False):
     form stays bounded from below, on the grid SC. Failed candidates return log10(last good scale) minus a penalty so the
     local search sees a gradient. Fails closed: an integration that stops without a perturbativity event, returns nothing
     or produces non-finite couplings scores the last good scale (never the endpoint); status=True also returns the reason.
-    This is a discovery heuristic (decade-spaced BFB/unitarity samples, so a crossing between samples is seen only at the next one; the running top Yukawas y_t and rho_t = r y_t are tested by a terminal event, 'yukawa'); benchmark claims use gate2/bench.trajectory (fine grid, bracketing, endpoint check) and the verified fine-grid certification."""
+    This is a discovery heuristic (decade-spaced BFB/unitarity samples, so a crossing between samples is seen only at the next one; the running top Yukawas y_t and rho_t = r y_t are tested by a terminal event, 'yukawa'); the fine-grid matched validation is in gate2/yukawa_run.py."""
     def ret(v, why): return (v, why) if status else v
     if not np.all(np.isfinite(c)): return ret(-99.0, 'nonfinite')
     um = vac.unit_max(c)

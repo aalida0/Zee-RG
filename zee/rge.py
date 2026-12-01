@@ -2,7 +2,6 @@
 Fields: L_i (nu,e), e^c_i, third-gen quarks (t_L,b_L,t^c; 3 colours), scalars H1,H2 (doublets), eta+.
 Couplings run: Y1 (H1 lepton), Y2 (H2 lepton), f (antisym), y_t (H1 only), g1,g2,g3."""
 import numpy as np
-from scipy.integrate import solve_ivp
 # Weyl index map
 NU, E, EC = 0, 3, 6; TL, BL, TC = 9, 12, 15; NF = 18
 # real scalars: complex fields H1+,H10,H2+,H20,eta+ -> index 2k (Re), 2k+1 (Im)
@@ -15,8 +14,6 @@ def _tensor(Y1, Y2, f, yt):
         for i in range(3):
             for j in range(3):
                 add(Tc, k + 1, EC + j, E + i, Yl[i, j]); add(Tc, k, EC + j, NU + i, Yl[i, j])
-    for c in range(3):                                      # top: t^c (t_L H10 - b_L H1+), colours as 3 copies
-        pass
     for i in range(3):
         for j in range(3):
             add(T, 4, NU + i, E + j, f[i, j]); add(T, 4, E + i, NU + j, -f[i, j])
@@ -26,9 +23,6 @@ def _real(T, Tc):
     for k in range(5):
         Y[2 * k] = (T[k] + Tc[k]) / np.sqrt(2); Y[2 * k + 1] = 1j * (T[k] - Tc[k]) / np.sqrt(2)
     return Y
-def _top(yt):
-    # three colours: use summed contribution analytically via extra Weyl states
-    return yt
 def beta_Y(Y, g, C):
     """Y: (S,NF,NF). C: diag of sum_G g_G^2 C2_G per Weyl fermion."""
     Y2F = sum(Y[b].conj().T @ Y[b] for b in range(len(Y)))
@@ -42,10 +36,7 @@ def beta_Y(Y, g, C):
         out.append(t)
     return np.array(out) / (16 * np.pi**2)
 def _C(g1, g2, g3):
-    C = np.zeros(NF); Yh = {NU: -.5, E: -.5, EC: 1, TL: 1 / 6, BL: 1 / 6, TC: -2 / 3}
-    for base, y in Yh.items():
-        for i in range(3 if base in (NU, E, EC, TL, BL, TC) else 0):
-            pass
+    C = np.zeros(NF)
     for i in range(3):
         for base, y, c2 in ((NU, -.5, .75), (E, -.5, .75), (EC, 1, 0)):
             C[base + i] = g1**2 * y**2 + g2**2 * c2
@@ -67,7 +58,7 @@ def full_Y(Y1, Y2, f, yt, rho=0.0):
     T, Tc = _tensor(Y1, Y2, f, yt); T = T + _top_tensor(yt, rho)
     return _real(T, Tc)
 def pack(Y1, Y2, f, yt, g):
-    return np.concatenate([Y1.ravel(), Y2.ravel(), f.ravel(), [yt], g]).view(float) if False else np.concatenate([np.concatenate([Y1.ravel(), Y2.ravel(), f.ravel()]).view(float), [yt], g])
+    return np.concatenate([np.concatenate([Y1.ravel(), Y2.ravel(), f.ravel()]).view(float), [yt], g])
 def unpack(z):
     c = z[:54].view(complex); return c[:9].reshape(3, 3), c[9:18].reshape(3, 3), c[18:27].reshape(3, 3), z[54], z[55:58]
 BG = np.array([41 / 6 + 1 / 6 + 1 / 3, -19 / 6 + 1 / 6, -7.0])        # above the scalar threshold
@@ -92,8 +83,3 @@ def rhs(t, z):
     dyt = Tk[1][TC, TL].real
     dg = g**3 * BG / (16 * np.pi**2)
     return pack(dY1, dY2, df, dyt, dg)
-def run(Y1, Y2, f, yt, g, t0, t1, ymax=4 * np.pi):
-    z0 = pack(Y1, Y2, f, yt, np.asarray(g, float))
-    ev = lambda t, z: ymax - max(np.abs(z[:54]).max(), abs(z[54])); ev.terminal = True
-    s = solve_ivp(rhs, (t0, t1), z0, events=ev, rtol=1e-7, atol=1e-12, dense_output=False)
-    return s

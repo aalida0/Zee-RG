@@ -1,7 +1,6 @@
 """All-Yukawa RGEs (zee/rgfull.py): reduction to the production top-only RGEs and the analytic top Yukawa beta function."""
 import os, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-os.environ.setdefault('ZEE_INPUTS', 'modern')
 from zee import rgfull as F, rgfast2 as R
 
 
