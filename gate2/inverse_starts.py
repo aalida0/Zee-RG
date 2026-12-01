@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "gate2")]
 import numpy as np
 from multiprocessing import Pool
-from zee import hgmodel as H, inverse as I, chargedbr as CB, dy as DY
+from zee import hgmodel as H, inverse as I, chargedbr as CB, dy as DY, flavour as FL
 
 ETA0 = [0.3, 0.0, 0.0, 0.3, 0.0, 0.5]          # l2, l7, l8, l9, l10, lh (positive l2, lh as the reference search requires)
 BOX = dict(s12=(.275, .345), s23=(.43, .61), s13=(.0201, .0243))
@@ -31,16 +31,16 @@ def masses(order, ml):
 
 def one(args):
     order, seed, n = args
-    rng = np.random.default_rng(seed); out = []; st = dict(draws=n, spectrum_ok=0, size_ok=0, eval_error=0, first_error=None)
+    rng = np.random.default_rng(seed); out = []; st = dict(draws=n, spectrum_ok=0, size_ok=0, cheap_ok=0, eval_error=0, first_error=None)
     for _ in range(n):
         x0 = np.zeros(19)
-        x0[11] = np.log(rng.uniform(0.4, 3)); x0[12] = rng.uniform(2.2, 3.4); x0[13] = rng.uniform(2.2, 3.4); x0[14] = rng.uniform(0.05, 0.6)
+        x0[11] = np.log(rng.uniform(0.3, 1.0)); x0[12] = rng.uniform(2.2, 3.4); x0[13] = rng.uniform(2.2, 3.4); x0[14] = rng.uniform(0.05, 0.6)
         x0[15] = rng.uniform(-1, 1); x0[16] = rng.uniform(-.5, .5); x0[17] = rng.uniform(-.3, .3)
         sc = H.scalar_sector(x0)
         if sc is None or sc["pen"] > 0: continue
         st["spectrum_ok"] += 1
         U = pmns(rng.uniform(*BOX["s12"]), rng.uniform(*BOX["s23"]), rng.uniform(*BOX["s13"]), rng.uniform(0, 2*np.pi))
-        m = masses(order, rng.uniform(0, 0.05))*1e-9*np.exp(1j*np.array([0, rng.uniform(0, 2*np.pi), rng.uniform(0, 2*np.pi)]))
+        m = masses(order, rng.uniform(0, 0.02))*1e-9*np.exp(1j*np.array([0, rng.uniform(0, 2*np.pi), rng.uniform(0, 2*np.pi)]))
         M = U@np.diag(m)@U.T
         for root in (0, 1):
             xr, ok, _ = I.reconstruct(M, sc["tb"], sc["m1"], sc["m2"], sc["mu"], root=root, y_et=1e-6)
@@ -48,7 +48,11 @@ def one(args):
             st["size_ok"] += 1
             x = x0.copy(); x[:11] = xr
             try:
-                e = H.evaluate(list(x), order, eta=np.array(ETA0)); cb = CB.widths_and_brs(x, np.array(ETA0)); br = cb["BR"]
+                e = H.evaluate(list(x), order, eta=np.array(ETA0)); o = e["obs"]
+                cheap = all(o[k] <= lim for k, lim in H.hard_limits().items()) and all(H.flavour_cuts(o).values()) and abs(FL.bsg_pull(e["sc"])) <= FL.BSG_NSIGMA
+                st["cheap_ok"] += int(cheap)
+                if not cheap: continue
+                cb = CB.widths_and_brs(x, np.array(ETA0)); br = cb["BR"]
                 dy = DY.decide(cb["m"], cb["d"], [b["enu"] for b in br], [b["munu"] for b in br], [b["taunu"] for b in br])["status"]
             except Exception as ex:
                 st["eval_error"] += 1; st["first_error"] = st["first_error"] or repr(ex)[:300]; continue
@@ -63,7 +67,7 @@ if __name__ == "__main__":
     per = max(1, a.ndraws//a.workers)
     with Pool(a.workers) as P: res = P.map(one, [(a.ordering, a.seed + 1000*i, per) for i in range(a.workers)])
     R = sum([r[0] for r in res], [])
-    tot = {k: sum(r[1][k] for r in res) for k in ("draws", "spectrum_ok", "size_ok", "eval_error")}
+    tot = {k: sum(r[1][k] for r in res) for k in ("draws", "spectrum_ok", "size_ok", "cheap_ok", "eval_error")}
     print("stages:", tot, "| first error:", next((r[1]["first_error"] for r in res if r[1]["first_error"]), None), flush=True)
     import collections; print("DY status counts:", dict(collections.Counter(r["DY"] for r in R)), flush=True)
     R = [r for r in R if r["DY"] in ("PASS", "NOT_TESTED")]
