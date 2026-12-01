@@ -8,6 +8,7 @@ import hashlib
 import json
 import math
 import os
+import sys
 from pathlib import Path
 import subprocess
 import sys
@@ -35,6 +36,8 @@ if os.environ.get("BATCH") == "2":       # second batch: larger sample, new run 
     CONFIG.update(candidate_cap=1000, baseline_bin_quota=150, supplementary_quota=400, minimum_candidates=800, seed=2702)
 if os.environ.get("BATCH") == "3":       # third batch: more chains per start and tier (more stored points), larger validation sample
     CONFIG.update(candidate_cap=3000, baseline_bin_quota=500, supplementary_quota=2000, minimum_candidates=2000, seed=2703, chains_per_start=8)
+if os.environ.get("BATCH") == "4":       # fourth batch: same chains as batch 3, much larger validated sample (use VAL_PER_JOB>=3)
+    CONFIG.update(candidate_cap=9000, baseline_bin_quota=1500, supplementary_quota=6000, minimum_candidates=2000, seed=2703, chains_per_start=8)
 CONFIG.setdefault("chains_per_start", 1)
 
 
@@ -197,7 +200,9 @@ def write_submit(run, stage):
         cpus = 1
     elif stage=="validate":
         check_reference(run)
-        args = ["validate "+p.name for p in sorted((run/"candidates").glob("cand_*.json"))]
+        names = [p.name for p in sorted((run/"candidates").glob("cand_*.json"))]
+        k = int(os.environ.get("VAL_PER_JOB", "1"))   # candidates per condor job (job count limit)
+        args = ["validate "+",".join(names[i:i+k]) for i in range(0, len(names), k)]
         cpus = 1
     else: raise ValueError(stage)
     if not args: raise RuntimeError("No jobs")
@@ -362,5 +367,11 @@ if __name__=="__main__":
     if a.command=="prepare": prepare(run,a.workers)
     elif a.command=="submit": write_submit(run,a.arg)
     elif a.command=="select": select(run)
-    elif a.command=="validate": validate(run,a.arg)
+    elif a.command=="validate":
+        bad = 0
+        for n in a.arg.split(","):
+            try: validate(run,n)
+            except Exception:
+                import traceback; traceback.print_exc(); bad += 1
+        sys.exit(1 if bad else 0)
     else: summarize(run)
