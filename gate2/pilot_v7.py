@@ -342,9 +342,11 @@ def summarize(run):
     calibration={}
     for t in TIERS:
         calibration[str(t)]={k:dict(v, **screen_counts(
-            [r for r in rr if r["candidate"]["frame_bin"]==k],t)) for k,v in strata.items()}
+            [r for r in rr if r["candidate"]["frame_bin"]==k],t,CONFIG["screen_offset"])) for k,v in strata.items()}
+        calibration[str(t)]["archive_all_strata"]=screen_counts(
+            [r for r in rr if r["candidate"]["frame_bin"]!="supplement"],t,CONFIG["screen_offset"])
         calibration[str(t)]["supplement"]=screen_counts(
-            [r for r in rr if r["candidate"]["frame_bin"]=="supplement"],t)
+            [r for r in rr if r["candidate"]["frame_bin"]=="supplement"],t,CONFIG["screen_offset"])
     feasible=[r["baseline"]["chi2"] for r in rr if r["baseline_status"]=="PASS"]
     best=min(feasible+[ref["best"]["chi2"]])
     dump(run/"pilot_summary.json",dict(ordering=scan_ordering(), commit=commit(), chains=chain_stats, calibration=calibration,

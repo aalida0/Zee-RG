@@ -63,7 +63,7 @@ def wilson(k, n):
     return [max(0., mid-half), min(1., mid+half)]
 
 
-def screen_counts(records, target):
+def screen_counts(records, target, offset=0.0):
     """Descriptive counts within ONE pilot stratum, not model probabilities."""
     out = dict(tp=0, tn=0, fp=0, fn=0, unresolved=0)
     under = []
@@ -78,7 +78,7 @@ def screen_counts(records, target):
         if s is None or not math.isfinite(s) or truth == "UNRESOLVED":
             out["unresolved"] += 1
             continue
-        admitted = s >= target
+        admitted = s >= target - offset   # screen is admitted within `offset` decades of the tier
         out[("tp" if admitted else "fn") if truth == "PASS" else ("fp" if admitted else "tn")] += 1
         v = a.get("cross_checked_log10")
         if v is not None and truth == "PASS":
