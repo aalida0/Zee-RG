@@ -3,6 +3,7 @@ Usage:  python -I scripts/fast_scan/pilot.py ORDERING CHANNEL START N OUT.jsonl.
 Environment: ZEE_INPUTS=modern2026 ZEE_STAT_V2=1 ZEE_DATA ZEE_NUFIT_DIR (and ORD unset or equal to ORDERING)."""
 import os, sys, gzip, json, time, collections, resource
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [ROOT]
+import gate2.fast_scan.env  # frozen inputs first
 from gate2.fast_scan import reconstruct as R
 
 def main(order, channel, start, n, out):
