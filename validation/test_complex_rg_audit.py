@@ -52,9 +52,7 @@ def test_rephasing_and_flat_boundary():
     np.testing.assert_allclose(bfb2.min_vred(c),bfb2.min_vred(d),atol=2e-7)
     # Analytic exact-flat singlet edge: B<0 is unbounded even for arbitrarily small B.
     flat=np.zeros(11);flat[:2]=1.;flat[7]=-1e-13
-    # The legacy helper misses this due to its tolerance. The production gate
-    # rejects lambda_h<=0 anyway; classify as a limitation, not a false PASS.
-    assert bfb2.vred(flat,np.array([1.,0.,0.]))>=0
+    assert bfb2.vred(flat,np.array([1.,0.,0.]))<0
 
 def test_complex_quark_prototype_closure():
     from zee import rgcomplex_audit as C

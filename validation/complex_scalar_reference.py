@@ -43,8 +43,16 @@ def direct(c,seed):
         return f,g
     con={'type':'eq','fun':lambda p:p[:8]@p[:8]-2,'jac':lambda p:np.r_[2*p[:8],0,0]}
     best=np.inf
+    # Include the exact single-doublet stationary directions with singlet minimised.
+    # Flat extrema can make SLSQP reject all randomly seeded starts.
+    starts=[]
+    for i,portal in ((0,c[7]),(4,c[8])):
+        q=np.zeros(10);q[i]=np.sqrt(2);q[8]=np.sqrt(2*max(0.,-portal.real/(2*c[10].real)));starts.append(q)
     for _ in range(12):
-        q=rng.normal(size=10);q[:8]*=np.sqrt(2)/np.linalg.norm(q[:8]);q[8:]*=.5
+        q=rng.normal(size=10);q[:8]*=np.sqrt(2)/np.linalg.norm(q[:8]);q[8:]*=.5;starts.append(q)
+    for q in starts:
+        val,g=fg(q);normal=con['jac'](q);lag=g-normal*(g@normal)/(normal@normal)
+        if abs(con['fun'](q))<1e-10 and np.max(np.abs(lag))<1e-10:best=min(best,val)
         o=minimize(fg,q,jac=True,method='SLSQP',constraints=con,options={'ftol':1e-12,'maxiter':250})
         if o.success and abs(con['fun'](o.x))<1e-8:best=min(best,o.fun)
     return best

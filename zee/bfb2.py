@@ -17,7 +17,7 @@ def vred(c, q):
     B = l8*x + l9*y + 2*(l10*z).real
     if lh > 0: return v2 - np.minimum(B, 0)**2/(4*lh)
     if lh < 0: return np.full(np.shape(v2), -1e9)          # unbounded along the singlet direction
-    return np.where(B < -1e-12, -1e9, v2)
+    return np.where(B < 0, -1e9, v2)
 _Gc = np.meshgrid(np.linspace(0, 1, 33), np.linspace(0, 1, 17), np.linspace(0, 2*np.pi, 37)[:-1], indexing='ij')
 _Gc = np.stack([g.ravel() for g in _Gc], -1)
 def _basis(q):
@@ -37,7 +37,7 @@ def vred_grid(c, coarse):
     v2 = T @ l[:7]; B = U @ l[7:10]
     if lh > 0: return v2 - np.minimum(B, 0)**2/(4*lh)
     if lh < 0: return np.full(v2.shape, -1e9)
-    return np.where(B < -1e-12, -1e9, v2)
+    return np.where(B < 0, -1e9, v2)
 def _clipq(q):
     q = q.copy(); q[..., 0] = np.clip(q[..., 0], 0, 1); q[..., 1] = np.clip(q[..., 1], 0, 1); return q
 _L = np.stack(np.meshgrid(*[np.linspace(-1, 1, 7)]*3, indexing='ij'), -1).reshape(-1, 3)
