@@ -209,3 +209,12 @@ def sm_reference(sc):
     Lam = {"h": np.diag(M / V).astype(complex), "H": Z, "A": Z}
     scs = dict(sc, sba=1.0, cba=0.0)
     return amplitudes(Lam, {"h": __import__("zee").M_HIGGS, "H": 1e3, "A": 1e3}, Z, Z, scs, {"h": (0.0, 0.0), "H": (0.0, 0.0)})
+
+
+def exact_lfv_one_loop(f, Dd, sc, eta, mh):
+    """Explicit on-shell physical-scalar LFV reference for restricted texture.
+    Return {(I,J): [AL,AR]} for mu-e, tau-e, tau-mu, not diagonal moments.
+    Kept separate from legacy fast scan amplitudes and their approximation.
+    """
+    from gate2.lfv_fixed_order import model_point, load_evaluator
+    return load_evaluator().exact_dipoles(model_point(sc,f,Dd,eta,mh),V,M)

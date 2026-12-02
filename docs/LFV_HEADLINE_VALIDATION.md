@@ -1,3 +1,9 @@
+# Current status (2026-12-02)
+
+See [consolidated fixed-order validation](LFV_HEADLINE_FIXED_ORDER_VALIDATION.md) for the latest implementation and numerical results. The historical report below is retained for provenance. **Strict Prompt 2 remains UNRESOLVED.**
+
+---
+
 # Headline LFV benchmarks: UNRESOLVED
 
 Date: 2026-12-02. Baseline: `v6v7-merge` at

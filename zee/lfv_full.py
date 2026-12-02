@@ -220,3 +220,22 @@ def lfv_observables(x, eta=None, with_parts=False):
             CR_Au_dipole=conversion_rate({q: Z for q in "ud"}, AL, AR, "Au"), CR_Au_nondipole=conversion_rate(op["CQ"], 0, 0, "Au"),
             AL=AL, AR=AR, **{k: op["penguin"][k] for k in op["penguin"]})
     return out
+
+
+def fixed_order_observables(x, eta, sm, n=6):
+    """Explicit, restricted-texture benchmark evaluator (not an acceptance gate).
+
+    sm must provide the documented quark and nucleon inputs. No archive fit or
+    default scan settings are modified. Return full subset status and
+    interference records, rather than silently setting lfv_omitted_bounded.
+    Final Higgs branching ratios are not recalculated here.
+    """
+    from . import hgmodel as H
+    from gate2.lfv_fixed_order import model_point, load_evaluator
+    sc=H.scalar_sector(x)
+    if sc is None:
+        raise ValueError("unphysical scalar sector")
+    f,Y=H.unpack(x)
+    _,Dd=H.lepton_couplings(Y,sc)
+    b=model_point(sc,f,Dd,eta,H.MH)
+    return load_evaluator().evaluate(b,V,M,sm,n=n)
