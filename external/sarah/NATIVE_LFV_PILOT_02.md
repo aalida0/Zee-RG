@@ -1,0 +1,11 @@
+# Corrected native LFV pilot 02: numerical repair, not physics acceptance
+
+Direct audit of uploaded pilot 01 and 02 archives:
+- BP2 and BP5 input cards byte-identical; only FLAVORKITQFV, FLAVORKITLFV, FWCOEF, IMFWCOEF blocks change.
+- Both local UV logs identity, both call sites. Every non-Higgs LFV rate unchanged to SLHA precision.
+- hLoc=1; h->mu tau partial widths 1.8047214725633644e-6 and 1.5439011465813747e-6 GeV. Fallback width 0.0045 GeV; diagnostic BR 4.00888440e-4 and 3.42971474e-4. Native Higgs masses 128.810943 and 130.345475 GeV, not reference 125.13 GeV.
+- QFV: Delta MBs/SM 1.00052590 and 1.00047377; Bs->mu mu/SM 1.00020040 and 1.00016410; B->K mu mu positive 1.10938261e-7 and 1.10933846e-7. Veto repair has intended effect; no full QFV certification.
+- First-generation scalar penguin max magnitudes across chirality (native conventions), BP2/BP5: PSO4l 3.21267e-21/3.36514e-21; PSOlldd 1.83543e-20/1.92313e-20; PSOlluu 9.13402e-21/9.57169e-21. Tree terms zero, logged sums close exactly. No conversion to physical hadronic bounds or proof of renormalised vertex.
+- CRITICAL: Messages.out contains 2700 infrared singularity warnings and 2700 Numerical problem in C0check per case, versus 2484 each in pilot 01. Reported mass-square triplets (0,0,M^2), M nonzero. These warnings were not in run.log. No numerical certification until trace individual diagrams and establish finite sums, including any NaN suppression. Do not regulate by arbitrary neutrino mass or ignore warning.
+- Exact local LFV inputs logged at v=242.1860764 GeV, MFe=(0.0005027443,0.1039515846,1.7479896601) GeV. Neutral masses substituted after tree couplings; compare same inputs. K2 normalization verified in LowEnergy 5619--5629; rate wrapper uses alpha m_pole^5/4 times |K2|^2 divided by total width. Distinguish external normalization and internal matching.
+- Next: use same hash-locked patch with rotated basis in a separate clean copy, compare all inclusive LFV rates and complex coefficient groups. This checks basis dependence, not IR/UV/gauge cancellation. compare_native_bases.py added; native execution pending. Preserve spectra and Messages.out. No production change and no benchmark promotion.
