@@ -31,6 +31,7 @@ def test_no_extra_quarter_in_tree_normalization(xy,den):
     expected=1/(512*np.pi**3*WIDTH*den)
     assert r['total']==pytest.approx(expected,rel=5e-5)
 
+
 def test_conversion_complex_interference():
     sm={'up_masses':[.002,1.3,172.5],'down_masses':[.004,.09,4.2],'fT':{'p':{'u':.02,'d':.03,'s':.04},'n':{'u':.02,'d':.03,'s':.04}},'mN':{'p':.938,'n':.94}}
     v=np.array([[1j,2.],[3j,4.]])*1e-13;sc=np.array([3j,4.])*1e-12;A=np.array([1e-12+2e-12j,3e-12j])
@@ -39,6 +40,7 @@ def test_conversion_complex_interference():
         assert x['total']==pytest.approx(sum(x['isolated'].values())+sum(x['interference'].values()),rel=1e-12,abs=0)
         assert x['total']>=0
         assert any(abs(z)>0 for z in x['interference'].values())
+
 
 def test_benchmark_output_and_dipole_reference():
     r=json.loads((HERE/'zeerg_headline_fixed_order_results.json').read_text())
