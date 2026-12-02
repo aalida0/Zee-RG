@@ -1,7 +1,8 @@
 import numpy as np, collections, pytest
 from gate2.fast_scan import reconstruct as R, sampling as S
 from zee import inverse as I, hgmodel as H
-NU = dict(s12=(.27, .35), s23=(.43, .6), s13=(.02, .024), dm21=(6.9e-5, 8.1e-5), dm3=(2.4e-3, 2.6e-3))
+NU = dict(s12=(.29, .33), s23=(.44, .58), s13=(.0207, .0241), dm21=(7.2e-5, 7.8e-5), dm3=(2.455e-3, 2.575e-3), delta_deg=(0.0, 360.0),
+          gauss=dict(s12=(.308, .005), s13=(.0225, .00055), dm21=(7.5e-5, 1e-6), dm3=(2.51e-3, 1.8e-5)))
 
 def test_eigenmass_splittings():
     for o in ("NO", "IO"):
@@ -22,7 +23,8 @@ def test_ok_cards_close_the_matrix_for_both_roots(order):
 
 def test_sampling_box_is_ordered_and_positive():
     for o in ("NO", "IO"):
-        b = R.sampling_box(o); assert all(lo < hi for lo, hi in b.values()) and b["dm3"][0] > 0 and b["dm21"][0] > 0
+        b = R.sampling_box(o); assert all(b[k][0] < b[k][1] for k in ("s12", "s13", "s23", "dm21", "dm3")) and b["dm3"][0] > 0 and b["dm21"][0] > 0
+        assert all(sg > 0 for _, sg in b["gauss"].values())
 
 def test_stage_b_fields_and_stale_cuts_not_applied():
     recs = [r for r in R.stage_a("NO", "highscale", 0, 256, R.sampling_box("NO")) if r["status"] == "ok"][:3]; assert recs

@@ -8,7 +8,7 @@ from gate2.fast_scan import reconstruct as R
 def main(order, channel, start, n, out):
     if os.environ.get("ORD", order) != order: sys.exit("ORD=%s conflicts with %s" % (os.environ["ORD"], order))
     if os.path.exists(out): sys.exit("refusing to overwrite " + out)
-    t0 = time.process_time(); recs = R.stage_a(order, channel, start, n, R.sampling_box(order)); tA = time.process_time() - t0
+    t0 = time.process_time(); recs = R.stage_a(order, channel, start, n, R.sampling_box(order), osc_max=float(os.environ.get("OSC_MAX", "30"))); tA = time.process_time() - t0
     ok = [r for r in recs if r["status"] == "ok"]; t1 = time.process_time(); outb = [R.stage_b(r) for r in ok]; tB = time.process_time() - t1
     rest = [r for r in recs if r["status"] != "ok"]
     tmp = out + ".tmp"

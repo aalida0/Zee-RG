@@ -26,7 +26,17 @@ def target(o, i, order):
     return m, U.conj() @ np.diag(m * EV * ph) @ U.conj().T      # Takagi convention of zee.neutrino
 
 
-def stage_a(order, channel, start, n, nu, tb_max=H.TB_MAX):
+_NF = {}
+def osc_chi2(M, order):
+    """Exact NuFIT chi2 of the target matrix, computed as in hgmodel.evaluate (chi_osc is chi_osc**2 of this); a necessary-condition quantity because the other chi2_acc terms are >= 0."""
+    from zee import nufit, neutrino as N
+    if order not in _NF: _NF[order] = nufit.NuFit(order)
+    ob = N.oscillation_observables(M, order)
+    return float(max(_NF[order].chi2(ob["s12sq"], ob["s13sq"], ob["s23sq"], ob["dm21_eV2"], ob["dm3l_eV2"], ob["delta_deg"] % 360.), 0.0))
+
+
+def stage_a(order, channel, start, n, nu, tb_max=H.TB_MAX, osc_max=None):
+    """osc_max: provisional exact cut on the target's chi2_osc (must stay >= chi2_ref + window once the reference is frozen); None only records it."""
     o = S.draw(order, channel, start, n, nu, tb_max); recs = []
     for i in range(n):
         base = dict(proposal_id=str(o["proposal_id"][i]), ordering=order, channel=channel, index=start + i)
@@ -37,6 +47,8 @@ def stage_a(order, channel, start, n, nu, tb_max=H.TB_MAX):
             recs.append(dict(base, root=-1, status="scalar_domain")); continue
         m, M = target(o, i, order)
         if m.sum() > SUM_MAX_EV: recs.append(dict(base, root=-1, status="sum_mass", sum_mass_eV=float(m.sum()))); continue
+        co = osc_chi2(M, order); base = dict(base, chi2_osc_target=co, biased_osc=bool(o["biased_osc"][i]))
+        if osc_max is not None and co > osc_max: recs.append(dict(base, root=-1, status="osc_window")); continue
         for root in (0, 1):
             try: xr, ok, _ = I.reconstruct(M, sc["tb"], sc["m1"], sc["m2"], sc["mu"], root=root, y_et=float(o["y_et"][i]))
             except Exception as ex: recs.append(dict(base, root=root, status="recon_failed", detail=repr(ex)[:80])); continue
@@ -48,11 +60,19 @@ def stage_a(order, channel, start, n, nu, tb_max=H.TB_MAX):
 
 
 def sampling_box(order, nsig=3.0):
-    """Sampling aid (not a likelihood region): +-nsig around the repository's OSC central values; theta23 widened to cover both octants.
-    shortcut: the NuFIT 1D projection tables did not reproduce published 3-sigma widths (T12 window ~half), so they are not used until that is understood;
-    the evaluated NuFIT objective, not this box, decides acceptance."""
-    d = H.OSC[order]; b = {k: (d[k][0] - nsig * d[k][1], d[k][0] + nsig * d[k][1]) for k in ("s12", "s13", "dm21")}
-    b["s23"] = (0.40, 0.62); b["dm3"] = tuple(sorted(abs(d["dm3"][0]) + np.array([-nsig, nsig]) * d["dm3"][1])); return b
+    """Sampling aid from the pinned NuFIT 6.1 projection tables (the evaluated objective): per parameter the 3-sigma window (1D Delta chi2 <= 9 about the profile's
+    own minimum) and, for the biased stratum, centre and 1-sigma half-width (Delta chi2 <= 1). Not a likelihood region: acceptance uses the evaluated chi2.
+    theta23 is flat across the octants and sampled uniformly in its window; delta_CP likewise (NO: unconstrained at 1 sigma). Reads NuFit's cache arrays directly."""
+    import zee.nufit as NFm
+    z = np.load(os.path.join(NFm._CACHE, f"TByes-{order}.npz")); box = {}; g = {}
+    def win(key, lvl):
+        a = z[key]; y = a[:, 1] - a[:, 1].min(); w = a[y <= lvl, 0]; return float(w.min()), float(w.max()), float(a[y.argmin(), 0])
+    for k, key in (("s12", "T12"), ("s13", "T13"), ("s23", "T23")):
+        lo, hi, c = win(key, nsig**2); box[k] = (lo, hi); l1, h1, _ = win(key, 1.0); g[k] = (c, 0.5 * (h1 - l1))
+    lo, hi, c = win("DMS", nsig**2); box["dm21"] = (10**lo, 10**hi); l1, h1, _ = win("DMS", 1.0); g["dm21"] = (10**c, 10**c * np.log(10) * 0.5 * (h1 - l1))
+    lo, hi, c = win("DMA", nsig**2); box["dm3"] = tuple(sorted((abs(lo) * 1e-3, abs(hi) * 1e-3))); l1, h1, _ = win("DMA", 1.0); g["dm3"] = (abs(c) * 1e-3, 0.5 * (h1 - l1) * 1e-3)
+    lo, hi, _ = win("DCP", nsig**2); box["delta_deg"] = (lo % 360.0, hi % 360.0) if hi - lo < 359 else (0.0, 360.0)
+    box["gauss"] = g; return box
 
 
 # ---- Stage B: cheap screen on reconstructed cards (screens, not definitive physics failures) ----

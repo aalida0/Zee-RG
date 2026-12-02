@@ -1,6 +1,7 @@
 import numpy as np
 from gate2.fast_scan import sampling as S
-NU = dict(s12=(.27, .35), s23=(.43, .6), s13=(.02, .024), dm21=(6.9e-5, 8.1e-5), dm3=(2.4e-3, 2.6e-3))
+NU = dict(s12=(.29, .33), s23=(.44, .58), s13=(.0207, .0241), dm21=(7.2e-5, 7.8e-5), dm3=(2.455e-3, 2.575e-3), delta_deg=(0.0, 360.0),
+          gauss=dict(s12=(.308, .005), s13=(.0225, .00055), dm21=(7.5e-5, 1e-6), dm3=(2.51e-3, 1.8e-5)))
 def d(o, ch, a, n): return S.draw(o, ch, a, n, NU, 3.58)
 
 def test_shards_reproduce_the_stream_and_do_not_overlap():

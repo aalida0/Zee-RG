@@ -4,17 +4,19 @@ Channels (GPT decision): broad 25%, highscale 50%, lfv 25%.  Mass ratio, H-A and
 import hashlib
 import warnings
 import numpy as np
-from scipy.stats import qmc
+from scipy.stats import qmc, norm
 
 CHANNELS = ("broad", "highscale", "lfv")
-DIM = 27
+DIM = 28
+C_ST = 27   # oscillation-target stratum selector: <BIASED_FRAC high-likelihood (truncated gaussian), else uniform box
+BIASED_FRAC = 0.7
 # column map of the unit cube
 (C_M1, C_R, C_MH, C_DS, C_DM, C_TB, C_CS, C_CM, C_PHI, C_L3, C_S12, C_S23, C_S13, C_DEL, C_A21, C_A31, C_ML, C_MLM, C_DM21, C_DM3, C_YET, C_YS,
  C_E2, C_E7, C_E8, C_E9, C_E10) = range(27)   # last 5 + C_E2 are eta; lambda_h reuses C_YS-1 slot below
 
 
 def _seed(order, channel):
-    return int.from_bytes(hashlib.sha256(f"zee-fast-v1|{order}|{channel}".encode()).digest()[:8], "little")
+    return int.from_bytes(hashlib.sha256(f"zee-fast-v2|{order}|{channel}".encode()).digest()[:8], "little")
 
 
 def unit_block(order, channel, start, n):
@@ -45,12 +47,19 @@ def draw(order, channel, start, n, nu, tb_max, mh=125.13):
     kc = (u[:, C_CS] * 3).astype(int).clip(0, 2); cm = np.where(kc == 0, _log(u[:, C_CM], 1e-5, 1e-3), np.where(kc == 1, _log(u[:, C_CM], 1e-3, 1e-2), _log(u[:, C_CM], 1e-2, 1e-1)))
     o["c"] = cm * np.where((u[:, C_CS] * 3) % 1 < .5, 1.0, -1.0)
     o["phi"] = _lin(u[:, C_PHI], 0, np.pi / 2); o["lam3"] = _lin(u[:, C_L3], -.5, 1.5)
-    for key, col in (("s12", C_S12), ("s23", C_S23), ("s13", C_S13)): o[key] = _lin(u[:, col], *nu[key])
-    o["delta"] = _lin(u[:, C_DEL], 0, 2 * np.pi); o["alpha21"] = _lin(u[:, C_A21], 0, 2 * np.pi); o["alpha31"] = _lin(u[:, C_A31], 0, 2 * np.pi)
+    biased = u[:, C_ST] < BIASED_FRAC; o["biased_osc"] = biased
+    def tg(col, mu, sg, lo=-np.inf, hi=np.inf):   # +-3 sigma truncated gaussian from a unit variate
+        a, b = norm.cdf(-3), norm.cdf(3); return np.clip(mu + sg * norm.ppf(a + (b - a) * u[:, col]), lo, hi)
+    g = nu["gauss"]
+    o["s12"] = np.where(biased, tg(C_S12, *g["s12"]), _lin(u[:, C_S12], *nu["s12"]))
+    o["s13"] = np.where(biased, tg(C_S13, *g["s13"]), _lin(u[:, C_S13], *nu["s13"]))
+    o["s23"] = _lin(u[:, C_S23], *nu["s23"])                                  # flat across the octants
+    dlo, dhi = np.radians(nu["delta_deg"]); dhi = dhi + 2 * np.pi if dhi < dlo else dhi
+    o["delta"] = np.mod(_lin(u[:, C_DEL], dlo, dhi), 2 * np.pi); o["alpha21"] = _lin(u[:, C_A21], 0, 2 * np.pi); o["alpha31"] = _lin(u[:, C_A31], 0, 2 * np.pi)
     lm_hi = .030 if order == "NO" else .015
     ml = np.where(u[:, C_MLM] < .15, 0.0, np.where(u[:, C_MLM] < .575, _lin(u[:, C_ML], 0, lm_hi), _log(u[:, C_ML], 1e-5, lm_hi)))   # zero / linear / log channels
     o["m_light"] = ml
-    o["dm21"] = _lin(u[:, C_DM21], *nu["dm21"]); o["dm3"] = _lin(u[:, C_DM3], *nu["dm3"])
+    o["dm21"] = np.where(biased, tg(C_DM21, *g["dm21"]), _lin(u[:, C_DM21], *nu["dm21"])); o["dm3"] = np.where(biased, tg(C_DM3, *g["dm3"]), _lin(u[:, C_DM3], *nu["dm3"]))
     o["y_et"] = _log(u[:, C_YET], 1e-7, 1e-2) * np.where(u[:, C_YS] < .5, 1.0, -1.0)
     big = lambda col: _lin(u[:, col], -3, 3)
     o["eta"] = np.stack([(_lin(u[:, C_E2], .01, .5) if not broad else abs(big(C_E2))), (_lin(u[:, C_E7], -.3, .3) if not broad else big(C_E7)),
