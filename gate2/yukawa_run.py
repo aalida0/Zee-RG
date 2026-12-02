@@ -9,7 +9,8 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, 'gate1'), os.path.join(ROOT, 'gate2')]
 os.environ.setdefault('ZEE_INPUTS', 'modern2026')
 from scipy.integrate import solve_ivp
 import bench, cert as CE, matched_scales as MS
-from zee import rgfull as F, hgmodel as H, matching as MA, matching_full as MF
+from zee import rgfull as F, rgcomplex_audit as CX, hgmodel as H, matching as MA, matching_full as MF
+RG_IMPLEMENTATION = 'complex_quarks_and_quartics_v1'
 from zee.observables import M_LEP
 V = 246.22; YMAX = np.sqrt(4*np.pi); LOG16 = np.log(1e16); YB = np.sqrt(2)*2.7/V
 
@@ -21,27 +22,33 @@ def yinit(x, sc, mode):
     Y1 = np.diag(np.sqrt(2)*np.asarray(M_LEP, float)/V).astype(complex)
     f, Y = H.unpack(np.asarray(x, float)); Dd = H.lepton_couplings(Y, sc)[1]
     if mode == 'btau': return YB, Y1, -sc['tb']*Y1, Z               # Y2 = r Y1 only (no flavour-changing part), f dropped
-    if mode == 'all': return YB, Y1, Dd.astype(complex), f
+    if mode == 'all': return YB, Y1, Dd.conj().astype(complex), f # Weyl e^c L H* coefficient is D*
     if mode == 'all_T': return YB, Y1, Dd.T.astype(complex), f      # other index orientation of Y2 (sensitivity)
     if mode == 'all_dag': return YB, Y1, Dd.conj().T.astype(complex), f
     raise ValueError(mode)
 
 
-def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100, complex_flow=False):
+def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100, complex_flow=True):
     yb, Y1, Y2, f = y0; yt = g0[3]; g = np.asarray(g0[:3], float)
-    z0 = F.pack(g, yt, r*yt, yb, r*yb, Y1, Y2, f, np.r_[c, np.zeros(4)] if complex_flow else c)
-    ev = lambda t, z: 50.0 - np.abs(z[61:]).max(); ev.terminal = True    # stop at a quartic Landau pole (|c| = 50 >> 4 pi): the first failure is bracketed before it, nothing beyond is needed
-    s = solve_ivp(F.rhs, (t0, LOG16), z0, dense_output=True, rtol=rtol, atol=rtol*1e-2, events=ev)
+    engine = CX if complex_flow else F
+    z0 = engine.pack(g, yt, r*yt, yb, r*yb, Y1, Y2, f, c)
+    quart = lambda z: F.quartic_c(z[61:76] if complex_flow else z[61:])
+    ev = lambda t, z: 50.0 - np.abs(quart(z)).max(); ev.terminal = True    # stop at a quartic Landau pole (|c| = 50 >> 4 pi): the first failure is bracketed before it, nothing beyond is needed
+    s = solve_ivp(engine.rhs, (t0, LOG16), z0, dense_output=True, rtol=rtol, atol=rtol*1e-2, events=ev)
     def bad(z):
         if not np.all(np.isfinite(z)): return 'nonfinite'
-        why = CE._bad(F.quartic_c(z[61:]))
-        if why is None and F.yukawa_max(z) > YMAX: why = 'yukawa'
+        why = CE._bad(quart(z))
+        if why is None and engine.yukawa_max(z) > YMAX: why = 'yukawa'
         return why
     grid = np.append(np.arange(t0, LOG16, np.log(10)/n_per_dec), LOG16); prev = t0
     run_full.proj = 0.0                                                 # largest relative size of the quartic beta tensor discarded by the real 11-parameter projection
     tg = np.linspace(t0, min(s.t[-1], LOG16), 80); RS = []
     for t in tg:
-        rs, nrm = F.rhs(t, s.sol(t), return_resid=True); run_full.proj = max(run_full.proj, rs/max(nrm, 1e-300)); RS.append(rs)
+        if complex_flow:
+            residual = CX.rhs(t, s.sol(t), return_resid=True)
+            rs = max(residual.values()); run_full.proj = max(run_full.proj, rs); RS.append(rs)
+        else:
+            rs, nrm = F.rhs(t, s.sol(t), return_resid=True); run_full.proj = max(run_full.proj, rs/max(nrm, 1e-300)); RS.append(rs)
     run_full.accum = float(np.trapezoid(RS, tg))                           # accumulated size of the beta-function component outside the real quartic subspace (CP-odd / imaginary parts), integrated over ln mu up to the end of the integration; compare with the BFB and unitarity margins
     for t in grid:
         if t > s.t[-1] + 1e-12: return prev/np.log(10), 'integration', s
@@ -58,7 +65,7 @@ def run_full(c, t0, r, g0, y0, rtol=1e-7, n_per_dec=100, complex_flow=False):
     return LOG16/np.log(10), None, s
 
 
-def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None, complex_flow=False):
+def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None, complex_flow=True):
     sc, c = bench.coup(x, eta); r = -sc['tb']; ml = min(sc['m1'], sc['mA'], sc['mH']); t0 = np.log(max(172.5, ml)); out = {}
     y0 = yinit(x, sc, mode)
     for p in variants:
@@ -82,8 +89,12 @@ def cert_full(x, eta, mode, variants=CE.FULL, n_per_dec=100, match=None, complex
         tend = max(tt, min(v[2].t[-1], v[0]*np.log(10)))
         zs = v[2].sol(np.linspace(tt, tend, 100)).T
         out[p] = dict(log10=float(v[0]), fail=v[1], proj_resid=float(run_full.proj), proj_accum=run_full.accum,
-                      complex_flow=complex_flow, max_yukawa=float(max(F.yukawa_max(z) for z in zs)),
-                      max_imag_quartic=float(np.abs(zs[:, 72:]).max()) if complex_flow else None)
+                      complex_flow=complex_flow, rg_implementation=RG_IMPLEMENTATION if complex_flow else 'real_projection_diagnostic',
+                      projection_metric='absolute_tensor_residual' if complex_flow else 'relative_quartic_residual', max_imag_quark=float(np.abs(zs[:, 76:80]).max()) if complex_flow else None,
+                      max_yukawa=float(max((CX if complex_flow else F).yukawa_max(z) for z in zs)),
+                      max_imag_quartic=float(np.abs(zs[:, 72:76]).max()) if complex_flow else None)
+        if complex_flow and run_full.proj > 1e-9:
+            out[p].update(log10=None, fail='integration', closure_failed=True)
         if mres is not None: out[p].update(match_resid=float(mres['resid']), delta=[float(u) for u in mres['delta']])
     for o in out.values(): o['status'] = CE.variant_status(o['fail'])
     # fail-closed minimum: only physical first failures and ceilings carry a scale; a start failure (-1 sentinel), a failed matching, a numerical stop or a borderline BFB never enter it

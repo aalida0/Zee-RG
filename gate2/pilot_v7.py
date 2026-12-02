@@ -320,7 +320,7 @@ def validate(run, name):
             result["flows"]=flows
             print(name,mode,"complete",flush=True)
         # Compare the real projection at the identical default boundary; not an uncertainty band.
-        _,projection=YR.cert_full(x,eta,"all",variants=("default",),match=CENTRAL)
+        _,projection=YR.cert_full(x,eta,"all",variants=("default",),match=CENTRAL,complex_flow=False)
         result["projected_default"]=projection
         result["tiers"]={str(t):matching_assessment(flows[CENTRAL],flows["ep"],t) for t in TIERS}
     dump(path,result)
