@@ -1,0 +1,938 @@
+{
+  "ordering": "NO",
+  "commit": "9cdb1fc2732cd2d07c7fa2edad2bdc56f2d4141f",
+  "chains": {
+    "-1.0": {
+      "expected": 32,
+      "complete": 32,
+      "reached": 32,
+      "post_acceptance": [
+        0.26,
+        0.21466666666666667,
+        0.3406666666666667,
+        0.3526666666666667,
+        0.3466666666666667,
+        0.37333333333333335,
+        0.22733333333333333,
+        0.352,
+        0.22533333333333333,
+        0.412,
+        0.342,
+        0.23266666666666666,
+        0.44866666666666666,
+        0.354,
+        0.39466666666666667,
+        0.22666666666666666,
+        0.43866666666666665,
+        0.242,
+        0.184,
+        0.18533333333333332,
+        0.3233333333333333,
+        0.39666666666666667,
+        0.264,
+        0.22333333333333333,
+        0.20466666666666666,
+        0.36866666666666664,
+        0.42533333333333334,
+        0.21666666666666667,
+        0.188,
+        0.23066666666666666,
+        0.29333333333333333,
+        0.144
+      ]
+    },
+    "6.0": {
+      "expected": 32,
+      "complete": 32,
+      "reached": 24,
+      "post_acceptance": [
+        0.25,
+        0.278,
+        0.24666666666666667,
+        0.2926666666666667,
+        0.20466666666666666,
+        0.30466666666666664,
+        0.25,
+        0.21866666666666668,
+        0.23333333333333334,
+        0.19733333333333333,
+        0.20733333333333334,
+        0.23066666666666666,
+        0.36,
+        0.49,
+        0.18666666666666668,
+        0.30733333333333335,
+        0.23266666666666666,
+        0.3293333333333333,
+        0.32666666666666666,
+        0.258,
+        0.2693333333333333,
+        0.26266666666666666,
+        0.28733333333333333,
+        0.25266666666666665
+      ]
+    },
+    "8.0": {
+      "expected": 32,
+      "complete": 32,
+      "reached": 24,
+      "post_acceptance": [
+        0.14333333333333334,
+        0.22533333333333333,
+        0.24866666666666667,
+        0.2906666666666667,
+        0.28933333333333333,
+        0.31933333333333336,
+        0.3393333333333333,
+        0.29,
+        0.086,
+        0.16533333333333333,
+        0.272,
+        0.18733333333333332,
+        0.3233333333333333,
+        0.22333333333333333,
+        0.22266666666666668,
+        0.29533333333333334,
+        0.30533333333333335,
+        0.232,
+        0.2866666666666667,
+        0.15,
+        0.30333333333333334,
+        0.20066666666666666,
+        0.21866666666666668,
+        0.21933333333333332
+      ]
+    },
+    "10.0": {
+      "expected": 32,
+      "complete": 32,
+      "reached": 24,
+      "post_acceptance": [
+        0.208,
+        0.24,
+        0.396,
+        0.39666666666666667,
+        0.11466666666666667,
+        0.29533333333333334,
+        0.30466666666666664,
+        0.19266666666666668,
+        0.238,
+        0.184,
+        0.16733333333333333,
+        0.27666666666666667,
+        0.45866666666666667,
+        0.23733333333333334,
+        0.36733333333333335,
+        0.256,
+        0.17133333333333334,
+        0.26066666666666666,
+        0.258,
+        0.164,
+        0.208,
+        0.20733333333333334,
+        0.3233333333333333,
+        0.2693333333333333
+      ]
+    },
+    "11.0": {
+      "expected": 32,
+      "complete": 32,
+      "reached": 24,
+      "post_acceptance": [
+        0.346,
+        0.20066666666666666,
+        0.36333333333333334,
+        0.22066666666666668,
+        0.28733333333333333,
+        0.2926666666666667,
+        0.332,
+        0.23866666666666667,
+        0.16466666666666666,
+        0.45266666666666666,
+        0.368,
+        0.23,
+        0.28733333333333333,
+        0.24133333333333334,
+        0.194,
+        0.276,
+        0.3566666666666667,
+        0.21,
+        0.334,
+        0.128,
+        0.232,
+        0.2846666666666667,
+        0.23666666666666666,
+        0.24666666666666667
+      ]
+    },
+    "12.0": {
+      "expected": 32,
+      "complete": 32,
+      "reached": 24,
+      "post_acceptance": [
+        0.238,
+        0.38666666666666666,
+        0.23066666666666666,
+        0.164,
+        0.17,
+        0.19933333333333333,
+        0.198,
+        0.17,
+        0.23133333333333334,
+        0.20466666666666666,
+        0.4206666666666667,
+        0.16266666666666665,
+        0.356,
+        0.298,
+        0.4053333333333333,
+        0.20733333333333334,
+        0.29,
+        0.20133333333333334,
+        0.3253333333333333,
+        0.29733333333333334,
+        0.30866666666666664,
+        0.222,
+        0.25533333333333336,
+        0.24133333333333334
+      ]
+    }
+  },
+  "calibration": {
+    "6.0": {
+      "0": {
+        "population": 507,
+        "sample": 507,
+        "tp": 30,
+        "tn": 318,
+        "fp": 159,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.054050820007017,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.11351339317396876
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.011935873130733904
+        ]
+      },
+      "1": {
+        "population": 193,
+        "sample": 193,
+        "tp": 126,
+        "tn": 0,
+        "fp": 67,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.0059277933706898,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          1.734723475976807e-18,
+          0.02958576448219845
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "2": {
+        "population": 61,
+        "sample": 61,
+        "tp": 47,
+        "tn": 0,
+        "fp": 14,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.950814707993688,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.07555760416399632
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "3": {
+        "population": 14,
+        "sample": 14,
+        "tp": 11,
+        "tn": 0,
+        "fp": 3,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2220106169272675,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.2588329669680317
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "4": {
+        "population": 13,
+        "sample": 13,
+        "tp": 6,
+        "tn": 0,
+        "fp": 7,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "5": {
+        "population": 11,
+        "sample": 11,
+        "tp": 6,
+        "tn": 0,
+        "fp": 5,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.0,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "archive_all_strata": {
+        "tp": 226,
+        "tn": 318,
+        "fp": 255,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.016713515657290345
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.011935873130733904
+        ]
+      },
+      "supplement": {
+        "tp": 1825,
+        "tn": 0,
+        "fp": 1141,
+        "fn": 0,
+        "unresolved": 26,
+        "max_observed_underestimation": 1.4774497452013762,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          2.168404344971009e-19,
+          0.0021004876076963185
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "archive_pass_fraction": {
+        "estimate": 0.2828535669586984,
+        "se": 0.0,
+        "N": 799
+      }
+    },
+    "8.0": {
+      "0": {
+        "population": 507,
+        "sample": 507,
+        "tp": 0,
+        "tn": 507,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.007519865027326377
+        ]
+      },
+      "1": {
+        "population": 193,
+        "sample": 193,
+        "tp": 27,
+        "tn": 6,
+        "fp": 160,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.0059277933706898,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.12455502974186705
+        ],
+        "valid_given_reject_Wilson": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ]
+      },
+      "2": {
+        "population": 61,
+        "sample": 61,
+        "tp": 31,
+        "tn": 0,
+        "fp": 30,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.950814707993688,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.11025539546043596
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "3": {
+        "population": 14,
+        "sample": 14,
+        "tp": 11,
+        "tn": 0,
+        "fp": 3,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2220106169272675,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.2588329669680317
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "4": {
+        "population": 13,
+        "sample": 13,
+        "tp": 6,
+        "tn": 0,
+        "fp": 7,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "5": {
+        "population": 11,
+        "sample": 11,
+        "tp": 3,
+        "tn": 0,
+        "fp": 8,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.0,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "archive_all_strata": {
+        "tp": 78,
+        "tn": 513,
+        "fp": 208,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.04693780971219429
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.007432567096028627
+        ]
+      },
+      "supplement": {
+        "tp": 1455,
+        "tn": 13,
+        "fp": 1502,
+        "fn": 0,
+        "unresolved": 22,
+        "max_observed_underestimation": 1.4774497452013762,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.0026332256993844305
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.22809537235419838
+        ]
+      },
+      "archive_pass_fraction": {
+        "estimate": 0.09762202753441802,
+        "se": 0.0,
+        "N": 799
+      }
+    },
+    "10.0": {
+      "0": {
+        "population": 507,
+        "sample": 507,
+        "tp": 0,
+        "tn": 507,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.007519865027326377
+        ]
+      },
+      "1": {
+        "population": 193,
+        "sample": 193,
+        "tp": 0,
+        "tn": 193,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.01951549660172641
+        ]
+      },
+      "2": {
+        "population": 61,
+        "sample": 61,
+        "tp": 4,
+        "tn": 2,
+        "fp": 55,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.8328329059287505,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.4898908364545973
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.6576197724933469
+        ]
+      },
+      "3": {
+        "population": 14,
+        "sample": 14,
+        "tp": 7,
+        "tn": 0,
+        "fp": 7,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2220106169272675,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "4": {
+        "population": 13,
+        "sample": 13,
+        "tp": 5,
+        "tn": 0,
+        "fp": 8,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.43448246478317476
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "5": {
+        "population": 11,
+        "sample": 11,
+        "tp": 3,
+        "tn": 0,
+        "fp": 8,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.0,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "archive_all_strata": {
+        "tp": 19,
+        "tn": 702,
+        "fp": 78,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.16817922405261626
+        ],
+        "valid_given_reject_Wilson": [
+          4.336808689942018e-19,
+          0.005442381957999971
+        ]
+      },
+      "supplement": {
+        "tp": 999,
+        "tn": 419,
+        "fp": 1556,
+        "fn": 0,
+        "unresolved": 18,
+        "max_observed_underestimation": 1.4774497452013762,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.0038305744012733026
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.009084867958331154
+        ]
+      },
+      "archive_pass_fraction": {
+        "estimate": 0.023779724655819776,
+        "se": 0.0,
+        "N": 799
+      }
+    },
+    "11.0": {
+      "0": {
+        "population": 507,
+        "sample": 507,
+        "tp": 0,
+        "tn": 507,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.007519865027326377
+        ]
+      },
+      "1": {
+        "population": 193,
+        "sample": 193,
+        "tp": 0,
+        "tn": 193,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.01951549660172641
+        ]
+      },
+      "2": {
+        "population": 61,
+        "sample": 61,
+        "tp": 0,
+        "tn": 43,
+        "fp": 18,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.08200980322579117
+        ]
+      },
+      "3": {
+        "population": 14,
+        "sample": 14,
+        "tp": 5,
+        "tn": 0,
+        "fp": 9,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2220106169272675,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.43448246478317476
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "4": {
+        "population": 13,
+        "sample": 13,
+        "tp": 4,
+        "tn": 0,
+        "fp": 9,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.4898908364545973
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "5": {
+        "population": 11,
+        "sample": 11,
+        "tp": 3,
+        "tn": 0,
+        "fp": 8,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.0,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "archive_all_strata": {
+        "tp": 12,
+        "tn": 743,
+        "fp": 44,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          2.7755575615628914e-17,
+          0.24249400665524085
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.005143606819525005
+        ]
+      },
+      "supplement": {
+        "tp": 744,
+        "tn": 787,
+        "fp": 1448,
+        "fn": 0,
+        "unresolved": 13,
+        "max_observed_underestimation": 1.4774497452013762,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.005136728882017186
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.004857432267679192
+        ]
+      },
+      "archive_pass_fraction": {
+        "estimate": 0.015018773466833541,
+        "se": 0.0,
+        "N": 799
+      }
+    },
+    "12.0": {
+      "0": {
+        "population": 507,
+        "sample": 507,
+        "tp": 0,
+        "tn": 507,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.007519865027326377
+        ]
+      },
+      "1": {
+        "population": 193,
+        "sample": 193,
+        "tp": 0,
+        "tn": 193,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.01951549660172641
+        ]
+      },
+      "2": {
+        "population": 61,
+        "sample": 61,
+        "tp": 0,
+        "tn": 61,
+        "fp": 0,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.05924386789811283
+        ]
+      },
+      "3": {
+        "population": 14,
+        "sample": 14,
+        "tp": 0,
+        "tn": 0,
+        "fp": 14,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": null,
+        "P_reject_given_valid": null,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": null,
+        "valid_given_reject_Wilson": null
+      },
+      "4": {
+        "population": 13,
+        "sample": 13,
+        "tp": 3,
+        "tn": 0,
+        "fp": 10,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "5": {
+        "population": 11,
+        "sample": 11,
+        "tp": 3,
+        "tn": 0,
+        "fp": 8,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 0.0,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": null,
+        "reject_given_valid_Wilson": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ],
+        "valid_given_reject_Wilson": null
+      },
+      "archive_all_strata": {
+        "tp": 6,
+        "tn": 761,
+        "fp": 32,
+        "fn": 0,
+        "unresolved": 0,
+        "max_observed_underestimation": 1.2747490258618157,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.0050225556896683595
+        ]
+      },
+      "supplement": {
+        "tp": 433,
+        "tn": 1031,
+        "fp": 1522,
+        "fn": 0,
+        "unresolved": 6,
+        "max_observed_underestimation": 1.4774497452013762,
+        "P_reject_given_valid": 0.0,
+        "P_valid_given_reject": 0.0,
+        "reject_given_valid_Wilson": [
+          0.0,
+          0.008793713927850631
+        ],
+        "valid_given_reject_Wilson": [
+          0.0,
+          0.003712123038703778
+        ]
+      },
+      "archive_pass_fraction": {
+        "estimate": 0.007509386733416771,
+        "se": 0.0,
+        "N": 799
+      }
+    }
+  },
+  "n_validated": 3791,
+  "n_baseline_pass": 3791,
+  "reference_chi2": 5.6178401312606825,
+  "lower_reference_found": false,
+  "new_candidate_min": 5.6178401312606825,
+  "status": "PILOT_REVIEW_REQUIRED",
+  "production_authorized": false,
+  "note": "No automatic GO: freeze screen and trilinear thresholds, review complex flow, vacuum, G_F/STU and omitted LFV bounds; unresolved is not excluded. If lower feasible reference found, re-anchor every delta chi2 and repeat affected pilot selections."
+}
