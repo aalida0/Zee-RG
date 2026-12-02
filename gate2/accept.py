@@ -64,7 +64,10 @@ def quartics(sc, eta):
     return c
 
 
-def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early=False, ordering=None):
+def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early=False, ordering=None, scope='legacy'):
+    if scope not in ('legacy','restricted'): raise ValueError('invalid acceptance scope')
+    if scope == 'restricted' and logL is not None: raise ValueError('Use wp3_boundary for final RG classification')
+    if scope == 'legacy' and cmin is None: raise ValueError('legacy reference required')
     ordering = scan_ordering(ordering)
     x = np.asarray(x, float); eta = np.asarray(eta, float)
     unresolved = []; dom = in_domain(x, eta)
@@ -72,23 +75,27 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     if dom:
         return dict(status='FAIL', accepted=False, chi2=float('nan'), cuts=cuts, domain_violations=dom, unresolved=unresolved)
     e = H.evaluate(list(x), ordering, eta=eta); sc = e['sc']; o = e['obs']
-    cuts.update({'chi2': bool(np.isfinite(e['chi2_acc']) and e['chi2_acc'] <= cmin + DCHI2), 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
+    cuts.update({'chi2': bool(np.isfinite(e['chi2_acc']) and (cmin is None or e['chi2_acc'] <= cmin + DCHI2)), 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
     if H.STAT_V2 and not o.get('lfv_complete'): H.complete_lfv(o, list(x), eta)
     # Higgs LFV cuts use the final model width below, never the fit denominator.
     HARD = {k: v for k, v in H.hard_limits().items() if k not in ('h_tau_mu', 'h_tau_e')}
+    if scope == 'restricted':
+        # Incomplete LFV rates are recorded separately by the fixed-order evaluator.
+        for k in ('mu_e_g','mu_3e','Cr_Au','tau_mu_g','tau_e_g','tau_3mu','tau_mumue'):
+            HARD.pop(k,None)
     cuts.update(H.flavour_cuts(o))
     cuts.update({'lim_' + k: bool(o[k] <= lim) for k, lim in HARD.items()})
     # robustness against the H+-W-+ gamma set (transcription not independently verified): all hard limits must also hold with the set
     # switched off and with its overall sign reversed
     hw_ok = True
-    for sgn in (0.0, -1.0):
+    for sgn in ((0.0, -1.0) if scope == 'legacy' else ()):
         DF.HW_SCALE = sgn
         try:
             o2 = H.evaluate(list(x), ordering, eta=eta)['obs']
             if H.STAT_V2 and not o2.get('lfv_complete'): H.complete_lfv(o2, list(x), eta)
             hw_ok &= all(o2[k] <= lim for k, lim in HARD.items())
         finally: DF.HW_SCALE = 1.0
-    cuts['hw_variants'] = bool(hw_ok)
+    if scope == 'legacy': cuts['hw_variants'] = bool(hw_ok)
     cuts['yukawa_perturbative'] = bool(H.yukawa_max(x, sc) < H.YUK_MAX)
     bpull = FL.bsg_pull(sc); cuts['bsgamma'] = bool(abs(bpull) <= FL.BSG_NSIGMA)
     rec = dict(ordering=ordering, chi2=float(e['chi2_acc']), chi2_guide=float(e['chi2']), classes=H.classify(o), naturalness=e['nat'], chi2_parts=dict(osc=e['chi_osc'], univ=e['chi_univ'], stu=e['chi_stu'], higgs=e['chi_higgs'],
@@ -98,7 +105,10 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
         failed = [k for k, v in cuts.items() if not v]
         rec['status'] = 'FAIL' if failed else ('UNRESOLVED' if unresolved else 'PASS')
         rec['accepted'] = rec['status'] == 'PASS'; rec['failed_cuts'] = failed
-        rec['chi2_class'] = chi2_class(rec['chi2'], cmin); rec['dchi2'] = rec['chi2'] - cmin; rec['lfv'] = H.lfv_record(o)      # V6: nested sensitivity class (not a CL) and the per-limit LFV record
+        rec['chi2_class'] = chi2_class(rec['chi2'], cmin) if cmin is not None else None; rec['dchi2'] = rec['chi2'] - cmin if cmin is not None else None; rec['lfv'] = H.lfv_record(o) if scope == 'legacy' else {'overall':'NOT_ASSESSED_BY_BASELINE'}
+        rec['scope'] = scope
+        if scope == 'restricted':
+            rec['baseline_pass'] = rec['status'] == 'PASS'; rec['accepted'] = False; rec['physical_acceptance'] = None      # V6: nested sensitivity class (not a CL) and the per-limit LFV record
         return rec
     # Drell-Yan screen: needs only the charged-scalar branching ratios (zee/chargedbr.py), so it runs without HiggsTools
     cbr = CB.widths_and_brs(x, eta); br = cbr['BR']
@@ -124,11 +134,20 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     else:
         unresolved.append('collider tests not run (HB/HS/Higgs LFV)')
     if stop_early and not all(cuts.values()): return fin()
-    c = quartics(sc, eta); t0 = np.log(min(sc['m1'], sc['mA'], sc['mH']))
-    Lf, why = L.lam_valid(c, t0, -sc['tb'], status=True); rec.update(Lf=float(Lf), Lf_status=why)
-    cuts['rg_start'] = bool(why not in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') and c[10] > 0 and L._bfb(c) > 1e-6)
-    if logL is not None: cuts['cutoff'] = bool(why not in ('integration', 'nonfinite') and Lf >= logL)
+    c = quartics(sc, eta)
+    if scope == 'legacy':
+        t0 = np.log(min(sc['m1'], sc['mA'], sc['mH']))
+        Lf, why = L.lam_valid(c, t0, -sc['tb'], status=True); rec.update(Lf=float(Lf), Lf_status=why)
+        cuts['rg_start'] = bool(why not in ('nonfinite', 'unitarity@start', 'BFB@start', 'yukawa@start') and c[10] > 0 and L._bfb(c) > 1e-6)
+        if logL is not None: cuts['cutoff'] = bool(why not in ('integration', 'nonfinite') and Lf >= logL)
+    else:
+        from zee import bfb2
+        v = float(bfb2.min_vred(c)); u = float(vac.unit_max(c))
+        rec['tree_theory'] = dict(bfb=v,unitarity=u,perturbativity=float(np.abs(c).max()))
+        cuts['rg_start'] = bool(c[10]>0 and v>1e-6 and u<=8*np.pi and np.abs(c).max()<=4*np.pi)
+        rec['validity']='tree boundary only; separate WP3 evolution required'
     g = vac.global_search(c, sc, nstart=n_vac, rng=np.random.default_rng(seed))
     rec['vacuum'] = {k: g[k] for k in ('status', 'n', 'n_conv', 'n_fail', 'deepest', 'V_EW', 'ew_grad')}
-    cuts['vacuum'] = g['status'] == 'ok'
+    if scope == 'restricted' and g['status'] == 'unresolved': unresolved.append('tree vacuum minimization unresolved')
+    else: cuts['vacuum'] = g['status'] == 'ok'
     return fin()
