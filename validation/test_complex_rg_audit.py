@@ -52,3 +52,29 @@ def test_rephasing_and_flat_boundary():
     # The legacy helper misses this due to its tolerance. The production gate
     # rejects lambda_h<=0 anyway; classify as a limitation, not a false PASS.
     assert bfb2.vred(flat,np.array([1.,0.,0.]))>=0
+
+def test_complex_quark_prototype_closure():
+    from zee import rgcomplex_audit as C
+    rng=np.random.default_rng(16);g=np.array([.36,.64,1.05])
+    for _ in range(3):
+        rand=lambda: .08*(rng.normal(size=(3,3))+1j*rng.normal(size=(3,3)))
+        Y1,Y2,A=rand(),rand(),rand();f=(A-A.T)/2
+        q=rng.normal(size=15)*.15
+        y=np.array([.8,-.4,.02,-.01])+1j*np.array([.02,.04,-.003,.001])
+        z=C.pack(g,*y,Y1,Y2,f,q)
+        assert np.allclose(C.unpack(z)[1:5],y)
+        r=C.rhs(0,z,return_resid=True)
+        assert r['quartic']<2e-11 and r['yukawa']<2e-11
+        d=C.unpack(C.rhs(0,z))
+        assert np.max(np.abs(d[7]+d[7].T))<2e-13
+
+def test_complex_top_quarks_against_pyrate():
+    from zee import rgcomplex_audit as C
+    rng=np.random.default_rng(37);g=np.array([.36,.64,1.05]);Z=np.zeros((3,3),complex)
+    for _ in range(6):
+        c=rng.uniform(-.7,.7,11).astype(complex);c[IM]+=1j*rng.uniform(-.4,.4,4)
+        yt,rt=rng.uniform(-.8,.8,2)+1j*rng.uniform(-.2,.2,2)
+        dz=C.rhs(0,C.pack(g,yt,rt,0.,0.,Z,Z,Z,c))
+        d=C.unpack(dz)
+        got=np.r_[d[0],d[1],d[2],F.quartic_c(d[8])]
+        np.testing.assert_allclose(got,reference_top(g,yt,rt,c),rtol=1e-8,atol=2e-11)
