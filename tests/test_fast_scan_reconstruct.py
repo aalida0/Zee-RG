@@ -23,3 +23,9 @@ def test_ok_cards_close_the_matrix_for_both_roots(order):
 def test_sampling_box_is_ordered_and_positive():
     for o in ("NO", "IO"):
         b = R.sampling_box(o); assert all(lo < hi for lo, hi in b.values()) and b["dm3"][0] > 0 and b["dm21"][0] > 0
+
+def test_stage_b_fields_and_stale_cuts_not_applied():
+    recs = [r for r in R.stage_a("NO", "highscale", 0, 256, R.sampling_box("NO")) if r["status"] == "ok"][:3]; assert recs
+    for r in recs:
+        b = R.stage_b(r); assert b["screen"] == "pass" or b["screen"].startswith("fail:") or b["screen"] == "eval_error"
+        assert "ratios" in b and not (R.STALE & set(b["screen"][5:].split(",")))
