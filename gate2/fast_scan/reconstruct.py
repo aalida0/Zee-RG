@@ -1,0 +1,55 @@
+"""Stage A: physical proposals -> canonical 19-x cards by exact neutrino reconstruction, both roots, with explicit per-root status.
+Statuses (never conflated; none is a physics exclusion): no_chart (physical map invalid), scalar_domain (scalar_sector penalty or x outside the original box),
+sum_mass (> 0.12 eV generation limit), recon_failed (closure/Im(Y_et) failed or non-finite), yukawa_bound (reconstructed |component| > 0.1), ok.
+A reconstructed 'ok' card is only a mathematical solution inside the restricted texture and box: phenomenological acceptance is decided downstream."""
+import os, sys
+import numpy as np
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [ROOT]
+from zee import hgmodel as H, inverse as I
+from gate2.fast_scan import physical_inputs as P, sampling as S
+from gate2.inverse_starts import pmns
+
+SUM_MAX_EV = 0.12; FMAX = 0.1; EV = 1e-9
+
+
+def eigenmasses(order, ml, dm21, dm3):
+    """eV. NO: (ml, sqrt(ml^2+dm21), sqrt(ml^2+dm31)); IO: m3=ml, m2=sqrt(ml^2+|dm32|), m1=sqrt(m2^2-dm21) (corrected convention of inverse_starts)."""
+    if order == "NO": return np.array([ml, np.sqrt(ml**2 + dm21), np.sqrt(ml**2 + dm3)])
+    m2 = np.sqrt(ml**2 + dm3); return np.array([np.sqrt(m2**2 - dm21), m2, ml])
+
+
+def target(o, i, order):
+    m = eigenmasses(order, o["m_light"][i], o["dm21"][i], o["dm3"][i])
+    U = pmns(o["s12"][i], o["s23"][i], o["s13"][i], o["delta"][i])
+    ph = np.exp(1j * np.array([0.0, o["alpha21"][i], o["alpha31"][i]]))
+    return m, U.conj() @ np.diag(m * EV * ph) @ U.conj().T      # Takagi convention of zee.neutrino
+
+
+def stage_a(order, channel, start, n, nu, tb_max=H.TB_MAX):
+    o = S.draw(order, channel, start, n, nu, tb_max); recs = []
+    for i in range(n):
+        base = dict(proposal_id=str(o["proposal_id"][i]), ordering=order, channel=channel, index=start + i)
+        xs, why = P.to_canonical(o["m1"][i], o["m2"][i], o["mH"][i], o["dHA"][i], o["tb"][i], o["c"][i], o["phi"][i], o["lam3"][i])
+        if xs is None: recs.append(dict(base, root=-1, status="no_chart", detail=why)); continue
+        x0 = np.zeros(19); x0[11:19] = xs; sc = H.scalar_sector(x0)
+        if sc is None or sc["pen"] > 0 or np.any(x0[11:18] < H.LO[11:18]) or np.any(x0[11:18] > H.HI[11:18]):
+            recs.append(dict(base, root=-1, status="scalar_domain")); continue
+        m, M = target(o, i, order)
+        if m.sum() > SUM_MAX_EV: recs.append(dict(base, root=-1, status="sum_mass", sum_mass_eV=float(m.sum()))); continue
+        for root in (0, 1):
+            try: xr, ok, _ = I.reconstruct(M, sc["tb"], sc["m1"], sc["m2"], sc["mu"], root=root, y_et=float(o["y_et"][i]))
+            except Exception as ex: recs.append(dict(base, root=root, status="recon_failed", detail=repr(ex)[:80])); continue
+            if not ok or not np.all(np.isfinite(xr)): recs.append(dict(base, root=root, status="recon_failed")); continue
+            r = dict(base, root=root, eta=o["eta"][i].tolist(), max_component=float(np.max(np.abs(xr))))
+            x = x0.copy(); x[:11] = xr; r["x"] = x.tolist(); r["status"] = "ok" if r["max_component"] <= FMAX else "yukawa_bound"
+            recs.append(r)
+    return recs
+
+
+def sampling_box(order, nsig=3.0):
+    """Sampling aid (not a likelihood region): +-nsig around the repository's OSC central values; theta23 widened to cover both octants.
+    shortcut: the NuFIT 1D projection tables did not reproduce published 3-sigma widths (T12 window ~half), so they are not used until that is understood;
+    the evaluated NuFIT objective, not this box, decides acceptance."""
+    d = H.OSC[order]; b = {k: (d[k][0] - nsig * d[k][1], d[k][0] + nsig * d[k][1]) for k in ("s12", "s13", "dm21")}
+    b["s23"] = (0.40, 0.62); b["dm3"] = tuple(sorted(abs(d["dm3"][0]) + np.array([-nsig, nsig]) * d["dm3"][1])); return b
