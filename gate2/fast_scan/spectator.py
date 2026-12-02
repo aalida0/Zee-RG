@@ -6,6 +6,7 @@ from scipy.optimize import differential_evolution
 import bench, wp3_boundary as W
 from zee import rgfast2 as F, hgmodel as H, vac, bfb2
 
+USE_HB = False   # set by stage_c when HiggsTools is available: HB and HS from hcoll are then part of feasibility (the same cuts as the baseline)
 DCHI = 1.0   # allowed rise of chi2_acc over the start point (sampling choice, recorded)
 
 BOUNDS = [(-0.5, 1.5), (0.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (0.0, 2.0)]  # lam3 (x[15], free at fixed spectrum; same range as the sampler), lam2, l7, l8, l9, l10, lh (lam2, lh > 0)
@@ -33,7 +34,12 @@ def feasible(x, eta, order, chi0):
     sc, c = bench.coup(x, eta)
     if not (c[10] > 0 and bfb2.min_vred(c, refine=3) > 1e-6 and vac.unit_max(c) <= 8 * np.pi and np.abs(c).max() <= 4 * np.pi): return False
     e = H.evaluate(list(x), order, eta=eta)
-    return e["pen"] == 0 and e["chi2_acc"] <= chi0 + DCHI
+    if not (e["pen"] == 0 and e["chi2_acc"] <= chi0 + DCHI): return False
+    if USE_HB:
+        import hcoll, accept as AC
+        col, _ = hcoll.run(x, eta, ordering=order)
+        return bool(col["HB_allowed"]) and col["HS_chi2"] - AC.HSREF <= AC.HS_DCHI2
+    return True
 
 def search(x, eta0, order, seed=0, maxiter=10, popsize=6):
     """Returns (best_x, best_eta, best_reach, start_reach). The start point is included in the initial population."""

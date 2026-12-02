@@ -7,8 +7,10 @@ import gate2.fast_scan.env  # noqa: F401  (frozen environment, before zee.hgmode
 import numpy as np
 from gate2.fast_scan import spectator as S
 from zee import hgmodel as H
-inp, chi, nmax, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), Path(sys.argv[4])
+inp, chi, nmax, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), Path(sys.argv[4]); NOHB = "--no-hb" in sys.argv
 if out.exists(): raise SystemExit("refusing to overwrite " + str(out))
+if not NOHB:   # HiggsTools data and strict inputs, as in stage_d; --no-hb only for machines without them
+    import gate2.prescan_smoke as PS; PS.strict_inputs(json.loads(next(iter(gzip.open(inp, "rt"))))["ordering"]); S.USE_HB = True
 rows = [json.loads(l) for l in gzip.open(inp, "rt")]
 cards = sorted((r for r in rows if r.get("screen") in (True, "pass") and r.get("chi2_acc", 1e9) <= chi and "x" in r), key=lambda r: r["chi2_acc"])[:nmax]
 n = 0; gain = []
@@ -22,5 +24,5 @@ with gzip.open(out, "wt") as g:
                                 x=list(map(float, xb)), eta=list(map(float, e)), x_old=r["x"], eta_old=r["eta"], reach_old=r0, reach_new=r1, cpu_s=time.process_time() - t)) + "\n")
         gain.append((r0, r1)); n += 1
 a = np.array(gain)
-print(json.dumps(dict(n=n, reach_old_median=float(np.median(a[:, 0])), reach_new_median=float(np.median(a[:, 1])),
+print(json.dumps(dict(hb=S.USE_HB, n=n, reach_old_median=float(np.median(a[:, 0])), reach_new_median=float(np.median(a[:, 1])),
                       frac_new_ge_12=float(np.mean(a[:, 1] >= 12)), frac_new_ge_16=float(np.mean(a[:, 1] >= 16)))))
