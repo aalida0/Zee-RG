@@ -33,6 +33,10 @@ def sections(s):
             out[current].append(line)
     return out
 
+def format_value(value):
+    # Fortran list-directed INTEGER reads reject decimal/exponent tokens.
+    return str(value) if type(value) is int else f"{value:.17e}"
+
 def replace_entries(lines, entries):
     found = set()
     out = [lines[0]]
@@ -43,11 +47,11 @@ def replace_entries(lines, entries):
             if k in found:
                 raise ValueError(f"duplicate entry {k}")
             found.add(k)
-            out.append(f" {k} {entries[k]:.17e} # ZeeRG diagnostic")
+            out.append(f" {k} {format_value(entries[k])} # ZeeRG diagnostic")
         else:
             out.append(line)
     for k in sorted(entries.keys()-found):
-        out.append(f" {k} {entries[k]:.17e} # ZeeRG diagnostic")
+        out.append(f" {k} {format_value(entries[k])} # ZeeRG diagnostic")
     return out
 
 def matrix_lines(stem, a, imaginary=False):
@@ -61,7 +65,7 @@ def matrices(b):
 
 def card(template, b, mats):
     sec = sections(template)
-    sec["MODSEL"] = replace_entries(sec["MODSEL"], {1:0})
+    sec["MODSEL"] = replace_entries(sec["MODSEL"], {1:0,5:2})
     vals = b["quartics"] + [b["m22"], b["ms2"], b["mu"], b["tb"]]
     sec["MINPAR"] = replace_entries(sec["MINPAR"], dict(enumerate(vals,1)))
     # Initial tree/matching and propagation diagnostic, no phenomenology.
@@ -70,6 +74,10 @@ def card(template, b, mats):
     for name,a in mats.items():
         sec[name+"IN"] = matrix_lines(name+"IN", a)
         sec["IM"+name+"IN"] = matrix_lines("IM"+name+"IN", a, True)
+    # Keep real and imaginary inputs adjacent; MODSEL precedes both.
+    for stem in STEMS:
+        real, imag = sec.pop(stem+"IN"), sec.pop("IM"+stem+"IN")
+        sec[stem+"IN"], sec["IM"+stem+"IN"] = real, imag
     return "\n".join(line for lines in sec.values() for line in lines)+"\n"
 
 def numeric(lines, n):
@@ -154,12 +162,32 @@ def main():
                 rec["relative_errors"]={k:distance(actual[k],mats[k])/max(norm(mats[k]),1e-15) for k in STEMS}
                 rec["antisymmetry"]=max(abs(actual["FZEE"][i][j]+actual["FZEE"][j][i]) for i in range(3) for j in range(3))
                 rec["pass"]=max(rec["relative_errors"].values())<=5e-4 and rec["antisymmetry"]<=5e-9
+                # Check the actual imaginary input at each entry, not just
+                # the global matrix norm (small phases can otherwise be lost).
+                rec["imaginary_max_errors"]={k:max(abs(actual[k][i][j].imag-mats[k][i][j].imag) for i in range(3) for j in range(3)) for k in STEMS}
+                rec["pass"] = rec["pass"] and all(
+                    rec["imaginary_max_errors"][k] <= max(1e-12,5e-4*max(abs(z.imag) for row in mats[k] for z in row))
+                    for k in STEMS)
+                if tag != "baseline":
+                    baseline = report["cases"][name+"_baseline"]
+                    if not baseline.get("pass",False):
+                        rec["pass"]=False
+                        rec["probe_status"]="BASELINE_FAILED"
+                    else:
+                        k,i,j,delta = ("FZEE",0,2,1e-6) if tag=="imag_f_probe" else ("YE2W",1,1,1e-5)
+                        observed=actual[k][i][j].imag-baseline["matrices"][k][i][j][1]
+                        rec["probe_delta_expected"]=delta
+                        rec["probe_delta_observed"]=observed
+                        rec["pass"]=rec["pass"] and abs(observed-delta)<=0.01*delta
                 # Preserve native scales, masses, rotations and scalar couplings for next gate.
                 for k in ("MASS","HMIX","ZEERG","YE","IMYE","YU","YD","YU2","YD2","SCALARMIX","PSEUDOSCALARMIX","CHARGEMIX","UVMIX"):
                     if k in sec:
                         rec[k]="\n".join(sec[k])
             except Exception as e:
                 rec.update({"pass":False,"error":str(e)})
+                log=case/"run.log"
+                if log.exists():
+                    rec["log_tail"]=log.read_text(errors="replace").splitlines()[-25:]
             print(case.name,rec.get("relative_errors"),"PASS" if rec["pass"] else "FAIL",rec.get("error",""),flush=True)
             (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
     report["status"]="NATIVE_INPUT_GATE_PASS" if all(c["pass"] for c in report["cases"].values()) else "NATIVE_INPUT_GATE_FAIL"

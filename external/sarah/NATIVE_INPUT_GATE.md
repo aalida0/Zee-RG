@@ -19,3 +19,7 @@ these flags do not guarantee that the native pole/running inputs match the draft
 No LFV prediction or neutrino validation is inferred. A missing matrix, error
 status, or mismatch fails the input gate. Native loop-enabled gate is separate.
 The script has not been run with the user's native executable here.
+
+## First native execution failure and card correction
+
+All four cases terminated at read_modsel line 387 with bad integer for item 2. Card writer had formatted integer control switches as floating-point exponent tokens. Preserve integer type in serializer; keep MINPAR full precision. Generated reader gates imaginary matrix blocks on i_cpv>=2. Set MODSEL 5=2 (SARAH CPV switch), before complex blocks. Keep real/imag blocks adjacent. Add explicit imaginary-entry residual and independent probe-response gates (1% of injected change), plus failure log tail. This strengthens the gate; it does not change benchmark parameters. Regression test added; native rerun required. The baseline run did not reach any physics calculation.
