@@ -1,0 +1,53 @@
+ParticleDefinitions[GaugeES] = {
+ {H10,{PDG->{0},Mass->Automatic,Width->0,LaTeX->"H10",OutputName->"H10"}},
+ {H20,{PDG->{0},Mass->Automatic,Width->0,LaTeX->"H20",OutputName->"H20"}},
+ {H1p,{PDG->{0},Mass->Automatic,Width->0,LaTeX->"H1+",OutputName->"H1p"}},
+ {H2p,{PDG->{0},Mass->Automatic,Width->0,LaTeX->"H2+",OutputName->"H2p"}},
+ {Sp,{PDG->{0},Mass->Automatic,Width->0,ElectricCharge->1,LaTeX->"S+",OutputName->"Sp"}},
+ {VB,{Description->"B-Boson"}},{VG,{Description->"Gluon"}},{VWB,{Description->"W-Bosons"}},
+ {gB,{Description->"B-Boson Ghost"}},{gG,{Description->"Gluon Ghost"}},{gWB,{Description->"W-Boson Ghost"}}
+};
+ParticleDefinitions[EWSB] = {
+ {hh,{Description->"Higgs",PDG->{25,35},Mass->LesHouches,Width->Automatic}},
+ {Ah,{Description->"Pseudo-Scalar Higgs",PDG->{0,36},Mass->LesHouches,Width->Automatic}},
+ {Hm,{Description->"Charged Higgs",PDG->{0,-37,-9000037},ElectricCharge->-1,Mass->LesHouches,Width->Automatic}},
+ {VP,{Description->"Photon"}},{VZ,{Description->"Z-Boson",Goldstone->Ah[{1}]}},
+ {VG,{Description->"Gluon"}},{VWm,{Description->"W-Boson",Goldstone->Hm[{1}]}},
+ {gP,{Description->"Photon Ghost"}},{gWm,{Description->"Negative W-Boson Ghost"}},
+ {gWmC,{Description->"Positive W-Boson Ghost"}},{gZ,{Description->"Z-Boson Ghost"}},{gG,{Description->"Gluon Ghost"}},
+ {Fd,{Description->"Down-Quarks"}},{Fu,{Description->"Up-Quarks"}},
+ {Fe,{Description->"Leptons"}},{Fv,{Description->"Neutrinos",Mass->LesHouches}}
+};
+WeylFermionAndIndermediate = {
+ {H1,{LaTeX->"H1"}},
+ {H2,{LaTeX->"H2"}},
+ {Splus,{LaTeX->"Splus"}},
+ {H10,{LaTeX->"H10"}},
+ {H20,{LaTeX->"H20"}},
+ {H1p,{LaTeX->"H1p"}},
+ {H2p,{LaTeX->"H2p"}},
+ {Sp,{LaTeX->"Sp"}},
+ {phi1,{LaTeX->"phi1"}},
+ {phi2,{LaTeX->"phi2"}},
+ {sigma1,{LaTeX->"sigma1"}},
+ {sigma2,{LaTeX->"sigma2"}},
+ {q,{LaTeX->"q"}},
+ {l,{LaTeX->"l"}},
+ {d,{LaTeX->"d"}},
+ {u,{LaTeX->"u"}},
+ {e,{LaTeX->"e"}},
+ {dR,{LaTeX->"dR"}},
+ {uR,{LaTeX->"uR"}},
+ {eR,{LaTeX->"eR"}},
+ {dL,{LaTeX->"dL"}},
+ {uL,{LaTeX->"uL"}},
+ {eL,{LaTeX->"eL"}},
+ {vL,{LaTeX->"vL"}},
+ {DL,{LaTeX->"DL"}},
+ {DR,{LaTeX->"DR"}},
+ {UL,{LaTeX->"UL"}},
+ {UR,{LaTeX->"UR"}},
+ {EL,{LaTeX->"EL"}},
+ {ER,{LaTeX->"ER"}},
+ {VL,{LaTeX->"VL"}}
+};
