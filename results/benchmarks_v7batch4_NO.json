@@ -53,7 +53,7 @@
    "dchi2": 3.1921609038734795
   },
   "BP2_max_htaumu": {
-   "cand": "146",
+   "cand": "1146",
    "sampling": "targeted_probe",
    "lam": 16.0,
    "screen": 16.0,
@@ -103,7 +103,7 @@
    "dchi2": 9.77877431041357
   },
   "BP3_max_scale": {
-   "cand": "115",
+   "cand": "1115",
    "sampling": "targeted_probe",
    "lam": 16.0,
    "screen": 16.0,
@@ -153,7 +153,7 @@
    "dchi2": 9.416843831308647
   },
   "BP4_min_mueg": {
-   "cand": "135",
+   "cand": "3135",
    "sampling": "targeted_probe",
    "lam": 12.251912460950669,
    "screen": 12.585701173481656,
