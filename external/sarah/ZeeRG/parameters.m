@@ -31,7 +31,7 @@ ParameterDefinitions = {
  {ZeeMassMixSq,{Real->True,LesHouches->{ZEERG,23},OutputName->ZeeMassMixSq}},
  {ZeeMassSingSq,{Real->True,LesHouches->{ZEERG,24},OutputName->ZeeMassSingSq}},
  {MuZ,{Real->True,LesHouches->{ZEERG,25},OutputName->MuZ}},
- {v1,{Real->True,LesHouches->{HMIX,11},OutputName->v1}},
+ {v1,{Description->"EW-VEV",DependenceNum->None,DependenceSPheno->None,Real->True,LesHouches->{HMIX,11},OutputName->v1}},
  {v2,{Real->True,LesHouches->{HMIX,12},OutputName->v2}},
  {ThetaW,{Description->"Weinberg-Angle"}},
  {ZZ,{Description->"Photon-Z Mixing Matrix"}},

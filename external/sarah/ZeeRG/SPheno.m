@@ -2,6 +2,9 @@
    Boundary is Higgs basis, not the generic-basis beta convention.
    No physical LFV acceptance implied by generation. *)
 OnlyLowEnergySPheno = True;
+(* SM matching uses a single VEV-carrying doublet in the Higgs basis.
+   This flag controls SPheno's SM matching, not the physical field content. *)
+AddOHDM = True;
 MINPAR = {
  {1,InputLam1},
  {2,InputLam2},
