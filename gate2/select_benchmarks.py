@@ -12,7 +12,7 @@ def load(vdir):
         if t["classification"] == "CROSS_CHECKED" and t["central"]["status"] == "PASS":
             c = v["candidate"]; x = c["x"]; o = c["obs"]
             R.append(dict(cand=f[-8:-5], sampling=c.get("sampling"), lam=t["central"]["log10"], screen=c["screen"], x=x, eta=c["eta"],
-                          tb=float(np.exp(x[11])), MHp=10**x[12], M33=10**x[13], u=x[14], lam3=x[15], lam5=x[16], lam6=x[17],
+                          tb=float(np.exp(x[11])), MHp=10**x[12], M33=10**x[13], m1=v["baseline"]["sc"]["m1"], m2=v["baseline"]["sc"]["m2"], u=x[14], lam3=x[15], lam5=x[16], lam6=x[17],
                           meg=o["mu_e_g"], tmg=o["tau_mu_g"], htm=o["h_tau_mu"], mu3e=v["lfv_included"]["mu_3e"], crau=v["lfv_included"]["CR_Au"],
                           dchi2=v["baseline"].get("dchi2")))
     return R
@@ -31,4 +31,4 @@ if __name__ == "__main__":
     R = load(sys.argv[1]); B = pick(R)
     json.dump(dict(n_witnesses=len(R), criteria=__doc__, benchmarks=B), open(sys.argv[2], "w"), indent=1, default=float)
     for k, r in B.items():
-        print(k, r["cand"], r["sampling"][:4], "lam=%.2f MHp=%.0f M33=%.0f tb=%.3f meg=%.2e tmg=%.2e htm=%.2e" % (r["lam"], r["MHp"], r["M33"], r["tb"], r["meg"], r["tmg"], r["htm"]))
+        print(k, r["cand"], r["sampling"][:4], "lam=%.2f m1=%.0f m2=%.0f tb=%.3f meg=%.2e tmg=%.2e htm=%.2e" % (r["lam"], r["m1"], r["m2"], r["tb"], r["meg"], r["tmg"], r["htm"]))
