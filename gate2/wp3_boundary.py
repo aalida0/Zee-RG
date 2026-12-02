@@ -50,7 +50,9 @@ def variant(x,eta,sc,c,r,y0,Q0,scheme,label,grid,rtol):
             except Exception as exc:row['pole_diagnostic_error']=str(exc)
     row.update(boundary_bfb=float(bfb2.min_vred(cc,refine=4)),boundary_unitarity=float(vac.unit_max(cc)))
     # Full dense validation of the boundary, before following the RG trajectory.
-    if not math.isfinite(row['boundary_bfb']) or row['boundary_bfb']<=bench.BFB_TOL:
+    if not all(math.isfinite(row[k]) for k in ('boundary_bfb','boundary_unitarity')):
+        return dict(row,boundary_bfb=None,boundary_unitarity=None,status='unresolved',log10=None)
+    if row['boundary_bfb']<=bench.BFB_TOL:
         return dict(row,status='unresolved' if abs(row['boundary_bfb'])<=bench.BFB_TOL else 'boundary_failure',log10=None)
     reach,fail,sol=YR.run_full(cc,np.log(Q),r,np.asarray(g,float),y0,rtol=rtol,n_per_dec=grid,complex_flow=True)
     status=CE.variant_status(fail)
@@ -63,11 +65,11 @@ def assess(records,schemes=SCHEMES,variants=VARIANTS,target=12.):
     keys=[f'{s}/{v}' for s in schemes for v in variants]
     rows=[records.get(k,{}) for k in keys]
     defined=[r['log10'] for r in rows if r.get('rg_implementation')==RG_VERSION and CE.eligible(r.get('status')) and r.get('log10') is not None and math.isfinite(r['log10'])]
-    failed=[k for k,r in zip(keys,rows) if r.get('status')=='boundary_failure' or
-            (r.get('log10') is not None and r['log10']<target and CE.eligible(r.get('status')))]
+    failed=[k for k,r in zip(keys,rows) if r.get('rg_implementation')==RG_VERSION and (r.get('status')=='boundary_failure' or
+            (r.get('log10') is not None and r['log10']<target and CE.eligible(r.get('status'))))]
     complete=len(defined)==len(keys)
     return dict(complete=complete,minimum_log10=min(defined) if complete else None,
-                maximum_log10=max(defined) if complete else None,missing_or_unresolved=[k for k,r in zip(keys,rows) if not CE.eligible(r.get('status'))],
+                maximum_log10=max(defined) if complete else None,missing_or_unresolved=[k for k,r in zip(keys,rows) if r.get('rg_implementation')!=RG_VERSION or not CE.eligible(r.get('status')) or r.get('log10') is None or not math.isfinite(r['log10'])],
                 tier_status='FAIL' if failed else ('PASS' if complete else 'UNRESOLVED'),failed=failed,
                 interpretation='RG_BOUNDARY_ONLY_NOT_FULL_PHYSICS_ACCEPTANCE')
 
