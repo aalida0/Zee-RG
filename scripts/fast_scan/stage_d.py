@@ -29,7 +29,14 @@ def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",)):
     for r in cards:
         acc.clear(); t = time.process_time(); rec = dict(proposal_id=r["proposal_id"], root=r["root"], channel=r["channel"], chi2_acc_stageB=r["chi2_acc"])
         try:
-            e = S.evaluate(order, np.array(r["x"]), np.array(r["eta"]), full_variants=False, n_vac=40)
+            x, eta = np.array(r["x"]), np.array(r["eta"])
+            b0 = S.AC.accept(x, eta, None, collider=not nocol, n_vac=40, stop_early=False, ordering=order, scope="restricted")   # cheapest gate first (~2 s)
+            if b0.get("status") == "FAIL":                      # definite baseline failure: skip the ~12 s LFV evaluation and the RG; the card stays in the table as such
+                rec.update(baseline_status="FAIL", failed_cuts=b0.get("failed_cuts"), chi2_acc=b0.get("chi2"), skipped="lfv_rg_after_baseline_fail")
+                rec["cpu_s"] = dict(total=time.process_time() - t, **acc); res.append(rec); continue
+            _acc = S.AC.accept; S.AC.accept = lambda *a_, **k_: b0           # evaluate() repeats the baseline: hand it the result already computed
+            try: e = S.evaluate(order, x, eta, full_variants=False, n_vac=40)
+            finally: S.AC.accept = _acc
             b = e["baseline"]; a = e["rg_assessment"]
             rec.update(baseline_status=b.get("status"), failed_cuts=b.get("failed_cuts"), chi2_acc=b.get("chi2"), included_lfv=e["included_screen_status"],
                        lfv_overall=e["lfv"]["overall"], rg_assessment=a, rg_variants={k: dict(status=v.get("status"), log10=v.get("log10")) for k, v in e["rg_variants"].items()},
@@ -42,7 +49,8 @@ def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",)):
     tot = np.array([r["cpu_s"]["total"] for r in res] or [0.0]); n_err = sum("error" in r for r in res)
     comp = {k: round(float(np.mean([r["cpu_s"].get(k, 0.0) for r in res] or [0])), 3) for k in ("accept", "fixed_order_observables", "variant")}
     print(json.dumps(dict(order=order, cards=len(res), errors=n_err, mean_cpu_s=round(float(tot.mean()), 2), p90_cpu_s=round(float(np.percentile(tot, 90)), 2), mean_component_s=comp,
-                          baseline={k: sum(r.get("baseline_status") == k for r in res) for k in set(r.get("baseline_status") for r in res)}), indent=1))
+                          baseline={k: sum(r.get("baseline_status") == k for r in res) for k in set(r.get("baseline_status") for r in res)},
+                          failed_cuts=dict(__import__("collections").Counter(c for r in res for c in (r.get("failed_cuts") or [])))), indent=1))
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; sch = next((x.split("=")[1] for x in sys.argv if x.startswith("--schemes=")), "tree").split(",")
