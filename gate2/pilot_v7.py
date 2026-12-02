@@ -286,6 +286,9 @@ def validate(run, name):
     if path.exists(): raise RuntimeError("Validation already exists: "+str(path))
     a=AC.accept(x,eta,ref["best"]["chi2"],collider=True,
                 n_vac=CONFIG["validation_vacuum_starts"],stop_early=True,ordering=scan_ordering())
+    if 'obs' in a:
+        if 'obs' in c: c.setdefault('source_obs', c['obs'])
+        c['obs'] = dict(a['obs'])
     result=dict(ordering=scan_ordering(), candidate=c, baseline_status=a["status"], baseline=a,
                 reference_sha256=sha(run/"reference.json"), commit=commit(),
                 headline_status="UNRESOLVED", omitted_lfv_status="UNRESOLVED",

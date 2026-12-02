@@ -144,7 +144,8 @@ def stage_gate(x, eta, logL, t=None, rescaled=True):
     # every test is written so that NaN fails it (a comparison with NaN is False)
     if not (np.isfinite(e['chi2_acc']) and all(np.isfinite(v) for v in o.values())): return False, info, 'nonfinite'
     if not (e['chi2_acc'] <= CMIN + AC.DCHI2) or e['pen'] != 0: return False, info, 'chi2'     # V2: measured quantities only; upper limits are the hard cuts below
-    HARD = H.hard_limits()
+    # The collider stage applies Higgs LFV limits with the final model width.
+    HARD = {k: v for k, v in H.hard_limits().items() if k not in ('h_tau_mu', 'h_tau_e')}
     if not all(o[k] <= lim for k, lim in HARD.items() if k not in ('mu_3e', 'Cr_Au')): return False, info, 'limit'
     H.complete_lfv(o, list(x), eta)
     if not all(o[k] <= lim for k, lim in HARD.items() if k in ('mu_3e', 'Cr_Au')): return False, info, 'limit_lfv'
@@ -203,11 +204,12 @@ def full_record(x, eta, info, seed, logL=None, cs=None, cd=None):
                tb=float(sc['tb']), cba=float(sc['cba']), phi=float(sc['phi'])), dy=info['dy'], vacuum=g['status'], vacuum_status=g['status'],
                low_energy_status='PASS', collider=('run' if 'col' in info else 'not run'))
     rec['chi2_acc'] = float(e['chi2_acc']); rec['dchi2'] = float(e['chi2_acc'] - CMIN); rec['chi2_class'] = AC.chi2_class(float(e['chi2_acc']), CMIN)    # sensitivity class relative to the reference UPPER bound CMIN
-    rec['lfv'] = H.lfv_record(e['obs'])                               # V6 P0.2: per-limit value/limit/status; the omitted amplitudes keep conversion and mu->3e at PASS_INCLUDED/UNRESOLVED
-    obs['h_tau_mu_fit'] = obs['h_tau_mu']                                # approximate fit-model value, kept for reference
     if 'col' in info:
         rec['col'] = dict(HB=bool(info['col']['HB_allowed']), HS=float(info['col']['HS_chi2']), h_tau_mu=float(info['col']['BR_h_tau_mu']))
-        obs['h_tau_mu'] = float(info['col']['BR_h_tau_mu'])               # canonical value (model total width) used for objective, ranking, claims
+        H.apply_higgs_widths(e['obs'], info['col'])
+        obs.update({k: float(e['obs'][k]) for k in ('h_tau_mu', 'h_tau_e', 'h_tau_mu_fit', 'h_tau_e_fit', 'Gamma_h')})
+        rec['higgs_width_convention'] = 'HiggsTools model total width (final decay table)'
+    rec['lfv'] = H.lfv_record(e['obs'])
     rc = CE.reach_class(cs, cd) if cs is not None else None            # the shared classifier (gate2/cert.py): a numerical stop, a borderline BFB margin or a failed matching never counts as a valid reach
     if cs is not None: rec['cert'] = dict(min=float(cs), variants=cd, reach_class=rc)
     base = 'PASS' if (g['status'] == 'ok' and 'col' in info) else ('UNRESOLVED' if g['status'] == 'ok' else 'FAIL')

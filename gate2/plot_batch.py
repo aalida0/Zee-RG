@@ -5,9 +5,9 @@ R = []
 for f in sorted(glob.glob(sys.argv[1] + "/cand_*.json")):
     v = json.load(open(f)); t = v["tiers"]["12.0"]
     if t["classification"] == "CROSS_CHECKED" and t["central"]["status"] == "PASS":
-        c = v["candidate"]; x = c["x"]; o = c["obs"]
+        c = v["candidate"]; x = c["x"]; o = v["baseline"]["obs"]
         sc = v["baseline"]["sc"]
-        R.append((sc["m1"], np.exp(x[11]), sc["m2"], o["mu_e_g"], o["tau_mu_g"], o["h_tau_mu"], t["central"]["log10"], c["sampling"] == "baseline_archive"))
+        R.append((sc["m1"], np.exp(x[11]), sc["m2"], o["mu_e_g"], o["tau_mu_g"], v["baseline"]["collider"]["BR_h_tau_mu"], t["central"]["log10"], c["sampling"] == "baseline_archive"))
 A = np.array(R, float); arch = A[:, 7] > 0
 fig, ax = plt.subplots(1, 3, figsize=(12, 3.6), constrained_layout=True)
 for a, (xi, yi, xl, yl, lim) in zip(ax, [(0, 3, r"$m_{H_1^\pm}$ [GeV]", r"Br($\mu\to e\gamma$)", 1.5e-13),

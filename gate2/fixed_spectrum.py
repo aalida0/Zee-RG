@@ -22,6 +22,8 @@ for key, b in B.items():
     name = key.split("_")[0]
     if name not in want: continue
     base = P.load(src/"candidates"/f"cand_{int(b['cand']):03d}.json")
+    # Parent predictions are provenance, not predictions of the modified point.
+    if "obs" in base: base["source_obs"] = base.pop("obs")
     for s, free in (("A", [0, 3, 5]), ("B", [0, 1, 2, 3, 4, 5])):
         for i in range(n):
             e = np.array(base["eta"], float)

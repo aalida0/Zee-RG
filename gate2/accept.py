@@ -74,7 +74,8 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
     e = H.evaluate(list(x), ordering, eta=eta); sc = e['sc']; o = e['obs']
     cuts.update({'chi2': bool(np.isfinite(e['chi2_acc']) and e['chi2_acc'] <= cmin + DCHI2), 'penalty': e['pen'] == 0})   # chi2_acc: measured quantities only (zee/hgmodel.STAT_V2); upper limits are the cuts below
     if H.STAT_V2 and not o.get('lfv_complete'): H.complete_lfv(o, list(x), eta)
-    HARD = H.hard_limits()
+    # Higgs LFV cuts use the final model width below, never the fit denominator.
+    HARD = {k: v for k, v in H.hard_limits().items() if k not in ('h_tau_mu', 'h_tau_e')}
     cuts.update(H.flavour_cuts(o))
     cuts.update({'lim_' + k: bool(o[k] <= lim) for k, lim in HARD.items()})
     # robustness against the H+-W-+ gamma set (transcription not independently verified): all hard limits must also hold with the set
@@ -113,6 +114,9 @@ def accept(x, eta, cmin, logL=None, collider=True, n_vac=80, seed=11, stop_early
             unresolved.append('collider module unavailable: %s' % type(ex).__name__); hcoll = None
         if hcoll is not None:
             col, _ = hcoll.run(x, eta, ordering=ordering); rec['collider'] = col
+            H.apply_higgs_widths(o, col)
+            rec['obs'] = {k: float(v) for k, v in o.items()}
+            rec['higgs_width_convention'] = 'HiggsTools model total width (final decay table)'
             if os.environ.get('ZEE_HB_RATIO_MAX'):   # scan configuration: demand headroom against a common rate change of the heavy neutral gluon-fusion predictions (ratio 0.8 = 25% headroom)
                 cuts['HB_headroom'] = bool(col.get('HB_max_obsRatio_HA', 0.0) <= float(os.environ['ZEE_HB_RATIO_MAX']))
             cuts.update(HB=bool(col['HB_allowed']), HS=bool(col['HS_chi2'] - HSREF <= HS_DCHI2),

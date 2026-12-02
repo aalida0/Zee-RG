@@ -371,6 +371,19 @@ def lfv_record(ob):
                 overall="FAIL" if fail else ("UNRESOLVED" if open_ else "PASS"))
 
 
+def apply_higgs_widths(ob, collider):
+    """Use final HiggsTools widths for reporting; retain the fit approximations.
+
+    The fit statistic is left as evaluated. This updates the observable record
+    after the collider calculation, including any open scalar decay channels.
+    """
+    for key in ("h_tau_mu", "h_tau_e"):
+        ob.setdefault(key + "_fit", ob[key])
+        ob[key] = float(collider["BR_" + key])
+    ob["Gamma_h"] = float(collider["Gamma_h"])
+    return ob
+
+
 def evaluate(x, ordering="NO", with_stu=True, eta=None):
     """eta = (l2, l7, l8, l9, l10, lh): free quartics entering R_gamma_gamma and the charged-scalar Barr-Zee loops
     (None = HG slice, l7 = l8 = l10 = 0). The same chi2 is used for search, acceptance and reporting."""

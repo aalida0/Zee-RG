@@ -7,13 +7,20 @@ pp -> h+ h- (Drell-Yan) is confronted with slepton searches via zee/dy.py.
 All two-body decays into two scalars are added (zee/cubic.py, couplings from the full ten-field potential): h -> AA; H -> hh, AA, h_i+ h_j-;
 h2+ -> h1+ h, H (A h_i+ h_j- and A h H vanish at tree level).  Three-body and off-shell decays are not included."""
 import sys, os, numpy as np
+from functools import lru_cache
 _R = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 sys.path.insert(0, _R); sys.path.insert(0, _R + '/gate1')
 import Higgs.predictions as HP, Higgs.bounds as HB, Higgs.signals as HS
 from zee import hgmodel as H, neutrino as N, dy as DY, widths as WD, dipfull as DF, chargedbr as CB, cubic as CU
 import m_filter_l4w as M
 _D = os.environ.get('ZEE_DATA')    # directory holding hbdataset/ and hsdataset/ (no /tmp default when set)
-_b = HB.Bounds(os.environ.get('ZEE_HBDATA', os.path.join(_D, 'hbdataset') if _D else '/tmp/hbdataset')); _s = HS.Signals(os.environ.get('ZEE_HSDATA', os.path.join(_D, 'hsdataset') if _D else '/tmp/hsdataset'))
+@lru_cache(maxsize=1)
+def _tools():
+    return (HB.Bounds(os.environ.get('ZEE_HBDATA', os.path.join(_D, 'hbdataset') if _D else '/tmp/hbdataset')),
+            HS.Signals(os.environ.get('ZEE_HSDATA', os.path.join(_D, 'hsdataset') if _D else '/tmp/hsdataset')))
+
+def _b(p): return _tools()[0](p)
+def _s(p): return _tools()[1](p)
 V = H.V; MW, MZ, MT, MB = 80.379, 91.1876, 172.5, 4.18; G2 = 2*MW/V; CW = MW/MZ; GF = 1/(np.sqrt(2)*V**2)
 lam = lambda a, b, c: max(a*a + b*b + c*c - 2*a*b - 2*a*c - 2*b*c, 0.0)
 def svw(m1, m2, mv, G):   # Gamma(S1 -> S2 V) for vertex G (p1+p2)^mu
@@ -26,7 +33,8 @@ def _add_scalar_pair(X, other, scalar, width):
     X.setDecayWidth(other, scalar, float(width))
 
 
-def run(x, eta=None, ordering=None):
+def build_predictions(x, eta=None, ordering=None):
+    """Build exactly the inputs used by HB/HS, without loading their datasets."""
     from scan_order import ordering as scan_ordering
     ordering = scan_ordering(ordering)
     x = np.asarray(x, float); e = H.evaluate(list(x), ordering, eta=eta); sc = e['sc']; f, Y = H.unpack(x); Lam, Dd = H.lepton_couplings(Y, sc)
@@ -43,7 +51,6 @@ def run(x, eta=None, ordering=None):
     cc.gg = kt; cc.gamgam = float(np.sqrt(rgg)); cc.Zgam = sba
     HP.effectiveCouplingInput(h, cc, reference=HP.ReferenceModel.SMHiggsEW)
     for d, (i, j) in ((HP.Decay.mutau, (1, 2)), (HP.Decay.etau, (0, 2)), (HP.Decay.emu, (0, 1))): h.setDecayWidth(d, lfv('h', i, j)(H.MH))
-    out['Gamma_h'] = h.totalWidth(); out['BR_h_tau_mu'] = h.br(HP.Decay.mutau); out['BR_h_tau_e'] = h.br(HP.Decay.etau)
     ms = dict(h=H.MH, H=sc['mH'], A=sc['mA'], Hp1=sc['m1'], Hp2=sc['m2'])
     for name, par in (('H', 'even'), ('A', 'odd')):
         X = p.addParticle(HP.NeutralScalar(name, par)); X.setMass(ms[name]); q = HP.NeutralEffectiveCouplings()
@@ -92,10 +99,19 @@ def run(x, eta=None, ordering=None):
     for nm in ('Hp1', 'Hp2'):
         out[nm + '_width'] = p.particle(nm).totalWidth()
         for ch, dd in (('BRenu', HP.Decay.enu), ('BRmunu', HP.Decay.munu), ('BRtaunu', HP.Decay.taunu)): out[nm + '_' + ch] = p.particle(nm).br(dd)
+    # Read after ALL scalar channels have entered the decay table (including h -> AA).
+    out['Gamma_h'] = h.totalWidth(); out['BR_h_tau_mu'] = h.br(HP.Decay.mutau); out['BR_h_tau_e'] = h.br(HP.Decay.etau)
     # Drell-Yan h+ h- vs LHC slepton searches (zee/dy.py): doublet fractions cos^2(phi) for h1+, sin^2(phi) for h2+
     cbr = CB.widths_and_brs(x, e['eta'] if 'eta' in e else eta); br = cbr['BR']   # same widths as above, normalised to the full total width
     dyr = DY.decide(cbr['m'], cbr['d'], [b['enu'] for b in br], [b['munu'] for b in br], [b['taunu'] for b in br])
     out['DY_status'] = dyr['status']; out['DY_allowed'] = dyr['status'] in ('PASS', 'NOT_TESTED'); out['DY_S_fb'] = dyr['S_fb']; out['DY_states'] = dyr['states']
+    out['rgg'] = rgg
+    return p, out, e
+
+
+def run(x, eta=None, ordering=None):
+    p, out, e = build_predictions(x, eta, ordering)
+    rgg = out['rgg']
     r = _b(p); out['HB_allowed'] = bool(r.allowed); out['HS_chi2'] = float(_s(p)); out['rgg'] = rgg
     try: out['HB_most_sensitive'] = str(r.selectedLimits) [:200]
     except Exception: pass

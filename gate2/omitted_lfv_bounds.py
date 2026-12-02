@@ -47,9 +47,10 @@ def estimate(x, eta, lfv_inc):
         tot = (np.sqrt(inc) + np.sqrt(om))**2
         out[key] = dict(included=inc, omitted_est=om, triangle_total=tot, limit=LIM[key],
                         ratio_omitted_to_included=float(np.sqrt(om/inc)) if inc > 0 else None,
-                        status="PASS" if tot < SAFETY*LIM[key] else "UNRESOLVED")
+                        estimate_below_limit=bool(tot < SAFETY*LIM[key]), status="UNRESOLVED")
     out["g_scalar_vertex_bound"] = g
-    out["status"] = "PASS" if all(out[k]["status"] == "PASS" for k in LIM) else "UNRESOLVED"
+    out["status"] = "UNRESOLVED"
+    out["reason"] = "Parametric estimates do not bound the omitted amplitudes"
     return out
 
 

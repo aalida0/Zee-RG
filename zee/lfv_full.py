@@ -1,4 +1,4 @@
-"""Complete non-dipole LFV amplitudes of the Zee model for mu -> e transitions (V5 P0.4).
+"""Included non-dipole LFV amplitudes for Zee-model mu -> e transitions.
 
 Effective Lagrangian at the matching scale (lepton flavour indices J = e (0) outgoing, I = mu (1) incoming):
    L_eff = sum_{X,Y} CV[X,Y] (ebar gamma^a P_X mu)(ebar gamma_a P_Y e) + sum_{X,Y} CS[X,Y] (ebar P_X mu)(ebar P_Y e)
@@ -8,7 +8,7 @@ with contributions
    Z penguin        dL = -(g^2/c_W^2) (g_f^Y z_X / M_Z^2) (ebar gamma P_X mu)(fbar gamma P_Y f),
    neutral boxes    two internal charged leptons, two neutral scalars (parallel and crossed topologies),
    charged boxes    two neutrino lines, two charged scalars (crossed, RR).
-Conventions and derivations: zee/lfv_loops.py docstring.  Neglected and bounded in the documentation: Goldstone / gauge-boson
+Conventions and derivations: zee/lfv_loops.py docstring. Not yet calculated or rigorously bounded: Goldstone / gauge-boson
 loops (suppressed by m_l/v), the f-channel (|f| ~ 1e-6), Higgs penguins (loop-induced scalar mu-e-S coupling times m_e or m_q).
 All sums use the model couplings Lam[S] (-L = lbar_a Lam_ab P_R l_b S + h.c.), Dd (doublet charged coupling) and the charged mixing.
 """
@@ -59,6 +59,7 @@ def penguins(Lam, mass, Dd, sc, J=0, I=1, uv=False):
             Mk2 = mass[nk]**2
             PL = Lam[nk][J, n]*np.conj(Lam[nk][I, n])             # Lam^k_{Jn} Lam^{k*}_{In}
             PR = np.conj(Lam[nk][n, J])*Lam[nk][n, I]
+            if PL == 0 and PR == 0: continue
             if not uv:
                 sg = L.sigma_a(m2, Mk2)
                 aL += inv*PL*sg; aR += inv*PR*sg
@@ -142,9 +143,9 @@ def operators(Lam, mass, Dd, sc, J=0, I=1):
 
 # --- mu -> e conversion (Kitano-Koike-Okada, hep-ph/0203110, "Method I" overlap integrals) ---------------------------------------------
 HBAR = 6.582119569e-25                                  # GeV s
-NUC = {"Al": dict(V=(0.0161, 0.0173), D=0.0362, cap=0.7054e6*HBAR),
-       "Ti": dict(V=(0.0396, 0.0468), D=0.0864, cap=2.59e6*HBAR),
-       "Au": dict(V=(0.0974, 0.146), D=0.189, cap=13.07e6*HBAR)}
+NUC = {"Al": dict(V=(0.0161, 0.0173), S=(0.0155, 0.0167), D=0.0362, cap=0.7054e6*HBAR),
+       "Ti": dict(V=(0.0396, 0.0468), S=(0.0368, 0.0435), D=0.0864, cap=2.59e6*HBAR),
+       "Au": dict(V=(0.0974, 0.146), S=(0.0614, 0.0918), D=0.189, cap=13.07e6*HBAR)}
 FV = {"p": {"u": 2, "d": 1}, "n": {"u": 1, "d": 2}}      # vector charges of the proton and the neutron
 
 
@@ -154,20 +155,52 @@ def dipole_to_conversion(A):
     return np.sqrt(E2)*A/(4*np.sqrt(2)*GF)
 
 
-def conversion_rate(CQ, AL, AR, target="Al", mmu=float(M[1])):
+def nucleon_scalar_coefficients(CSq, mq, fT, mN):
+    """LO QCD matching for L_eff = CSq[X][q] (ebar P_X mu)(qbar q).
+
+    All six quark coefficients and masses (in a consistent scheme) and the
+    light scalar fractions fT[N][q] are required explicitly. Heavy c,b,t
+    matching uses <N|m_Q Qbar Q|N> = (2/27) m_N f_TG at LO.
+    This matches supplied coefficients; it does not calculate Higgs penguins.
+    """
+    if any(not np.isfinite(mq[q]) or mq[q] <= 0 for q in ('u', 'd', 's', 'c', 'b', 't')):
+        raise ValueError('positive finite quark masses required')
+    out = {X: {} for X in 'LR'}
+    for N in 'pn':
+        ftg = 1 - sum(fT[N][q] for q in 'uds')
+        for X in 'LR':
+            out[X][N] = mN[N]*(sum(CSq[X][q]*fT[N][q]/mq[q] for q in 'uds')
+                               + 2/27*ftg*sum(CSq[X][q]/mq[q] for q in ('c', 'b', 't')))
+    return out
+
+
+def conversion_amplitudes(CQ, AL, AR, target="Al", CSN=None):
+    """KKO Eq. (14) amplitudes, keeping scalar/vector/dipole interference.
+
+    CSN[X][N] multiplies (ebar P_X mu)(Nbar N), in GeV^-2.
+    Scalar P_R interferes with vector P_L (and conversely), KKO Eq. (1).
+    None reproduces the included-only prediction; it is NOT a bound on scalars.
+    """
+    nu = NUC[target]; out = {}
+    for X, A, XS in (("L", AR, "R"), ("R", AL, "L")):
+        g = {N: -(np.sqrt(2)/GF)*sum(FV[N][q]*(CQ[q][(X, "L")] + CQ[q][(X, "R")])/2 for q in "ud") for N in "pn"}
+        scalar = 0j if CSN is None else -(np.sqrt(2)/GF)*sum(CSN[XS][N]*nu['S'][i] for i, N in enumerate('pn'))
+        out[X] = dict(dipole=dipole_to_conversion(A)*nu['D'], vector=g['p']*nu['V'][0] + g['n']*nu['V'][1], scalar=scalar)
+    return out
+
+
+def conversion_rate(CQ, AL, AR, target="Al", mmu=float(M[1]), CSN=None):
     """CR(mu N -> e N) normalised to the capture rate.  CQ[q][(X,Y)] are L_eff coefficients of (ebar gamma P_X mu)(qbar gamma P_Y q);
     g~_{XV}^{(N)} = -(sqrt2/G_F) Sum_q f_V^{qN} (CQ[q][(X,L)] + CQ[q][(X,R)])/2  (the vector current is the average of the two chiral currents);  rate = 2 G_F^2 m^5/Gamma_capt (|A_eff_R D + g~_LV . V|^2 + (L<->R)).
-    Scalar (S^(N)) terms are omitted: the scalar quark couplings carry the light-quark Yukawas and are bounded in the documentation."""
-    nu = NUC[target]; tot = 0.0
-    for X, A in (("L", AR), ("R", AL)):                  # A_R^d pairs with ebar_L (g_LV); A_L^d with ebar_R (g_RV)
-        g = {N: -(np.sqrt(2)/GF)*sum(FV[N][q]*(CQ[q][(X, "L")] + CQ[q][(X, "R")])/2 for q in "ud") for N in "pn"}
-        amp = dipole_to_conversion(A)*nu["D"] + g["p"]*nu["V"][0] + g["n"]*nu["V"][1]
-        tot += abs(amp)**2
-    return 2*GF**2*mmu**5/nu["cap"]*tot*1.0
+    CSN optionally supplies scalar nucleon coefficients. With None the scalar
+    penguins remain omitted and unresolved."""
+    parts = conversion_amplitudes(CQ, AL, AR, target, CSN)
+    tot = sum(abs(sum(a.values()))**2 for a in parts.values())
+    return 2*GF**2*mmu**5/NUC[target]["cap"]*tot
 
 
 def lfv_observables(x, eta=None, with_parts=False):
-    """Br(mu->3e) and CR(mu N -> e N) (N = Al, Ti, Au) for a parameter vector x of zee.hgmodel, complete one-loop (+ dipole) validator.
+    """Included Br(mu->3e) and CR(mu N -> e N), not a complete one-loop validator.
     Tree-level scalar exchange vanishes on the HG texture (Y2^{e mu} = Y2^{mu e} = 0); it is not included here."""
     from . import hgmodel as H, dipfull as DF, mu3e as M3
     sc = H.scalar_sector(x); f, Y = H.unpack(x)
