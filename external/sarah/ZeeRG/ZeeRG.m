@@ -24,7 +24,7 @@ NameOfStates = {GaugeES,EWSB};
 DEFINITION[GaugeES][LagrangianInput] = {
  {LagNoHC,{AddHC->False}}, {LagHC,{AddHC->True}}
 };
-LagNoHC = -(m11 conj[H1].H1 + m22 conj[H2].H2 + ms2 conj[Splus].Splus
+LagNoHC = -(ZeeMassH1Sq conj[H1].H1 + ZeeMassH2Sq conj[H2].H2 + ZeeMassSingSq conj[Splus].Splus
  + Lam1/2 conj[H1].H1.conj[H1].H1
  + Lam2/2 conj[H2].H2.conj[H2].H2
  + Lam3 conj[H1].H1.conj[H2].H2
@@ -32,7 +32,7 @@ LagNoHC = -(m11 conj[H1].H1 + m22 conj[H2].H2 + ms2 conj[Splus].Splus
  + LamH conj[Splus].Splus.conj[Splus].Splus
  + Lam8 conj[Splus].Splus.conj[H1].H1
  + Lam9 conj[Splus].Splus.conj[H2].H2);
-LagHC = -(-m12 conj[H1].H2
+LagHC = -(-ZeeMassMixSq conj[H1].H2
  + Lam5/2 conj[H1].H2.conj[H1].H2
  + Lam6 conj[H1].H1.conj[H1].H2
  + Lam7 conj[H2].H2.conj[H1].H2

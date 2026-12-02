@@ -14,13 +14,13 @@ MINPAR = {
  {9,Lam9IN},
  {10,Lam10IN},
  {11,LamHIN},
- {12,m22IN},
- {13,ms2IN},
+ {12,ZeeMassH2SqIN},
+ {13,ZeeMassSingSqIN},
  {14,MuZIN},
  {15,tbIN}
 };
-RealParameters = {Lam1IN,Lam2IN,Lam3IN,Lam4IN,Lam5IN,Lam6IN,Lam7IN,Lam8IN,Lam9IN,Lam10IN,LamHIN,m22IN,ms2IN,MuZIN,tbIN};
-ParametersToSolveTadpoles = {m11,m12};
+RealParameters = {Lam1IN,Lam2IN,Lam3IN,Lam4IN,Lam5IN,Lam6IN,Lam7IN,Lam8IN,Lam9IN,Lam10IN,LamHIN,ZeeMassH2SqIN,ZeeMassSingSqIN,MuZIN,tbIN};
+ParametersToSolveTadpoles = {ZeeMassH1Sq,ZeeMassMixSq};
 DEFINITION[MatchingConditions] = {
  {v1,vSM}, {v2,0},
  {Ye,YeSM}, {Yd,YdSM}, {Yu,YuSM},
@@ -38,8 +38,8 @@ BoundaryLowScaleInput = {
  {Lam9,Lam9IN},
  {Lam10,Lam10IN},
  {LamH,LamHIN},
- {m22,m22IN},
- {ms2,ms2IN},
+ {ZeeMassH2Sq,ZeeMassH2SqIN},
+ {ZeeMassSingSq,ZeeMassSingSqIN},
  {MuZ,MuZIN},
  {Ye2W,LHInput[Ye2W]},
  {Fzee,LHInput[Fzee]},
@@ -59,7 +59,7 @@ DefaultInputValues = {
  Lam7IN->0.1257030565866512, Lam8IN->-0.04434458708987855,
  Lam9IN->0.309909176638582, Lam10IN->-0.0581665397194178,
  LamHIN->0.21540146947834138,
- m22IN->223966.2714748721, ms2IN->822460.1433780686,
+ ZeeMassH2SqIN->223966.2714748721, ZeeMassSingSqIN->822460.1433780686,
  MuZIN->604.941421635289, tbIN->0.4311667876318832
 };
 (* The template's defaults are not a physical BP2 without the full

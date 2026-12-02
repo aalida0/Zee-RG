@@ -11,14 +11,14 @@ refs = Import[FileNameJoin[{models,"benchmark_tree_reference.json"}],"RawJSON"];
 failed = {};
 check[name_, value_] := (Print[name, " : ", If[TrueQ[value],"PASS","FAIL"]]; If[!TrueQ[value], AppendTo[failed,name]]);
 zeroMatrixQ[a_] := And @@ (TrueQ[FullSimplify[# == 0]] & /@ Flatten[a]);
-hbRules = {v2->0,m11->-Lam1 v1^2/2,m12->Lam6 v1^2/2,RXi[_]->0};
+hbRules = {v2->0,ZeeMassH1Sq->-Lam1 v1^2/2,ZeeMassMixSq->Lam6 v1^2/2,RXi[_]->0};
 even = FullSimplify[MassMatrix[hh] /. hbRules];
 odd = FullSimplify[MassMatrix[Ah] /. hbRules];
 charged = FullSimplify[MassMatrix[Hm] /. hbRules];
-a2 = m22+(Lam3+Lam4-Lam5) v1^2/2;
+a2 = ZeeMassH2Sq+(Lam3+Lam4-Lam5) v1^2/2;
 expectedEven = {{Lam1 v1^2,Lam6 v1^2},{Lam6 v1^2,a2+Lam5 v1^2}};
 expectedOdd = {{0,0},{0,a2}};
-expectedCharged = {{0,0,0},{0,m22+Lam3 v1^2/2,-MuZ v1/Sqrt[2]},{0,-MuZ v1/Sqrt[2],ms2+Lam8 v1^2/2}};
+expectedCharged = {{0,0,0},{0,ZeeMassH2Sq+Lam3 v1^2/2,-MuZ v1/Sqrt[2]},{0,-MuZ v1/Sqrt[2],ZeeMassSingSq+Lam8 v1^2/2}};
 check["symbolic CP-even",zeroMatrixQ[even-expectedEven]];
 check["symbolic CP-odd",zeroMatrixQ[odd-expectedOdd]];
 check["symbolic charged",zeroMatrixQ[charged-expectedCharged]];
@@ -27,7 +27,7 @@ lamSymbols = {Lam1,Lam2,Lam3,Lam4,Lam5,Lam6,Lam7,Lam8,Lam9,Lam10,LamH};
 Do[
  b = refs["benchmarks"][name];
  rules = Join[Thread[lamSymbols->b["quartics"]],
-   {v1->refs["v"],v2->0,m11->b["m11"],m22->b["m22"],m12->b["m12"],ms2->b["ms2"],MuZ->b["mu"],RXi[_]->0}];
+   {v1->refs["v"],v2->0,ZeeMassH1Sq->b["m11"],ZeeMassH2Sq->b["m22"],ZeeMassMixSq->b["m12"],ZeeMassSingSq->b["ms2"],MuZ->b["mu"],RXi[_]->0}];
  eMat = N[MassMatrix[hh] /. rules];
  oMat = N[MassMatrix[Ah] /. rules];
  cMat = N[MassMatrix[Hm] /. rules];
