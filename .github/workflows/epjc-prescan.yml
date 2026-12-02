@@ -52,8 +52,8 @@ jobs:
       matrix:
         order: [NO, IO]
     env:
-      ZEE_DATA: ${{ runner.temp }}/zee-data
-      ZEE_NUFIT_DIR: ${{ runner.temp }}/zee-data/nufit
+      ZEE_DATA: /tmp/zee-data
+      ZEE_NUFIT_DIR: /tmp/zee-data/nufit
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
