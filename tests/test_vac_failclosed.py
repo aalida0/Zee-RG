@@ -6,7 +6,7 @@ R = json.load(open('results/benchmarks.json'))
 
 def setup(name='BM1'):
     r = R[name]; x = np.array(r['x']); eta = np.array(r['eta'])
-    sc = H.evaluate(list(x), 'NO', eta=eta)['sc']
+    sc = H.scalar_sector(list(x))  # scalar-only fixture; no NuFIT or LFV input needed
     c = np.zeros(11); c[0], c[2], c[3], c[4], c[5] = sc['lam1'], sc['lam3'], sc['lam4'], sc['lam5'], sc['lam6']; c[1], c[6:] = eta[0], eta[1:]
     return c, sc
 
