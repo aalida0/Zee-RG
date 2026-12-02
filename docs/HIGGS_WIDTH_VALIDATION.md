@@ -175,3 +175,12 @@ python -m pytest tests/test_higgs_width_conventions.py -q
 
 Omit `--records` to repeat the six fixture evaluations and symbolic check.
 No input archive file is overwritten.
+
+## Executed test summary
+
+The final focused run passed **99 tests** (no failures), with the pinned
+HB/HS datasets and NuFIT sources configured. See
+`results/validation_higgs_lfv/focused_tests.log` and `validation_summary.json`.
+An earlier full-suite attempt had 335 passes, 2 skips and 8 failures from
+missing HB/HS datasets; all eight affected tests subsequently passed in the
+focused run. A complete green rerun of the full suite is not claimed.

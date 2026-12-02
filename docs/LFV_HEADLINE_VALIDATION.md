@@ -277,13 +277,9 @@ python gate2/audit_lfv_benchmarks.py --output results/validation_higgs_lfv/lfv_b
 python -m pytest -q tests/test_lfv_benchmark_audit.py tests/test_lfv_scalar_conversion.py tests/test_lfv_full.py tests/test_lfv_loops.py tests/test_dipfull.py tests/test_dipole_xcheck.py tests/test_stat_v2.py tests/test_omitted_bounds.py
 ```
 
-The broader focused test run and environment are recorded alongside the
-JSON outputs. The focused physics/regression run passed 88 tests; a separate
-collider/gate integration run passed 24 tests, including the four flavour-RGE
-checks (112 distinct tests across the two runs). Both used the stated inputs;
-the integration run also used the pinned HB/HS datasets. Their sole warning
-was an external pytest-plugin deprecation. The full repository suite was
-interrupted and is not claimed as passing.
+The final focused test run and environment are recorded alongside the JSON
+outputs. See the executed-test summary below. A complete green rerun of the
+full repository suite is not claimed.
 
 ### Primary theory sources inspected
 
@@ -336,3 +332,12 @@ limits; not an exhaustive forward/backward citation-graph review. No external
 full Zee LFV calculator was run. Missing or unperformed checks stay UNKNOWN.
 
 **Final verdict: UNRESOLVED. The requested full headline LFV validation is not complete.**
+
+## Executed test summary
+
+The final focused run passed **99 tests** (no failures), with the pinned
+HB/HS datasets and NuFIT sources configured. See
+`results/validation_higgs_lfv/focused_tests.log` and `validation_summary.json`.
+An earlier full-suite attempt had 335 passes, 2 skips and 8 failures from
+missing HB/HS datasets; all eight affected tests subsequently passed in the
+focused run. A complete green rerun of the full suite is not claimed.

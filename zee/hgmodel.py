@@ -42,7 +42,7 @@ UNIV_KEYS = ("tm", "te", "me")
 HIGGS = {"gg": (1.14, .185), "ZZ": (1.29, .245), "WW": (1.09, .17), "tt": (1.11, .23), "bb": (0.70, .28)}
 BR_SM = dict(bb=.5809, WW=.2152, gg=.0818, tt=.0627, cc=.0289, ZZ=.0264, gg_=.00227, Zg=.00154)
 # bounds: (limit, normalisation of C.L.)
-LFV_FULL = _os.environ.get("ZEE_LFV_FULL", "1") == "1"   # complete LFV validator in the statistic's hard cuts (set 0 only for regression against stored V2/V4 records)
+LFV_FULL = _os.environ.get("ZEE_LFV_FULL", "1") == "1"   # included non-dipole evaluator; omissions remain in OMITTED_LFV (0 only for historical regression)
 BOUNDS = {"tau_mu_g": (4.4e-8, 1.645), "tau_e_g": (3.3e-8, 1.645), "mu_e_g": (4.2e-13, 1.645),
           "tau_3mu": (2.1e-8, 1.645), "tau_mumue": (2.7e-8, 1.645), "Cr_Au": (7e-13, 1.645),
           "da_e": (2e-12, 1.645), "d_mu": (1e-19, 1.645), "d_e": (4.1e-30, 1.645),
@@ -346,7 +346,7 @@ def complete_lfv(ob, x, eta):
     _o = _LF.lfv_observables(x, eta)
     ob["mu_3e"] = float(_o["mu_3e"]); ob["Cr_Au"] = float(_o["CR_Au"]); ob["Cr_Al"] = float(_o["CR_Al"]); ob["Cr_Ti"] = float(_o["CR_Ti"])
     ob["Cr_Au_lo"] = ob["Cr_Au_hi"] = ob["Cr_Au"]
-    ob["lfv_complete"] = 1.0
+    ob["lfv_complete"] = 1.0  # Legacy flag: included evaluator ran, not complete physical LFV coverage.
     return ob
 
 

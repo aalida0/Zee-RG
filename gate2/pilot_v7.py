@@ -82,6 +82,7 @@ def require_inputs():
         raise RuntimeError("Unexpected diagnostic acceptance override")
     H.LFV_FULL = True
     import hcoll
+    hcoll._tools()  # Preserve the input preflight after prediction construction became dataset-independent.
     # Fail before the expensive reference search if this ordering's data are missing.
     if 'osc' not in H.ING: raise RuntimeError('NuFIT inputs required')
     order = scan_ordering()

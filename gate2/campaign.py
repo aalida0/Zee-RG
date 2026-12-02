@@ -30,7 +30,9 @@ sys.path.insert(0, os.path.join(ROOT, 'zee')); from zee import rgstatus as _rgs;
 
 HAVE_HIGGS = False; HIGGS_ERR = None
 try:
-    import hcoll; HAVE_HIGGS = True
+    import hcoll
+    if os.environ.get('ZEE_REQUIRE_HIGGS'): hcoll._tools()
+    HAVE_HIGGS = True
 except Exception as _ex:
     hcoll = None; HIGGS_ERR = '%s: %s' % (type(_ex).__name__, _ex)
 if os.environ.get('ZEE_REQUIRE_HIGGS') and not HAVE_HIGGS:      # production jobs: no silent fallback to 'collider not run'

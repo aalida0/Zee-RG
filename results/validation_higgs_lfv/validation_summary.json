@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-02",
+  "baseline": "2fd4d25f0035826461133f99c5d68c57e841ed52",
+  "branch": "fix/higgs-width-lfv-validation",
+  "prompt_1": "RESOLVED",
+  "prompt_2": "UNRESOLVED",
+  "scans_launched": 0,
+  "raw_set_A_records": 600,
+  "targeted_set_A_evaluations": 6,
+  "benchmarks": [
+    "BP1",
+    "BP2",
+    "BP5"
+  ],
+  "focused_tests": {
+    "command": "python -m pytest -q tests/test_higgs_width_conventions.py tests/test_lfv_scalar_conversion.py tests/test_lfv_benchmark_audit.py tests/test_lfv_full.py tests/test_lfv_loops.py tests/test_dipfull.py tests/test_dipole_xcheck.py tests/test_stat_v2.py tests/test_omitted_bounds.py tests/test_campaign_v2.py tests/test_chargedbr.py tests/test_flavour_windows.py tests/test_gate.py tests/test_scan_config.py tests/test_witness.py",
+    "environment": {
+      "ZEE_INPUTS": "modern2026",
+      "ZEE_NUFIT_DIR": "absolute path to NuFIT61 source directory",
+      "ZEE_DATA": "absolute parent of pinned hbdataset and hsdataset"
+    },
+    "passed": 99,
+    "failed": 0,
+    "log": "focused_tests.log"
+  },
+  "initial_full_suite": {
+    "passed": 335,
+    "failed": 8,
+    "skipped": 2,
+    "reason": "HiggsTools HB/HS datasets were not present at the default /tmp paths. All eight failing tests are covered in the successful final focused run with ZEE_DATA set.",
+    "clean_full_suite_not_claimed": true
+  },
+  "code_sha256": {
+    "gate2/accept.py": "1667348f8c0e43f31a4ebacd9a5f4c54cc8f3e5fb802299bfcddeb524aab31eb",
+    "gate2/campaign.py": "a4480519ba6765f25dc73e41372f06d0c00c2eee8d441c8cfd689402b3fd5606",
+    "gate2/fixed_spectrum.py": "11f12537e01f973ce4a5f9df81311599d03efd99ecfe4112ed3a6b59d46e5592",
+    "gate2/hcoll.py": "d3936c4d8dfaea8469f37d3790c6cf349a314f7f79d800df4fc16109f9ec35f7",
+    "gate2/pilot_v7.py": "3af7532971cbbcd5cbbf8e6b6a974a0cc19f28bb3eedc365c0ce5c2574f4300d",
+    "gate2/select_benchmarks.py": "26b796011a691216a352ea34303a7c99ab82d09e8d66a8ff3d21c6cbae177620",
+    "gate2/plot_batch.py": "e6a91c852c0dbed2f69f32424328939313b6c084bfb910035876634ea2af7bbf",
+    "gate2/audit_lfv_benchmarks.py": "3eb7a9c4cfc73126fe206b4527de8cacc931b4f695c07eff5635ff4169e12370",
+    "gate2/validate_higgs_width.py": "d7ce24e06306ba23471cc62c7c5fd9389032cd8eff98ea7a990873aeb2c409f3",
+    "gate2/omitted_lfv_bounds.py": "6ad091da933eb192949b53d7b647612c5f72347ed96b2fbb8894452377eed0b2",
+    "zee/hgmodel.py": "06ba8f1c56484ccad8aa837bd6d1cb65c4747823152ac83790a7d083a084ced0",
+    "zee/observables.py": "842109b3d6c02bc29d8d4ff5a6062f937b7e25b3d1e36c8aead57936d2f5336a",
+    "zee/lfv_full.py": "0193de8a09896c12b42724e5227102db4d8545d89b3d66c6f4210ea5f0c3fd7b",
+    "tests/test_higgs_width_conventions.py": "2d42fad9ed38306307f094cc3410d9ccaa94ad3052fdba215dd105656ec9ae9d",
+    "tests/test_lfv_scalar_conversion.py": "b8060cdd650bbda49856c7570506efb62d352bbdffcfcbb5739604fa8f019792",
+    "tests/test_lfv_benchmark_audit.py": "db198e2e6222b12db546f4c2686470733d84051bf6ae0ea992244d30cbc9380e",
+    "tests/fixtures/fixed_spectrum/records.json": "cdc2c832ef76ae30ed3dce198578e0c45c1bfd2188e20d669cd87251aa752439"
+  },
+  "reports": [
+    "docs/HIGGS_WIDTH_VALIDATION.md",
+    "docs/LFV_HEADLINE_VALIDATION.md"
+  ]
+}
