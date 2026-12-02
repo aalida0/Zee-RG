@@ -33,12 +33,18 @@ ParameterDefinitions = {
  {MuZ,{Real->True,LesHouches->{ZEERG,25},OutputName->MuZ}},
  {v1,{Description->"EW-VEV",DependenceNum->None,DependenceSPheno->None,Real->True,LesHouches->{HMIX,11},OutputName->v1}},
  {v2,{Real->True,LesHouches->{HMIX,12},OutputName->v2}},
+ (* SARAH introduces these two neutral-sector angles automatically.
+    Export real diagnostic angles with ASCII names and nonoverlapping blocks.
+    ZH/ZA, not these sign-convention-dependent angles, are authoritative.
+    betaHB is the Goldstone direction, NOT Inputtb in SPheno.m. *)
+ {\[Alpha],{Description->"Scalar mixing angle",Real->True,Dependence->None,DependenceNum->None,DependenceOptional->None,DependenceSPheno->ArcSin[-ZH[1,1]],LesHouches->{ZEERG,31},OutputName->ZeeAlphaH}},
+ {\[Beta],{Description->"Pseudo Scalar mixing angle",Real->True,Dependence->None,DependenceNum->None,DependenceOptional->None,DependenceSPheno->ArcSin[Abs[ZA[1,2]]],LesHouches->{ZEERG,32},OutputName->ZeeBetaHB}},
  {ThetaW,{Description->"Weinberg-Angle"}},
  {ZZ,{Description->"Photon-Z Mixing Matrix"}},
  {ZW,{Description->"W Mixing Matrix"}},
- {ZH,{Description->"Scalar-Mixing-Matrix"}},
- {ZA,{Description->"Pseudo-Scalar-Mixing-Matrix"}},
- {ZP,{Description->"Charged-Mixing-Matrix"}},
+ {ZH,{Description->"Scalar-Mixing-Matrix",DependenceOptional->None}},
+ {ZA,{Description->"Pseudo-Scalar-Mixing-Matrix",DependenceOptional->None}},
+ {ZP,{Description->"Charged-Mixing-Matrix",DependenceOptional->None}},
  {Vu,{Description->"Left-Up-Mixing-Matrix"}},
  {Vd,{Description->"Left-Down-Mixing-Matrix"}},
  {Uu,{Description->"Right-Up-Mixing-Matrix"}},
