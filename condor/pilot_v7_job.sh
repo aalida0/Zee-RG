@@ -7,12 +7,12 @@ export PYTHONDONTWRITEBYTECODE=1 ZEE_INPUTS=modern2026 ZEE_STAT_V2=1 ZEE_LFV_FUL
 export ZEE_DATA="$Z/zee_data" ZEE_REQUIRE_HIGGS=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export CAMP_CMIN_FILE="$R/reference.json" CAMP_STARTS="$R/starts.json" ZEE_V7_PILOT=1
-export CAMP_NPROP=2000 CAMP_STORE=60 RUN_ID="$(basename "$R")"
+export CAMP_NPROP="${NPROP:-2000}" CAMP_STORE="${STORE:-60}" RUN_ID="$(basename "$R")"
 cd "$R/repo"
 PY="$Z/venv/bin/python"
 case "$1" in
  prepare) exec "$PY" -I gate2/pilot_v7.py prepare "$R" --workers 9 ;;
- chain) mkdir -p "$R/out"; exec "$PY" -I gate2/campaign.py sample "$2" "$3" 7200 "$R/out" "$4" 0 ;;
+ chain) mkdir -p "$R/out"; exec "$PY" -I gate2/campaign.py sample "$2" "$3" "${WALL:-7200}" "$R/out" "$4" 0 ;;
  validate) exec "$PY" -I gate2/pilot_v7.py validate "$R" "$2" ;;
  *) exit 2 ;;
 esac

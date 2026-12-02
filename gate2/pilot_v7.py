@@ -38,7 +38,11 @@ if os.environ.get("BATCH") == "3":       # third batch: more chains per start an
     CONFIG.update(candidate_cap=3000, baseline_bin_quota=500, supplementary_quota=2000, minimum_candidates=2000, seed=2703, chains_per_start=8)
 if os.environ.get("BATCH") == "4":       # fourth batch: same chains as batch 3, much larger validated sample (use VAL_PER_JOB>=3)
     CONFIG.update(candidate_cap=9000, baseline_bin_quota=1500, supplementary_quota=6000, minimum_candidates=2000, seed=2703, chains_per_start=8)
+if os.environ.get("BATCH") == "5":       # production design: long chains (ESS target), sparse storage, partial strata (weights matter)
+    CONFIG.update(candidate_cap=5000, baseline_bin_quota=800, supplementary_quota=3000, minimum_candidates=2000, seed=2705,
+                  chains_per_start=16, nprop=40000, wall=72000, store=200)
 CONFIG.setdefault("chains_per_start", 1)
+CONFIG.setdefault("nprop", 2000); CONFIG.setdefault("wall", 7200); CONFIG.setdefault("store", 60)
 
 
 def dump(path, obj):
@@ -209,7 +213,7 @@ def write_submit(run, stage):
     logdir = run/"logs"; logdir.mkdir(parents=True,exist_ok=True)
     path = run/(stage+".sub")
     lines = ["universe = vanilla", f"executable = {script}",
-             f'environment = "V7_RUN={run} ORD={scan_ordering()} BATCH={os.environ.get("BATCH", "")}"',
+             f'environment = "V7_RUN={run} ORD={scan_ordering()} BATCH={os.environ.get("BATCH", "")} NPROP={CONFIG["nprop"]} WALL={CONFIG["wall"]} STORE={CONFIG["store"]}"',
              f"output = {logdir}/{stage}.$(Cluster).$(Process).out",
              f"error = {logdir}/{stage}.$(Cluster).$(Process).err",
              f"log = {logdir}/{stage}.log", "should_transfer_files = YES",
