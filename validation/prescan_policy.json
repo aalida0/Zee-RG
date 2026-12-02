@@ -1,0 +1,78 @@
+{
+  "status": "PROPOSED_FREEZE_AWAITING_VALIDATION",
+  "production_authorized": false,
+  "role_old_BPs": "implementation fixtures only; no requirement that they pass physical cuts",
+  "inputs": {
+    "pin_file": "results/release_pins.json",
+    "set": "modern2026",
+    "nufit": "6.1 TByes separately NO and IO; IO offset preserved",
+    "higgs_mass_GeV": 125.13,
+    "cosmology_generation_eV": 0.12,
+    "cosmology_classes_eV": [
+      0.0642,
+      0.072,
+      0.12
+    ],
+    "lfv_reference": "external/sarah/zeerg_lfv_reference_sm.json (restricted illustrative SM inputs; no full LFV pass)"
+  },
+  "parameter_domain": {
+    "texture": "19 x + 6 eta; existing restricted HG texture",
+    "yukawa_components_abs_max": 0.1,
+    "tanbeta_min": 0.3,
+    "tanbeta_max": "H.TB_MAX",
+    "bare_charged_mass_GeV": [
+      100,
+      20000
+    ],
+    "u": [
+      0,
+      0.999
+    ],
+    "lambda3_6_abs_max": "sqrt(4*pi)",
+    "eta_abs_max": 3
+  },
+  "rg": {
+    "loop_order": 1,
+    "implementation": "complex_quarks_and_quartics_v1",
+    "boundary": "max(mt,mH,mA,m1,m2)",
+    "mass_ratio_max": 3,
+    "schemes": [
+      "tree",
+      "ep",
+      "full-hpole-sym"
+    ],
+    "variants": [
+      "default",
+      "scale_x2",
+      "sm_yt_1.02",
+      "sm_yt_0.98",
+      "sm_gs_1.03",
+      "sm_gs_0.97"
+    ],
+    "trilinear": {
+      "eps_loop": 0.03,
+      "eps_scatt": 0.1,
+      "dlam": 0.15
+    },
+    "ceiling_GeV": 10000000000000000,
+    "bfb_tolerance": 0.000001,
+    "grid_per_decade": 100,
+    "rtol": 1e-7
+  },
+  "search": {
+    "orderings": [
+      "NO",
+      "IO"
+    ],
+    "strategy": "targeted existence search, separately fit feasible reference upper bounds during final scan; no global posterior/coverage claim",
+    "old_screen": "guide only; not final gate",
+    "reference_delta_chi2_window": 10,
+    "benchmarks": "select new witnesses after final validation"
+  },
+  "lfv": {
+    "physical_status": "UNRESOLVED",
+    "selected_calculation": "fixed_order_observables",
+    "interpretation": "computed subset only; no exclusion or full viability based solely on incomplete rates",
+    "scope_requires_user_confirmation_before_final_scan": true
+  }
+}
