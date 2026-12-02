@@ -10,9 +10,12 @@ from validation import pyrate_RGEs_2loop_full as P
 K = 1/(16*np.pi**2)
 IM = [4,5,6,9]
 def reference_top(g, yt, rt, c):
-    args = dict(nLoop=1, g1=g[0],g2=g[1],g3=g[2],yt=yt,rho=rt)
+    args = dict(nLoop=1, g1=g[0],g2=g[1],g3=g[2],yt=np.conj(yt),rho=np.conj(rt))
     args.update(zip([f'l{i}' for i in range(1,11)]+['lh'],c))
-    return K*np.array([getattr(P,name)(**{k:args[k] for k in inspect.signature(getattr(P,name)).parameters}) for name in ['beta_g1','beta_g2','beta_g3','beta_yt','beta_rho']+[f'beta_l{i}' for i in range(1,11)]+['beta_lh']])
+    # Export uses four-component up Yukawas; tensor engine uses conjugate Weyl coefficients.
+    out = K*np.array([getattr(P,name)(**{k:args[k] for k in inspect.signature(getattr(P,name)).parameters}) for name in ['beta_g1','beta_g2','beta_g3','beta_yt','beta_rho']+[f'beta_l{i}' for i in range(1,11)]+['beta_lh']])
+    out[3:5] = out[3:5].conj()
+    return out
 
 def test_complex_top_against_pyrate():
     rng=np.random.default_rng(20261202)
