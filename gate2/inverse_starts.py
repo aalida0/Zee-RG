@@ -26,7 +26,8 @@ def pmns(s12, s23, s13, d):
 def masses(order, ml):
     if order == "NO":
         return np.array([ml, np.sqrt(ml**2 + DM21), np.sqrt(ml**2 + DM31_NO)])
-    m1 = np.sqrt(ml**2 + DM32_IO); return np.array([m1, np.sqrt(m1**2 + DM21), ml])      # |Dm32| = m2^2 - m3^2 (IO), m1^2 = m2^2 - Dm21
+    if order != "IO": raise ValueError("ordering must be NO or IO")
+    m2 = np.sqrt(ml**2 + DM32_IO); return np.array([np.sqrt(m2**2 - DM21), m2, ml])      # |Dm32| = m2^2 - m3^2 (IO), m1^2 = m2^2 - Dm21
 
 
 def one(args):
@@ -41,7 +42,7 @@ def one(args):
         st["spectrum_ok"] += 1
         U = pmns(rng.uniform(*BOX["s12"]), rng.uniform(*BOX["s23"]), rng.uniform(*BOX["s13"]), rng.uniform(0, 2*np.pi))
         m = masses(order, rng.uniform(0, 0.02))*1e-9*np.exp(1j*np.array([0, rng.uniform(0, 2*np.pi), rng.uniform(0, 2*np.pi)]))
-        M = U@np.diag(m)@U.T
+        M = U.conj()@np.diag(m)@U.conj().T  # Takagi convention of zee.neutrino
         for root in (0, 1):
             xr, ok, _ = I.reconstruct(M, sc["tb"], sc["m1"], sc["m2"], sc["mu"], root=root, y_et=1e-6)
             if not ok or np.max(np.abs(xr)) > FMAX: continue
