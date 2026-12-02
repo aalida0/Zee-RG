@@ -19,8 +19,15 @@ def integrate(fn, epsabs):
 def b_integrals(f2,s2,Q2):
     # iPi = i/(16pi^2) integral [slash k + m] / denominators
     # Feynman shift k -> k+x*p: coefficient of slash p is integral x*(-ln D/Q^2).
+    if f2 == 0 and s2 > 0:
+        l=np.log(s2/Q2)
+        return 1-l,.25-.5*l
     fn=lambda x:-np.log(((1-x)*f2+x*s2)/Q2)
-    return tuple(integrate(lambda x:fn(x)*x**j,2e-13) for j in (0,1))
+    nodes,weights=np.polynomial.legendre.leggauss(32)
+    lo,hi=EDGES[:-1,None],EDGES[1:,None]
+    x=(lo+hi)/2+(hi-lo)/2*nodes
+    w=(hi-lo)/2*weights
+    return tuple(float(np.sum(w*fn(x)*x**j)) for j in (0,1))
 
 @lru_cache(None)
 def triangle(a,b,c,Q2):
