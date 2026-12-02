@@ -1,0 +1,23 @@
+name: Focused WP2 validation
+on:
+  push:
+    branches: [validation/p3-complex-rg-audit]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      ZEE_INPUTS: modern2026
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install numpy scipy sympy pytest
+      - run: python -m pytest -q validation/test_complex_rg_audit.py validation/test_wp2_yukawa_reference.py
+      - run: PYTHONPATH=. python validation/complex_scalar_reference.py --repo
