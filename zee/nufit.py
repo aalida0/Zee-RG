@@ -54,6 +54,17 @@ def build_cache(path, tag):
     np.savez_compressed(tmp, **out); os.replace(tmp, final)   # atomic: concurrent jobs never load a half-written cache
 
 
+def build_cache_once(path, tag, sha):
+    """Build the cache for `tag` only if none exists that was built from this exact (sha-verified) source; concurrent jobs then only read it.
+    shortcut: the first build is still unlocked; warm the cache once serially before launching many jobs."""
+    f = os.path.join(_CACHE, tag + ".npz"); side = f + ".src"
+    try:
+        if os.path.exists(f) and open(side).read() == sha: return False
+    except OSError: pass
+    build_cache(path, tag); tmp = f"{side}.{os.getpid()}.tmp"
+    open(tmp, "w").write(sha); os.replace(tmp, side); return True
+
+
 class NuFit:
     def __init__(self, ordering="NO", tb=True, source_dir=None):
         tag = f"TB{'yes' if tb else 'off'}-{ordering}"

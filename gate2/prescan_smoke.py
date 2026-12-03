@@ -28,7 +28,7 @@ def strict_inputs(order):
         checked[tag]=digest
     subprocess.run([sys.executable,'-I',str(ROOT/'scripts/verify_pins.py'),os.environ['ZEE_DATA']],check=True)
     tag='TByes-'+order
-    nufit.build_cache(src/pins['nufit_6_1_sources']['files'][tag]['file'],tag)
+    nufit.build_cache_once(src/pins['nufit_6_1_sources']['files'][tag]['file'],tag,checked[tag])
     H._NF[order]=nufit.NuFit(order)
     import hcoll
     hcoll._tools()

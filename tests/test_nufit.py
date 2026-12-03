@@ -22,3 +22,12 @@ def test_delta_wrap_and_bounds():
     n, p = best("NO")
     assert np.isclose(n.chi2(*p[:5], p[5] + 360.0), n.chi2(*p))
     assert n.chi2(p[0], p[1], p[2], p[3], 5e-3, p[5]) > 100
+
+
+def test_build_cache_once_builds_only_for_a_new_source(tmp_path, monkeypatch):
+    from zee import nufit
+    monkeypatch.setattr(nufit, "_CACHE", str(tmp_path)); calls = []
+    def fake(path, tag): calls.append(tag); open(tmp_path / (tag + ".npz"), "w").write("x")
+    monkeypatch.setattr(nufit, "build_cache", fake)
+    assert nufit.build_cache_once("src", "T", "sha1") and nufit.build_cache_once("src", "T", "sha1") is False
+    assert nufit.build_cache_once("src", "T", "sha2") and calls == ["T", "T"]
