@@ -7,7 +7,7 @@ import gate2.fast_scan.env  # noqa: F401  (frozen environment, before zee.hgmode
 import numpy as np
 from gate2.fast_scan import spectator as S
 from zee import hgmodel as H
-inp, chi, nmax, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), Path(sys.argv[4]); NOHB = "--no-hb" in sys.argv; NOEP = "--no-ep" in sys.argv
+inp, chi, nmax, out = sys.argv[1], float(sys.argv[2]), int(sys.argv[3]), Path(sys.argv[4]); NOHB = "--no-hb" in sys.argv; NOEP = "--no-ep" in sys.argv; S.ROBUST_SM = "--no-sm" not in sys.argv
 if out.exists(): raise SystemExit("refusing to overwrite " + str(out))
 if not NOHB:   # HiggsTools data and strict inputs, as in stage_d; --no-hb only for machines without them
     import gate2.prescan_smoke as PS; PS.strict_inputs(json.loads(next(iter(gzip.open(inp, "rt"))))["ordering"]); S.USE_HB = True

@@ -6,6 +6,8 @@ from scipy.optimize import differential_evolution
 import bench, wp3_boundary as W, matched_scales as MS
 from zee import rgfast2 as F, hgmodel as H, vac, bfb2
 
+ROBUST_SM = True   # reach = minimum also over the four SM-input variants of the full evaluator (sm_yt 1.02/0.98, sm_gs 1.03/0.97): a re-optimised point must not fail them
+SM_LABELS = ('sm_yt_1.02', 'sm_yt_0.98', 'sm_gs_1.03', 'sm_gs_0.97')
 USE_HB = False   # set by stage_c when HiggsTools is available: HB and HS from hcoll are then part of feasibility (the same cuts as the baseline)
 DCHI = 1.0   # allowed rise of chi2_acc over the start point (sampling choice, recorded)
 
@@ -18,12 +20,12 @@ def ep_shift(x, eta):
     m = MS.do_match(c, sc, x, eta, Q, g, -sc["tb"], "ep", 1.0)
     return None if MS.match_valid(m) is not None else np.asarray(m["delta"], float)
 
-def _reach_c(c, r, t0, beat):
+def _reach_c(c, r, t0, beat, **sm):
     if beat is not None:   # cheap upper bound (perturbativity/Yukawa stop only): cannot beat `beat` -> skip the trajectory check
-        ub = F.run(c, t0, r=r).t[-1] / np.log(10)
+        ub = F.run(c, t0, r=r, **sm).t[-1] / np.log(10)
         if ub <= beat: return float(ub)
     grid = np.linspace(t0, np.log(1e19), 24)
-    s = F.run(c, t0, r=r, scales=grid)
+    s = F.run(c, t0, r=r, scales=grid, **sm)
     for i in range(s.y.shape[1]):   # first grid scale where BFB / unitarity fails along the flow (stop of the run = perturbativity/Yukawa)
         ci = s.y[4:, i]
         if not (ci[10] > 0 and bfb2.min_vred(ci, refine=3) > 1e-6 and vac.unit_max(ci) <= 8 * np.pi): return float(s.t[max(i - 1, 0)] / np.log(10))
@@ -35,9 +37,12 @@ def reach(x, eta, beat=None, delta=None):
     sc, c = bench.coup(x, eta); ctl = W.controls(sc)
     if not ctl["domain_ok"]: return None
     t0 = np.log(ctl["Q0"]); r = -sc["tb"]
-    out = _reach_c(c, r, t0, beat)
-    if delta is not None: out = min(out, _reach_c(c + delta, r, t0, beat))
-    return out
+    runs = [{}]
+    if ROBUST_SM:
+        for lab in SM_LABELS:
+            _, g = W.boundary_inputs(ctl["Q0"], lab); runs.append(dict(g=tuple(g[:3]), yt=float(g[3])))
+    cs = [c] if delta is None else [c, c + delta]
+    return min(_reach_c(cc, r, t0, beat, **sm) for cc in cs for sm in runs)
 
 def _xe(x, p):
     x = np.array(x, float); x[15] = p[0]; return x, np.asarray(p[1:], float)

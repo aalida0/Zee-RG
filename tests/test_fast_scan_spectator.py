@@ -20,3 +20,10 @@ def test_reach_with_ep_shift_is_a_minimum():
     d = np.zeros(11); d[0] = -0.08                      # a lam1 shift of the size seen in the ep matching
     assert S.reach(x, eta, delta=d) <= S.reach(x, eta) + 1e-12
     assert S.reach(x, eta, delta=np.zeros(11)) == S.reach(x, eta)
+
+def test_reach_with_sm_variants_is_a_minimum():
+    recs = [R.stage_b(r) for r in R.stage_a("NO", "highscale", 0, 600, R.sampling_box("NO"), osc_max=30.0) if r["status"] == "ok"]
+    c = next(r for r in recs if r.get("screen") == "pass")
+    x, eta = np.array(c["x"]), np.array(c["eta"])
+    S.ROBUST_SM = False; r0 = S.reach(x, eta); S.ROBUST_SM = True
+    assert S.reach(x, eta) <= r0 + 1e-12

@@ -32,6 +32,9 @@ def _lin(u, a, b): return a + (b - a) * u
 def _log(u, a, b): return np.exp(_lin(u, np.log(a), np.log(b)))
 
 
+TB_MIN = 0.1   # lower tan(beta) edge of the log-uniform sampling box (was 0.3; extended 2026-12-03 because robust points accumulated at the edge). A sampling choice, not a cut.
+
+
 def draw(order, channel, start, n, nu, tb_max, mh=125.13):
     """nu: dict of ordering-specific sampling boxes from the pinned NuFIT table: s12,s23,s13 (lo,hi), dm21 (lo,hi) eV^2, dm3 (lo,hi) eV^2 (|signed|)."""
     if channel not in CHANNELS: raise ValueError(channel)
@@ -43,7 +46,7 @@ def draw(order, channel, start, n, nu, tb_max, mh=125.13):
     o["mH"] = _log(u[:, C_MH], 150, 5000 if broad else 2000)
     k = (u[:, C_DS] * 3).astype(int).clip(0, 2); mag = np.where(k == 0, _log(u[:, C_DM], 1e-5, 1e-2), np.where(k == 1, _log(u[:, C_DM], 1e-2, .5), _log(u[:, C_DM], .5, 2.0)))
     o["dHA"] = mag * np.where((u[:, C_DS] * 3) % 1 < .5, 1.0, -1.0)   # sign from the stratum variable's fractional part: independent of magnitude
-    o["tb"] = _log(u[:, C_TB], .3, tb_max if broad else 1.5)
+    o["tb"] = _log(u[:, C_TB], TB_MIN, tb_max if broad else 1.5)
     kc = (u[:, C_CS] * 3).astype(int).clip(0, 2); cm = np.where(kc == 0, _log(u[:, C_CM], 1e-5, 1e-3), np.where(kc == 1, _log(u[:, C_CM], 1e-3, 1e-2), _log(u[:, C_CM], 1e-2, 1e-1)))
     o["c"] = cm * np.where((u[:, C_CS] * 3) % 1 < .5, 1.0, -1.0)
     o["phi"] = _lin(u[:, C_PHI], 0, np.pi / 2); o["lam3"] = _lin(u[:, C_L3], -.5, 1.5)
