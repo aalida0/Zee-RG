@@ -1,6 +1,6 @@
 """Stage D (bounded): real gates on pilot cards that passed the cheap screen and lie within a chi2_acc cap. Reuses gate2/prescan_smoke.evaluate unchanged
 (restricted baseline incl. HiggsTools+vacuum, fixed-order LFV, central complex RG, 'default' variant only) and records per-component CPU time.
-Usage: python -I scripts/fast_scan/stage_d.py ORDERING IN.jsonl.gz CHI2MAX NMAX OUT.jsonl.gz [--no-collider] [--schemes=tree,ep,...]   (L2 default: tree only; --no-collider: sandbox tests only)
+Usage: python -I scripts/fast_scan/stage_d.py ORDERING IN.jsonl.gz CHI2MAX NMAX OUT.jsonl.gz [--no-collider] [--schemes=tree,ep,...] [--full]   (L2 default: tree only; --no-collider: sandbox tests only)
 Results are conditional and scope-labelled; nothing here is a physical pass."""
 import os, sys, gzip, json, time
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path[:0] = [ROOT]
@@ -17,7 +17,7 @@ def timed(mod, name, acc):
         finally: acc[name] = acc.get(name, 0.0) + time.process_time() - t
     setattr(mod, name, w)
 
-def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",)):
+def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",), full=False):
     S.W.SCHEMES = tuple(schemes)
     if os.path.exists(out): sys.exit("refusing to overwrite " + out)
     if not nocol: S.strict_inputs(order)
@@ -36,7 +36,7 @@ def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",)):
                 rec.update(baseline_status="FAIL", failed_cuts=b0.get("failed_cuts"), chi2_acc=b0.get("chi2"), skipped="lfv_rg_after_baseline_fail")
                 rec["cpu_s"] = dict(total=time.process_time() - t, **acc); res.append(rec); continue
             _acc = S.AC.accept; S.AC.accept = lambda *a_, **k_: b0           # evaluate() repeats the baseline: hand it the result already computed
-            try: e = S.evaluate(order, x, eta, full_variants=False, n_vac=40)
+            try: e = S.evaluate(order, x, eta, full_variants=full, n_vac=40)
             finally: S.AC.accept = _acc
             b = e["baseline"]; a = e["rg_assessment"]
             rec.update(baseline_status=b.get("status"), failed_cuts=b.get("failed_cuts"), chi2_acc=b.get("chi2"), included_lfv=e["included_screen_status"],
@@ -57,4 +57,5 @@ def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",)):
 
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; sch = next((x.split("=")[1] for x in sys.argv if x.startswith("--schemes=")), "tree").split(",")
-    main(a[0], a[1], float(a[2]), int(a[3]), a[4], "--no-collider" in sys.argv, sch)
+    full = "--full" in sys.argv    # all 3 schemes x 6 variants = 18 RG runs per card (L3)
+    main(a[0], a[1], float(a[2]), int(a[3]), a[4], "--no-collider" in sys.argv, ("tree", "ep", "full-hpole-sym") if full else sch, full)
