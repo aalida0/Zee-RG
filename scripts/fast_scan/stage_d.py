@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 import gate2.fast_scan.env
 import numpy as np
 import gate2.prescan_smoke as S
+import gate2.lfv_supplement as SUPP
 
 def timed(mod, name, acc):
     f = getattr(mod, name)
@@ -41,6 +42,8 @@ def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",)):
             rec.update(baseline_status=b.get("status"), failed_cuts=b.get("failed_cuts"), chi2_acc=b.get("chi2"), included_lfv=e["included_screen_status"],
                        lfv_overall=e["lfv"]["overall"], rg_assessment=a, rg_variants={k: dict(status=v.get("status"), log10=v.get("log10")) for k, v in e["rg_variants"].items()},
                        rg_controls=e["rg_controls"])
+            try: rec["lfv_supp"] = SUPP.supplemental(x, eta, e["lfv"])          # conditional tau subsets; never changes lfv_overall
+            except Exception as ex2: rec["lfv_supp"] = dict(error=repr(ex2)[:150])
         except Exception as ex: rec["error"] = repr(ex)[:200]
         rec["cpu_s"] = dict(total=time.process_time() - t, **acc); res.append(rec)
     with gzip.open(out + ".tmp", "wt") as f:
