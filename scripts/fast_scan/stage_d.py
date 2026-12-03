@@ -40,7 +40,7 @@ def main(order, inp, cmax, nmax, out, nocol=False, schemes=("tree",), full=False
             finally: S.AC.accept = _acc
             b = e["baseline"]; a = e["rg_assessment"]
             rec.update(baseline_status=b.get("status"), failed_cuts=b.get("failed_cuts"), chi2_acc=b.get("chi2"), included_lfv=e["included_screen_status"],
-                       lfv_overall=e["lfv"]["overall"], rg_assessment=a, rg_variants={k: dict(status=v.get("status"), log10=v.get("log10")) for k, v in e["rg_variants"].items()},
+                       lfv_overall=e["lfv"]["overall"], rg_assessment=a, rg_variants={k: {f: v.get(f) for f in ("status", "log10", "reason", "boundary_bfb", "boundary_unitarity", "max_abs_delta", "match_resid", "Q")} for k, v in e["rg_variants"].items()},
                        rg_controls=e["rg_controls"])
             try: rec["lfv_supp"] = SUPP.supplemental(x, eta, e["lfv"])          # conditional tau subsets; never changes lfv_overall
             except Exception as ex2: rec["lfv_supp"] = dict(error=repr(ex2)[:150])
