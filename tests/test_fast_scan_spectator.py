@@ -12,3 +12,11 @@ def test_search_never_worse_and_feasible():
     assert r1 >= r0 - 1e-9
     assert np.allclose(np.delete(xb, 15), np.delete(x, 15))          # only lam3 moves among x
     assert all(lo <= v <= hi for v, (lo, hi) in zip(np.r_[xb[15], eb], S.BOUNDS)) or np.allclose(np.r_[xb[15], eb], np.r_[x[15], eta])
+
+def test_reach_with_ep_shift_is_a_minimum():
+    recs = [R.stage_b(r) for r in R.stage_a("NO", "highscale", 0, 600, R.sampling_box("NO"), osc_max=30.0) if r["status"] == "ok"]
+    c = next(r for r in recs if r.get("screen") == "pass")
+    x, eta = np.array(c["x"]), np.array(c["eta"])
+    d = np.zeros(11); d[0] = -0.08                      # a lam1 shift of the size seen in the ep matching
+    assert S.reach(x, eta, delta=d) <= S.reach(x, eta) + 1e-12
+    assert S.reach(x, eta, delta=np.zeros(11)) == S.reach(x, eta)
