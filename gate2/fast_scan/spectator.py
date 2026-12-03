@@ -7,7 +7,6 @@ import bench, wp3_boundary as W
 from zee import rgfast2 as F, hgmodel as H, vac, bfb2
 
 USE_HB = False   # set by stage_c when HiggsTools is available: HB and HS from hcoll are then part of feasibility (the same cuts as the baseline)
-HB_TRIES = 12   # final-population members checked with HB/HS per card
 DCHI = 1.0   # allowed rise of chi2_acc over the start point (sampling choice, recorded)
 
 BOUNDS = [(-0.5, 1.5), (0.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (-2.0, 2.0), (0.0, 2.0)]  # lam3 (x[15], free at fixed spectrum; same range as the sampler), lam2, l7, l8, l9, l10, lh (lam2, lh > 0)
@@ -30,13 +29,13 @@ def reach(x, eta, beat=None):
 def _xe(x, p):
     x = np.array(x, float); x[15] = p[0]; return x, np.asarray(p[1:], float)
 
-def feasible(x, eta, order, chi0, hb=False):
+def feasible(x, eta, order, chi0):
     """start-scale BFB/unitarity/perturbativity (as the baseline rg_start cut), pen==0 and chi2_acc <= chi0 + DCHI."""
     sc, c = bench.coup(x, eta)
     if not (c[10] > 0 and bfb2.min_vred(c, refine=3) > 1e-6 and vac.unit_max(c) <= 8 * np.pi and np.abs(c).max() <= 4 * np.pi): return False
     e = H.evaluate(list(x), order, eta=eta)
     if not (e["pen"] == 0 and e["chi2_acc"] <= chi0 + DCHI): return False
-    if hb:
+    if USE_HB:
         import hcoll, accept as AC
         col, _ = hcoll.run(x, eta, ordering=order)
         return bool(col["HB_allowed"]) and col["HS_chi2"] - AC.HSREF <= AC.HS_DCHI2
@@ -51,18 +50,9 @@ def search(x, eta0, order, seed=0, maxiter=10, popsize=6):
     def f(p):
         xx, ee = _xe(x, p); r = reach(xx, ee, beat=r0 + 1e-9)
         if r is None: return 0.0
-        if r > r0 + 1e-9 and not feasible(xx, ee, order, chi0): return 1.0   # infeasible: worse than any real reach (cheap checks only; HB/HS below)
+        if r > r0 + 1e-9 and not feasible(xx, ee, order, chi0): return 1.0   # infeasible: worse than any real reach
         return -r
     n = len(BOUNDS); init = np.vstack([p0, np.random.default_rng(seed).uniform(*zip(*BOUNDS), size=(popsize * n - 1, n))])
     init = np.clip(init, *zip(*BOUNDS))
     res = differential_evolution(f, BOUNDS, init=init, maxiter=maxiter, tol=0, seed=seed, polish=False, updating="immediate")
-    if not USE_HB:
-        xb, eb = _xe(x, res.x); return xb, eb, float(-res.fun), r0
-    # HiggsTools is too slow for the objective (hours per file): check HB/HS only on the best distinct final-population members, best reach first
-    order_ = np.argsort(res.population_energies)
-    for i in order_[:HB_TRIES]:
-        e = res.population_energies[i]
-        if -e <= r0 + 1e-9: break
-        xx, ee = _xe(x, res.population[i])
-        if feasible(xx, ee, order, chi0, hb=True): return xx, ee, float(-e), r0
-    return x, eta0, r0, r0
+    xb, eb = _xe(x, res.x); return xb, eb, float(-res.fun), r0
