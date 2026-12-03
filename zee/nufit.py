@@ -50,7 +50,8 @@ def build_cache(path, tag):
     ax = [np.unique(d[:, k]) for k in range(3)]
     grid = d[:, 3].reshape(len(ax[0]), len(ax[1]), len(ax[2]))
     out["ax0"], out["ax1"], out["ax2"], out["grid3d"] = ax[0], ax[1], ax[2], grid
-    np.savez_compressed(os.path.join(_CACHE, tag + ".npz"), **out)
+    final = os.path.join(_CACHE, tag + ".npz"); tmp = os.path.join(_CACHE, f"{tag}.{os.getpid()}.tmp.npz")
+    np.savez_compressed(tmp, **out); os.replace(tmp, final)   # atomic: concurrent jobs never load a half-written cache
 
 
 class NuFit:
